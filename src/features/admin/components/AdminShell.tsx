@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   CalendarCheck,
   Calculator,
@@ -20,10 +20,10 @@ import {
 import { signOutAdmin as logout } from "../hooks/use-admin-forms";
 
 const NAV = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
-  { href: "/admin/pricing", label: "Pricing rules", icon: Tags },
+  { href: "/admin/pricing", label: "Pricing rules", short: "Pricing", icon: Tags },
   { href: "/admin/preview", label: "Fare preview", icon: Calculator },
   { href: "/admin/cities", label: "Cities", icon: MapPin },
   { href: "/admin/vehicles", label: "Vehicles", icon: Car },
@@ -35,9 +35,31 @@ const NAV = [
 // Phones show the first four as bottom tabs, the rest open from "More".
 const TABS = 4;
 
+const Logo = () => (
+  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-extrabold text-on-brand">
+    G
+  </span>
+);
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [more, setMore] = useState(false);
+  // The sheet is open only for the page it was opened on, so navigating closes it.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const more = openAt === pathname;
+  const setMore = (open: boolean) => setOpenAt(open ? pathname : null);
+  const [out, setOut] = useState(false); // "Log out?" confirmation
+
+  useEffect(() => {
+    if (!more && !out) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMore(false);
+      setOut(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [more, out]);
 
   const isOn = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
@@ -47,28 +69,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
   // Covers the public site header/footer so the panel looks like its own app.
   return (
     <div className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-background md:flex-row">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b bg-card px-4 py-3 md:hidden">
-        <span className="flex items-center gap-2 font-semibold">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-extrabold text-on-brand">
-            G
-          </span>
-          {current?.label ?? "GoCabxi Admin"}
+      {/* Phone: app bar */}
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b bg-card px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:hidden">
+        <span className="flex min-w-0 items-center gap-2 font-semibold">
+          <Logo />
+          <span className="truncate">{current?.label ?? "GoCabxi Admin"}</span>
         </span>
-        <button className="icon-btn" onClick={logout} aria-label="Log out">
+        <button className="icon-btn" onClick={() => setOut(true)} aria-label="Log out">
           <LogOut className="size-5" aria-hidden="true" />
         </button>
       </header>
 
-      <aside className="hidden shrink-0 border-r bg-card md:block md:w-60">
-        <div className="flex items-center px-4 py-5">
+      {/* Tablet: icon rail. Laptop and up: full sidebar. */}
+      <aside className="hidden shrink-0 flex-col border-r bg-card md:flex md:w-16 lg:w-64">
+        <div className="flex items-center justify-center px-3 py-5 lg:justify-start lg:px-5">
           <span className="flex items-center gap-2 font-semibold">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-extrabold text-on-brand">
-              G
-            </span>
-            GoCabxi Admin
+            <Logo />
+            <span className="hidden lg:inline">GoCabxi Admin</span>
           </span>
         </div>
-        <nav className="flex flex-col gap-1 px-3">
+        <nav
+          className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 lg:px-3"
+          aria-label="Admin"
+        >
           {NAV.map((n) => {
             const on = isOn(n.href);
             const Icon = n.icon;
@@ -76,32 +99,35 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <Link
                 key={n.href}
                 href={n.href}
+                title={n.label}
                 aria-current={on ? "page" : undefined}
-                className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors ${on ? "bg-brand-light font-semibold text-brand-text" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                className={`focus-ring flex items-center justify-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm transition-colors lg:justify-start ${on ? "bg-brand-light font-semibold text-brand-text" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
               >
-                <Icon className="size-4 shrink-0" aria-hidden="true" />
-                {n.label}
+                <Icon className="size-5 shrink-0 lg:size-4" aria-hidden="true" />
+                <span className="sr-only lg:not-sr-only">{n.label}</span>
               </Link>
             );
           })}
         </nav>
-        <div className="mt-3 border-t px-4 py-3">
+        <div className="border-t p-2 lg:p-3">
           <button
-            className="link-muted flex items-center gap-2 text-sm"
-            onClick={logout}
+            className="link-muted flex w-full items-center justify-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-muted lg:justify-start"
+            onClick={() => setOut(true)}
+            title="Log out"
           >
-            <LogOut className="size-4" aria-hidden="true" />
-            Log out
+            <LogOut className="size-5 shrink-0 lg:size-4" aria-hidden="true" />
+            <span className="sr-only lg:not-sr-only">Log out</span>
           </button>
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 overflow-y-auto bg-muted/30 p-4 md:p-6">
-        {children}
+      <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain bg-muted/30 p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto w-full max-w-7xl">{children}</div>
       </main>
 
+      {/* Phone: bottom tabs */}
       <nav
-        className="flex shrink-0 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="relative z-20 flex shrink-0 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Admin menu"
       >
         {NAV.slice(0, TABS).map((n) => {
@@ -112,16 +138,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
               key={n.href}
               href={n.href}
               aria-current={on ? "page" : undefined}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] ${on ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
+              className={`focus-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] transition-colors ${on ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
             >
               <Icon className="size-5" aria-hidden="true" />
-              {n.label}
+              <span className="max-w-full truncate">{"short" in n ? n.short : n.label}</span>
             </Link>
           );
         })}
         <button
-          className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] ${moreOn || more ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
-          onClick={() => setMore((v) => !v)}
+          className={`focus-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] transition-colors ${moreOn || more ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
+          onClick={() => setMore(!more)}
           aria-expanded={more}
         >
           <MoreHorizontal className="size-5" aria-hidden="true" />
@@ -130,13 +156,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </nav>
 
       {more && (
-        <div className="fixed inset-0 z-10 flex flex-col justify-end md:hidden">
+        <div
+          className="fixed inset-0 z-10 flex flex-col justify-end md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="More pages"
+        >
           <button
             className="absolute inset-0 bg-overlay/50"
             onClick={() => setMore(false)}
             aria-label="Close menu"
           />
-          <div className="relative rounded-t-2xl border-t bg-card p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+          <div className="relative max-h-[80dvh] overflow-y-auto rounded-t-3xl border-t bg-card p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] shadow-xl">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-input" aria-hidden="true" />
             <div className="grid grid-cols-3 gap-2">
               {NAV.slice(TABS).map((n) => {
                 const on = isOn(n.href);
@@ -145,9 +177,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   <Link
                     key={n.href}
                     href={n.href}
-                    onClick={() => setMore(false)}
                     aria-current={on ? "page" : undefined}
-                    className={`flex flex-col items-center gap-2 rounded-xl px-2 py-3 text-center text-xs ${on ? "bg-brand-light font-semibold text-brand-text" : "bg-muted text-foreground"}`}
+                    className={`focus-ring flex min-h-20 flex-col items-center justify-center gap-2 rounded-xl px-2 py-3 text-center text-xs ${on ? "bg-brand-light font-semibold text-brand-text" : "bg-muted text-foreground"}`}
                   >
                     <Icon className="size-5" aria-hidden="true" />
                     {n.label}
@@ -156,12 +187,52 @@ export function AdminShell({ children }: { children: ReactNode }) {
               })}
             </div>
             <button
-              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold"
-              onClick={logout}
+              className="focus-ring mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-muted text-sm font-semibold"
+              onClick={() => {
+                setMore(false);
+                setOut(true);
+              }}
             >
               <LogOut className="size-4" aria-hidden="true" />
               Log out
             </button>
+          </div>
+        </div>
+      )}
+
+      {out && (
+        <div
+          className="fixed inset-0 z-30 flex items-end justify-center sm:items-center sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-title"
+        >
+          <button
+            className="absolute inset-0 bg-overlay/50"
+            onClick={() => setOut(false)}
+            aria-label="Close"
+          />
+          <div className="relative w-full rounded-t-3xl border-t bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-xl sm:max-w-sm sm:rounded-2xl sm:border">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-input sm:hidden" aria-hidden="true" />
+            <h2 id="logout-title" className="text-lg font-semibold">Log out?</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              You will need to sign in again to use the admin panel.
+            </p>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
+              <button
+                className="focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-hover sm:w-auto"
+                onClick={logout}
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+                Log out
+              </button>
+              <button
+                className="focus-ring h-12 w-full rounded-xl bg-muted px-6 text-sm font-semibold text-foreground transition-colors hover:bg-muted/70 sm:w-auto"
+                onClick={() => setOut(false)}
+              >
+                Stay signed in
+              </button>
+            </div>
           </div>
         </div>
       )}

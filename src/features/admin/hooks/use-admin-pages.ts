@@ -43,6 +43,7 @@ export function useAdminSettings() {
     row,
     loading,
     error,
+    reload,
     saved,
     save: (payload: Row) => save.mutateAsync({ method: "PATCH", path: "admin/settings", body: payload }),
     onSaved: () => {

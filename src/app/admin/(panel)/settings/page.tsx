@@ -2,16 +2,21 @@
 import { EntityForm } from "@/features/admin/components/EntityForm";
 import { settingsFields } from "@/features/admin/schemas/specs";
 import { useAdminSettings } from "@/features/admin";
-import { FormError } from "@/components/common/FormError";
+import { PageHeader } from "@/features/admin/components/PageHeader";
+import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 
 export default function Page() {
-  const { row, loading, error, saved, save, onSaved } = useAdminSettings();
+  const { row, loading, error, reload, saved, save, onSaved } = useAdminSettings();
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Settings</h1>
-      <div className="panel p-4">
-        {loading ? <p className="text-sm text-muted-foreground">Loading...</p> : error ? <FormError>{error}</FormError> : (
+    <div className="space-y-5">
+      <PageHeader title="Settings" description="Business-wide options for the booking service." />
+      <div className="panel p-4 sm:p-6">
+        {loading ? (
+          <AdminLoading />
+        ) : error ? (
+          <AdminError message={error} onRetry={reload} />
+        ) : (
           <EntityForm
             spec={settingsFields}
             row={row}
@@ -20,7 +25,14 @@ export default function Page() {
             onDone={onSaved}
           />
         )}
-        {saved && <p className="mt-3 text-sm">Saved.</p>}
+        {saved && (
+          <p
+            role="status"
+            className="mt-3 rounded-xl bg-brand-light px-3 py-2 text-sm font-semibold text-brand-text"
+          >
+            Saved.
+          </p>
+        )}
       </div>
     </div>
   );

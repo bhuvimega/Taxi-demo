@@ -1,23 +1,24 @@
 "use client";
 import Link from "next/link";
-import { DataTable } from "@/features/admin/components/DataTable";
+import { PageHeader } from "@/features/admin/components/PageHeader";
+import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
+import { DataTable, rowActionClass } from "@/features/admin/components/DataTable";
 import { useAdminBookings } from "@/features/admin";
 import { BOOKING_STATUSES } from "@/config/statuses";
 import { humanize } from "@/shared/utils/format-text";
 import { Button } from "@/components/common/Button";
 import { Select, TextInput } from "@/components/form";
-import { FormError } from "@/components/common/FormError";
 
 export default function Page() {
-  const { rows, loading, error, control, search } = useAdminBookings();
+  const { rows, loading, error, reload, control, search } = useAdminBookings();
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Bookings</h1>
+    <div className="space-y-5">
+      <PageHeader title="Bookings" description="Search and open any booking." />
       <form
         onSubmit={search}
         noValidate
-        className="panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:items-end"
+        className="panel grid gap-3 p-4 sm:p-5 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto] lg:items-end"
       >
         <Select
           control={control}
@@ -45,16 +46,16 @@ export default function Page() {
         <Button
           type="submit"
           size="none"
-          className="h-12 rounded-xl px-6 sm:col-span-2 lg:col-span-1"
+          className="h-12 w-full rounded-xl px-6 sm:col-span-2 lg:col-span-1 lg:w-auto"
         >
           Search
         </Button>
       </form>
-      <div className="panel p-4">
+      <div className="xl:overflow-hidden xl:rounded-2xl xl:border xl:bg-card">
         {loading ? (
-          <p className="text-sm text-muted-foreground">Loading...</p>
+          <AdminLoading />
         ) : error ? (
-          <FormError>{error}</FormError>
+          <AdminError message={error} onRetry={reload} />
         ) : (
           <DataTable
             rows={rows}
@@ -71,7 +72,7 @@ export default function Page() {
             actions={(row) =>
               typeof row.reference === "string" ? (
                 <Link
-                  className="link-body text-sm"
+                  className={rowActionClass}
                   href={`/admin/bookings/${encodeURIComponent(row.reference)}`}
                 >
                   Open

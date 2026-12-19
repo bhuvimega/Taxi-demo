@@ -1,11 +1,13 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import type { FieldSpec } from "@/features/admin/schemas/form";
 import { useAdminResource } from "../hooks/use-admin-pages";
-import ErrorState from "@/components/common/ErrorState";
-import LoadingState from "@/components/common/LoadingState";
-import { DataTable } from "@/features/admin/components/DataTable";
+import { DataTable, rowActionClass } from "@/features/admin/components/DataTable";
 import { EntityForm } from "@/features/admin/components/EntityForm";
+import { PageHeader } from "@/features/admin/components/PageHeader";
+import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
+import { AdminModal } from "@/features/admin/components/AdminModal";
 import { Button } from "@/components/common/Button";
 
 type Props = {
@@ -19,24 +21,48 @@ type Props = {
 };
 
 /** One list page with Add and Edit, for any admin resource that has a form spec. */
-export function ResourcePage({ title, path, spec, preferred, idField = "id", canCreate = true, note }: Props) {
-  const { rows, loading, error, reload, editing, add, edit, cancel, done, submit } = useAdminResource(path, idField);
+export function ResourcePage({
+  title,
+  path,
+  spec,
+  preferred,
+  idField = "id",
+  canCreate = true,
+  note,
+}: Props) {
+  const {
+    rows,
+    loading,
+    error,
+    reload,
+    editing,
+    add,
+    edit,
+    cancel,
+    done,
+    submit,
+  } = useAdminResource(path, idField);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{title}</h1>
-        {canCreate && editing === null && (
-          <Button size="none" onClick={add}>
-            Add new
-          </Button>
-        )}
-      </div>
-      {note && <p className="text-sm text-muted-foreground">{note}</p>}
+    <div className="space-y-5">
+      <PageHeader
+        title={title}
+        description={note}
+        actions={
+          canCreate && (
+            <Button size="none" className="h-11 rounded-xl px-5" onClick={add}>
+              <Plus className="size-4" aria-hidden="true" />
+              Add new
+            </Button>
+          )
+        }
+      />
 
       {editing !== null && (
-        <div className="panel p-4">
-          <h2 className="mb-3 font-semibold">{editing === "new" ? `New ${title.toLowerCase()}` : "Edit"}</h2>
+        <AdminModal
+          title={editing === "new" ? `Add to ${title.toLowerCase()}` : "Edit"}
+          onClose={cancel}
+        >
           <EntityForm
             key={editing === "new" ? "new" : String(editing[idField])}
             spec={spec}
@@ -46,20 +72,20 @@ export function ResourcePage({ title, path, spec, preferred, idField = "id", can
             onDone={done}
             onCancel={cancel}
           />
-        </div>
+        </AdminModal>
       )}
 
-      <div className="panel p-4">
+      <div className="xl:overflow-hidden xl:rounded-2xl xl:border xl:bg-card">
         {loading ? (
-          <LoadingState />
+          <AdminLoading />
         ) : error ? (
-          <ErrorState message={error} onRetry={reload} />
+          <AdminError message={error} onRetry={reload} />
         ) : (
           <DataTable
             rows={rows}
             preferred={preferred}
             actions={(row) => (
-              <button className="link-body text-sm" onClick={() => edit(row)}>
+              <button className={rowActionClass} onClick={() => edit(row)}>
                 Edit
               </button>
             )}

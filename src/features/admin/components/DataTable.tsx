@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { cell, pickColumns, type Row } from "@/features/admin/utils/rows";
+import { cell, pickColumns, pretty, type Row } from "@/features/admin/utils/rows";
 import { Chip, type ChipTone } from "@/components/common/Chip";
 import { rupees } from "@/shared/utils/format-currency";
 import { formatWhen } from "@/shared/utils/format-date";
-import { humanize, labelFromKey } from "@/shared/utils/format-text";
+import { labelFromKey } from "@/shared/utils/format-text";
 import { get } from "@/shared/utils/pick";
 
 type Props = {
@@ -14,7 +14,7 @@ type Props = {
 };
 
 /** The chip colour for a status value (booking and payment statuses). */
-const statusTone = (value: string): ChipTone => {
+export const statusTone = (value: string): ChipTone => {
   if (/cancel|fail/.test(value)) return "danger";
   if (/pending|initiated/.test(value)) return "highlight";
   if (/refund/.test(value)) return "muted";
@@ -25,13 +25,23 @@ const statusTone = (value: string): ChipTone => {
 const show = (column: string, row: Row): ReactNode => {
   const value = get(row, column);
   if (column === "status" && typeof value === "string" && value !== "")
-    return <Chip tone={statusTone(value)}>{humanize(value)}</Chip>;
+    return <Chip tone={statusTone(value)}>{pretty(value)}</Chip>;
   if (/At$/.test(column))
     return formatWhen(typeof value === "string" ? value : null);
   if (/(^|\.)total$/.test(column) && typeof value === "number")
     return rupees(value);
+  if (typeof value === "string" && /^[a-z]+(_[a-z]+)+$/.test(value)) return pretty(value);
   return cell(value);
 };
+
+/** Long text (addresses) gets a full-width row in a phone card instead of a cramped half column. */
+const isLong = (column: string, row: Row) => {
+  const v = get(row, column);
+  return typeof v === "string" && v.length > 24 && column !== "status";
+};
+
+/** Address-like columns wrap to two lines in the table instead of being cut to one. */
+const isAddress = (column: string) => /address/i.test(column);
 
 const label = (column: string) => labelFromKey(column.replace(/\./g, " "));
 
@@ -47,7 +57,7 @@ export function DataTable({
   const columns = pickColumns(rows, preferred);
   if (rows.length === 0)
     return (
-      <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+      <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
         {empty}
       </p>
     );
@@ -55,20 +65,20 @@ export function DataTable({
   return (
     <>
       {/* Phones and tablets: one card per row, like a mobile app list. */}
-      <ul className="space-y-3 lg:hidden">
+      <ul className="grid gap-3 sm:grid-cols-2 xl:hidden">
         {rows.map((row, i) => (
-          <li key={keyOf(row, i)} className="rounded-xl bg-muted/40 p-4">
-            <p className="break-words font-semibold">{show(columns[0], row)}</p>
-            <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+          <li key={keyOf(row, i)} className="flex min-w-0 flex-col rounded-xl border bg-card p-4 shadow-xs">
+            <p className="break-words text-base font-semibold">{show(columns[0], row)}</p>
+            <dl className="mt-3 grid flex-1 grid-cols-2 content-start gap-x-3 gap-y-3 text-sm">
               {columns.slice(1).map((c) => (
-                <div key={c} className="min-w-0">
-                  <dt className="text-xs text-muted-foreground">{label(c)}</dt>
-                  <dd className="break-words">{show(c, row)}</dd>
+                <div key={c} className={isLong(c, row) ? "col-span-2 min-w-0" : "min-w-0"}>
+                  <dt className="text-xs font-medium text-muted-foreground">{label(c)}</dt>
+                  <dd className="break-words [overflow-wrap:anywhere]">{show(c, row)}</dd>
                 </div>
               ))}
             </dl>
             {actions && (
-              <div className="mt-3 border-t pt-3 text-right">
+              <div className="mt-4 flex border-t pt-3 [&>*]:flex-1">
                 {actions(row)}
               </div>
             )}
@@ -77,16 +87,16 @@ export function DataTable({
       </ul>
 
       {/* Desktops: the table. */}
-      <div className="hidden overflow-x-auto lg:block">
+      <div className="hidden max-h-[70dvh] overflow-auto xl:block">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="text-xs uppercase tracking-wide text-muted-foreground">
               {columns.map((c) => (
-                <th key={c} className="px-3 py-2.5 font-semibold">
+                <th key={c} scope="col" className="sticky top-0 whitespace-nowrap border-b bg-muted px-2 py-3 font-semibold">
                   {label(c)}
                 </th>
               ))}
-              {actions && <th className="px-3 py-2.5" />}
+              {actions && <th className="sticky right-0 top-0 border-b bg-muted px-3 py-3"><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -96,12 +106,12 @@ export function DataTable({
                 className="border-b transition-colors last:border-0 hover:bg-muted/40"
               >
                 {columns.map((c) => (
-                  <td key={c} className="whitespace-nowrap px-3 py-3">
-                    {show(c, row)}
+                  <td key={c} className={/At$/.test(c) || isAddress(c) ? (isAddress(c) ? "max-w-44 px-2 py-3" : "px-2 py-3") : "max-w-32 truncate px-2 py-3"} title={typeof get(row, c) === "string" ? String(get(row, c)) : undefined}>
+                    {isAddress(c) ? <div className="line-clamp-2 [overflow-wrap:anywhere]">{show(c, row)}</div> : show(c, row)}
                   </td>
                 ))}
                 {actions && (
-                  <td className="whitespace-nowrap px-3 py-3 text-right">
+                  <td className="sticky right-0 whitespace-nowrap bg-card px-3 py-3 text-right">
                     {actions(row)}
                   </td>
                 )}
@@ -113,3 +123,7 @@ export function DataTable({
     </>
   );
 }
+
+/** Class for a row action (Edit, Open): a filled button, a roomy tap target on phones and compact on desktops. */
+export const rowActionClass =
+  "focus-ring inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-light px-4 text-sm font-semibold text-brand-text transition-colors hover:bg-brand-light/70 xl:min-h-9 xl:px-3";

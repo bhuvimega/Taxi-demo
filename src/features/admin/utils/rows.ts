@@ -48,3 +48,9 @@ export function countBy(rows: Row[], key: string): Record<string, number> {
   }
   return out;
 }
+
+/** "payment_initiated" -> "Payment initiated" (for statuses and enum values shown to people). */
+export function pretty(value: string): string {
+  const s = value.replace(/_/g, " ").trim();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
