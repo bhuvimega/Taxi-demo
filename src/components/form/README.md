@@ -28,8 +28,8 @@ const { control } = form;
 | `TextInput` | string | `type` (text, email, tel, number, url, search), `sanitize` (e.g. `digitsOnly`), `inputClassName`, `list` for a datalist |
 | `PasswordInput` | string | show / hide button built in |
 | `TextArea` | string | `rows`, `maxLength`, `showCount` |
-| `DatePicker` | string | `mode` date ("2026-10-20") / time ("18:35") / datetime ("2026-10-20T18:35"), `min`, `disablePast`, `variant` ("native" default, or "themed": a green calendar popup from md up, native on phones; not for time) |
-| `Select` | string | `options` (strings or `{ value, label, disabled }`), `placeholder`, `placeholderDisabled` |
+| `DatePicker` | string | `mode` date ("2026-10-20") / time ("18:35") / datetime ("2026-10-20T18:35"), `min`, `disablePast`, `variant` ("native" default, or "themed": a green calendar (time: hour / minute lists) popup from md up, native on phones) |
+| `Select` | string | `options` (strings or `{ value, label, disabled }`), `placeholder`, `placeholderDisabled`, `variant` ("native" default, or "themed": a green list from md up, native on phones) |
 | `Checkbox` | boolean | |
 | `CheckboxGroup` | string[] | `options` |
 | `FormField` | (no form state) | the wrapper alone, for a read-only or custom control |

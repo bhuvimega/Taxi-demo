@@ -2,7 +2,7 @@
 
 import { CalendarDays, Clock3 } from "lucide-react";
 import { Popover } from "@base-ui/react/popover";
-import { useId, useState, type InputHTMLAttributes } from "react";
+import { useId, useRef, useState, type InputHTMLAttributes } from "react";
 import { useController, type FieldValues } from "react-hook-form";
 import { toLocalISO } from "@/shared/utils/format-date";
 import { DatePickerPopup, formatPicked } from "./DatePickerPopup";
@@ -21,7 +21,7 @@ export type DatePickerProps<T extends FieldValues> = ControlProps<T> &
     min?: string;
     /** No past dates: the earliest value becomes "now" (set in the browser, so server and browser HTML match). */
     disablePast?: boolean;
-    /** native = the browser picker (default). themed = our green calendar popup from md up (phones keep the native picker). Not for mode="time". */
+    /** native = the browser picker (default). themed = our green calendar (or hour / minute) popup from md up (phones keep the native picker). */
     variant?: "native" | "themed";
   };
 
@@ -46,7 +46,8 @@ export function DatePicker<T extends FieldValues>({
 }: DatePickerProps<T>) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const themed = variant === "themed" && mode !== "time";
+  const trigger = useRef<HTMLButtonElement>(null);
+  const themed = variant === "themed";
   const { field, fieldState } = useController({ control, name });
   const message = error || fieldState.error?.message;
 
@@ -69,6 +70,8 @@ export function DatePicker<T extends FieldValues>({
       icon={icon ?? (mode === "time" ? Clock3 : CalendarDays)}
       iconClassName={iconClassName}
       className={className}
+      // The input is hidden from md up, so its label would do nothing: a label click focuses the visible trigger.
+      onLabelClick={themed ? () => trigger.current?.offsetParent && trigger.current.focus() : undefined}
     >
       <input
         {...input}
@@ -94,21 +97,23 @@ export function DatePicker<T extends FieldValues>({
           }}
         >
           <Popover.Trigger
+            ref={trigger}
             aria-label={field.value ? `${label}, ${formatPicked(field.value, mode === "datetime")}` : label}
-            aria-invalid={message ? true : undefined}
+            aria-required={required || undefined}
+            {...describedBy(id, message, hint)}
             className={`hidden h-12 w-full min-w-0 items-center rounded-xl border bg-card pl-9 pr-3 text-left text-sm text-body outline-none focus:border-brand data-[popup-open]:border-brand md:flex ${message ? "border-destructive" : "border-input"}`}
           >
             {field.value ? (
               formatPicked(field.value, mode === "datetime")
             ) : (
-              <span className="text-subtle">{mode === "datetime" ? "Select date and time" : "Select date"}</span>
+              <span className="text-subtle">{mode === "datetime" ? "Select date and time" : mode === "time" ? "Select time" : "Select date"}</span>
             )}
           </Popover.Trigger>
           <Popover.Portal>
-            <Popover.Positioner side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-[70]">
-              <Popover.Popup className="max-h-(--available-height) w-[19rem] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg outline-none">
+            <Popover.Positioner side="bottom" align="start" sideOffset={6} collisionPadding={8} collisionAvoidance={{ fallbackAxisSide: "none" }} className="z-[70]">
+              <Popover.Popup aria-label={`Choose ${label}`} className="max-h-(--available-height) w-[19rem] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg outline-none">
                 <DatePickerPopup
-                  mode={mode as "date" | "datetime"}
+                  mode={mode}
                   value={field.value ?? ""}
                   min={min}
                   disablePast={disablePast}

@@ -3,6 +3,7 @@
 import { useId, type InputHTMLAttributes } from "react";
 import { useController, type FieldValues } from "react-hook-form";
 import { FormField, describedBy } from "./FormField";
+import { SuggestInput } from "./SuggestInput";
 import type { ControlProps } from "./types";
 
 type NativeInput = Omit<InputHTMLAttributes<HTMLInputElement>, "name" | "value" | "defaultValue" | "onChange" | "type" | "id">;
@@ -14,6 +15,10 @@ export type TextInputProps<T extends FieldValues> = ControlProps<T> &
     sanitize?: (value: string) => string;
     /** Classes for the <input> itself (`className` styles the wrapper). */
     inputClassName?: string;
+    /** Our green suggestion list under the box (type="text" only). The text stays free. Instead of the browser's `list`. */
+    suggestions?: readonly string[];
+    /** The row shown when no suggestion matches. */
+    suggestionsEmpty?: string;
   };
 
 /** Keeps only 0-9 (mobile numbers, OTP codes). */
@@ -35,6 +40,8 @@ export function TextInput<T extends FieldValues>({
   type = "text",
   sanitize,
   inputClassName,
+  suggestions,
+  suggestionsEmpty,
   ...input
 }: TextInputProps<T>) {
   const id = useId();
@@ -44,24 +51,42 @@ export function TextInput<T extends FieldValues>({
   } = useController({ control, name });
   const message = error || fieldState.error?.message;
 
+  const change = (text: string) => {
+    const value = sanitize ? sanitize(text) : text;
+    field.onChange(value);
+    onValueChange?.(value);
+  };
+
   return (
     <FormField id={id} label={label} hideLabel={hideLabel} required={required} hint={hint} error={message} icon={icon} iconClassName={iconClassName} className={className}>
-      <input
-        {...input}
-        id={id}
-        type={type}
-        className={inputClassName}
-        name={field.name}
-        ref={ref}
-        value={field.value ?? ""}
-        onBlur={field.onBlur}
-        onChange={(e) => {
-          const value = sanitize ? sanitize(e.target.value) : e.target.value;
-          field.onChange(value);
-          onValueChange?.(value);
-        }}
-        {...describedBy(id, message, hint)}
-      />
+      {suggestions ? (
+        <SuggestInput
+          {...input}
+          id={id}
+          className={inputClassName}
+          name={field.name}
+          ref={ref}
+          value={field.value ?? ""}
+          onBlur={field.onBlur}
+          onValueChange={change}
+          suggestions={suggestions}
+          emptyText={suggestionsEmpty}
+          {...describedBy(id, message, hint)}
+        />
+      ) : (
+        <input
+          {...input}
+          id={id}
+          type={type}
+          className={inputClassName}
+          name={field.name}
+          ref={ref}
+          value={field.value ?? ""}
+          onBlur={field.onBlur}
+          onChange={(e) => change(e.target.value)}
+          {...describedBy(id, message, hint)}
+        />
+      )}
     </FormField>
   );
 }

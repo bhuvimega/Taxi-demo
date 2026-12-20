@@ -15,7 +15,6 @@ import { Icon } from "@/components/icons";
 /** `defaults` pre-fills the cities, e.g. on a route page ("Bengaluru" → "Chennai"). */
 export default function BookingForm({ defaults }: { defaults?: { from?: string; to?: string } } = {}) {
   const uid = useId();
-  const citiesId = `${uid}-cities`;
 
   const f = useSearchForm(defaults);
   const { tabs, tab, control, activeTab, cityNames } = f;
@@ -35,11 +34,13 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
 
   /* ---- reusable field blocks ---- */
 
-  const pickupDateField = <DatePicker control={control} name="date" label="Pick up date" mode="date" disablePast />;
-  const pickupTimeField = <DatePicker control={control} name="time" label="Pick up time" mode="time" />;
+  const cityList = { suggestions: cityNames, suggestionsEmpty: "No cities found" };
+
+  const pickupDateField = <DatePicker control={control} name="date" label="Pick up date" mode="date" variant="themed" disablePast />;
+  const pickupTimeField = <DatePicker control={control} name="time" label="Pick up time" mode="time" variant="themed" />;
 
   const airportSelect = (label: string) => (
-    <Select control={control} name="airport" label={label} placeholder="Select airport" placeholderDisabled options={airports} />
+    <Select control={control} name="airport" label={label} placeholder="Select airport" placeholderDisabled variant="themed" options={airports} />
   );
 
   const addressInput = (label: string) => (
@@ -101,17 +102,11 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
           {/* min-h keeps the line's place while it loads */}
           <p className="min-h-5 text-sm text-muted-foreground">{activeTab?.description}</p>
 
-          <datalist id={citiesId}>
-            {cityNames.map((city) => (
-              <option key={city} value={city} />
-            ))}
-          </datalist>
-
           {/* ---------- One-way + Round-trip ---------- */}
           {(tab === "one-way" || tab === "round-trip") && (
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
-                <TextInput control={control} name="from" label="Pickup city" icon={MapPin} list={citiesId} placeholder="Search city" autoComplete="off" />
+                <TextInput control={control} name="from" label="Pickup city" icon={MapPin} {...cityList} placeholder="Search city" autoComplete="off" />
 
                 <button
                   type="button"
@@ -128,13 +123,13 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
                   label="Drop city"
                   icon={MapPin}
                   iconClassName="text-highlight"
-                  list={citiesId}
+                  {...cityList}
                   placeholder="Search destination"
                   autoComplete="off"
                 />
               </div>
 
-              <DatePicker control={control} name="pickupAt" label="Pickup date & time" mode="datetime" disablePast />
+              <DatePicker control={control} name="pickupAt" label="Pickup date & time" mode="datetime" variant="themed" disablePast />
 
               {tab === "round-trip" && (
                 <DatePicker
@@ -142,6 +137,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
                   name="returnAt"
                   label="Return date & time"
                   mode="datetime"
+                  variant="themed"
                   iconClassName="text-info"
                   min={f.pickupAt || undefined}
                   disablePast
@@ -157,6 +153,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
                 control={control}
                 name="trip"
                 label="Trip"
+                variant="themed"
                 options={[
                   { value: "drop", label: "Drop to Airport" },
                   { value: "pickup", label: "Pickup from Airport" },
@@ -183,7 +180,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
           {/* ---------- Local / hourly ---------- */}
           {tab === "local" && (
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <TextInput control={control} name="from" label="City" icon={MapPin} list={citiesId} placeholder="Search city" autoComplete="off" />
+              <TextInput control={control} name="from" label="City" icon={MapPin} {...cityList} placeholder="Search city" autoComplete="off" />
 
               {pickupDateField}
               {pickupTimeField}

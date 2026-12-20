@@ -3,14 +3,17 @@
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
+import { ThemedSelect } from "./ThemedSelect";
 import { MONTH_NAMES, formatTime, pad2, toLocalISO } from "@/shared/utils/format-date";
 
 const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 type Parts = { date: string; hh: number; mm: number };
 
-/** "2026-10-20T18:35" or "2026-10-20" -> its parts (no time zones involved), or null. */
+/** "2026-10-20T18:35", "2026-10-20" or "18:35" (no date) -> its parts (no time zones involved), or null. */
 function parse(value: string): Parts | null {
+  const t = /^(\d{2}):(\d{2})$/.exec(value);
+  if (t) return { date: "", hh: Number(t[1]), mm: Number(t[2]) };
   const m = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2}))?/.exec(value);
   return m ? { date: m[1], hh: Number(m[2] ?? 0), mm: Number(m[3] ?? 0) } : null;
 }
@@ -19,6 +22,7 @@ function parse(value: string): Parts | null {
 export function formatPicked(value: string, withTime: boolean) {
   const p = parse(value);
   if (!p) return "";
+  if (!p.date) return formatTime(`${pad2(p.hh)}:${pad2(p.mm)}`);
   const [y, m, d] = p.date.split("-").map(Number);
   const day = `${d} ${MONTH_NAMES[m - 1].slice(0, 3)} ${y}`;
   return withTime ? `${day}, ${formatTime(`${pad2(p.hh)}:${pad2(p.mm)}`)}` : day;
@@ -32,7 +36,7 @@ const toDate = (s: string) => {
 };
 
 type Props = {
-  mode: "date" | "datetime";
+  mode: "date" | "datetime" | "time";
   value: string;
   /** Earliest value, same format as the value. */
   min?: string;
@@ -43,19 +47,19 @@ type Props = {
   onClose: () => void;
 };
 
-/** The themed calendar (and hour / minute selects) shown inside the popover. Keys: arrows, PageUp/PageDown, Enter, Esc. */
+/** The themed calendar (and hour / minute selects, or only those for mode="time") shown inside the popover. Keys: arrows, PageUp/PageDown, Enter, Esc. */
 export function DatePickerPopup({ mode, value, min, disablePast, required, onChange, onClose }: Props) {
-  const withTime = mode === "datetime";
+  const withTime = mode !== "date";
   const [now] = useState(() => new Date());
   const nowMinute = Math.floor(now.getMinutes() / 5) * 5; // a new value starts at the current time, on a 5-minute step
   const today = iso(now);
-  const earliest = min || (disablePast ? toLocalISO(now, withTime) : "");
+  const earliest = mode === "time" ? "" : min || (disablePast ? toLocalISO(now, withTime) : "");
   const minDay = earliest.slice(0, 10);
 
   const picked = parse(value);
-  const start = toDate(picked?.date ?? today);
+  const start = toDate(picked?.date || today);
   const [view, setView] = useState({ y: start.getFullYear(), m: start.getMonth() });
-  const [focusDay, setFocusDay] = useState(picked?.date ?? today);
+  const [focusDay, setFocusDay] = useState(picked?.date || today);
   const moved = useRef(true); // focus the day button after the first render and after each key move
   const grid = useRef<HTMLDivElement>(null);
 
@@ -69,7 +73,7 @@ export function DatePickerPopup({ mode, value, min, disablePast, required, onCha
 
   /** Writes the value. Under the earliest value it becomes the earliest value. */
   const commit = (date: string, hh: number, mm: number) => {
-    let next = withTime ? `${date}T${pad2(hh)}:${pad2(mm)}` : date;
+    let next = mode === "time" ? `${pad2(hh)}:${pad2(mm)}` : withTime ? `${date}T${pad2(hh)}:${pad2(mm)}` : date;
     const floor = withTime && earliest.length === 10 ? `${earliest}T00:00` : earliest;
     if (floor && next < floor) next = floor;
     onChange(next);
@@ -121,14 +125,68 @@ export function DatePickerPopup({ mode, value, min, disablePast, required, onCha
 
   const small = "h-10 rounded-lg px-4 text-sm font-semibold transition-colors focus-ring";
 
+  const onEscape = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation(); // closes the picker only, not a dialog behind it
+    onClose();
+  };
+
+  // Time only: the two lists and the buttons, no calendar.
+  if (mode === "time") {
+    return (
+      <div className="space-y-3" onKeyDown={onEscape}>
+        <div className="grid grid-cols-2 gap-2">
+          {(
+            [
+              ["Hour", pad2(hh), Array.from({ length: 24 }, (_, h) => pad2(h)), (v: number) => commit("", v, mm)],
+              ["Minute", pad2(mm), minutes.map(pad2), (v: number) => commit("", hh, v)],
+            ] as const
+          ).map(([label, current, values, set]) => (
+            <div key={label} className="field-control" data-select="">
+              <ThemedSelect
+                value={current}
+                onValueChange={(v) => set(Number(v))}
+                options={values.map((v) => ({ value: v, label: v }))}
+                aria-label={label}
+                listLabel={label}
+                className="flex border-input pl-3"
+              />
+              <Icon icon={ChevronDown} className="field-icon field-icon-end" />
+            </div>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          {!required && (
+            <button
+              type="button"
+              className={`${small} bg-muted text-foreground hover:bg-muted/70`}
+              onClick={() => {
+                onChange("");
+                onClose();
+              }}
+            >
+              Clear
+            </button>
+          )}
+          <button
+            type="button"
+            className={`${small} ml-auto bg-brand-dark text-white hover:bg-brand-hover`}
+            onClick={() => {
+              if (!picked) commit("", hh, mm); // the lists show a time: keep it
+              onClose();
+            }}
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="space-y-3"
-      onKeyDown={(e) => {
-        if (e.key !== "Escape") return;
-        e.stopPropagation(); // closes the picker only, not a dialog behind it
-        onClose();
-      }}
+      onKeyDown={onEscape}
     >
       <div className="flex items-center justify-between gap-2">
         <button type="button" className="icon-btn bg-muted" onClick={() => shiftMonth(-1)} aria-label="Previous month">
@@ -163,7 +221,7 @@ export function DatePickerPopup({ mode, value, min, disablePast, required, onCha
                 aria-pressed={selected}
                 aria-disabled={off || undefined}
                 aria-current={date === today ? "date" : undefined}
-                aria-label={`${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`}
+                aria-label={`${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}${off ? ", unavailable" : ""}`}
                 onClick={() => {
                   setFocusDay(date);
                   pick(date);
@@ -191,7 +249,7 @@ export function DatePickerPopup({ mode, value, min, disablePast, required, onCha
             <select
               aria-label="Hour"
               value={hh}
-              onChange={(e) => commit(picked?.date ?? today, Number(e.target.value), mm)}
+              onChange={(e) => commit(picked?.date || today, Number(e.target.value), mm)}
             >
               {Array.from({ length: 24 }, (_, h) => (
                 <option key={h} value={h}>{pad2(h)}</option>
@@ -203,7 +261,7 @@ export function DatePickerPopup({ mode, value, min, disablePast, required, onCha
             <select
               aria-label="Minute"
               value={mm}
-              onChange={(e) => commit(picked?.date ?? today, hh, Number(e.target.value))}
+              onChange={(e) => commit(picked?.date || today, hh, Number(e.target.value))}
             >
               {minutes.map((m) => (
                 <option key={m} value={m}>{pad2(m)}</option>
