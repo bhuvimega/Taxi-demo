@@ -17,7 +17,7 @@ export function AdminLoginForm() {
       className="panel m-auto w-full max-w-sm space-y-5 p-6 shadow-sm sm:p-8"
     >
       <div className="flex flex-col items-center gap-3 text-center">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-brand text-white">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-brand text-on-brand">
           <Icon icon={CarFront} size={26} strokeWidth={2.2} />
         </span>
         <div>

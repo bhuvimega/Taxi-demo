@@ -1,8 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import type { FieldSpec } from "@/features/admin/schemas/form";
 import { useAdminResource } from "../hooks/use-admin-pages";
+import { cell, pickColumns } from "../utils/rows";
+import { get } from "@/shared/utils/pick";
 import { DataTable, rowActionClass } from "@/features/admin/components/DataTable";
 import { EntityForm } from "@/features/admin/components/EntityForm";
 import { PageHeader } from "@/features/admin/components/PageHeader";
@@ -18,6 +21,7 @@ type Props = {
   idField?: string; // "id" for most, "key" for service types
   canCreate?: boolean;
   note?: string;
+  searchable?: boolean; // a search box over the loaded rows
 };
 
 /** One list page with Add and Edit, for any admin resource that has a form spec. */
@@ -29,6 +33,7 @@ export function ResourcePage({
   idField = "id",
   canCreate = true,
   note,
+  searchable = true,
 }: Props) {
   const {
     rows,
@@ -42,6 +47,13 @@ export function ResourcePage({
     done,
     submit,
   } = useAdminResource(path, idField);
+  const [query, setQuery] = useState("");
+
+  // Search works on the rows already loaded, across the columns the table shows.
+  const words = (v: unknown) => cell(v).toLowerCase().replace(/_/g, " ");
+  const q = query.trim().toLowerCase();
+  const columns = pickColumns(rows, preferred);
+  const found = q ? rows.filter((row) => columns.some((c) => words(get(row, c)).includes(q))) : rows;
 
   return (
     <div className="space-y-5">
@@ -75,6 +87,23 @@ export function ResourcePage({
         </AdminModal>
       )}
 
+      {searchable && !loading && !error && rows.length > 0 && (
+        <div>
+          <label htmlFor="resource-search" className="field-label">
+            Search
+          </label>
+          <div className="field-control">
+            <input
+              id="resource-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search ${title.toLowerCase()}`}
+            />
+          </div>
+        </div>
+      )}
+
       <div className="xl:overflow-hidden xl:rounded-2xl xl:border xl:bg-card">
         {loading ? (
           <AdminLoading />
@@ -82,8 +111,10 @@ export function ResourcePage({
           <AdminError message={error} onRetry={reload} />
         ) : (
           <DataTable
-            rows={rows}
+            key={q}
+            rows={found}
             preferred={preferred}
+            empty={q ? `No results for "${query.trim()}".` : undefined}
             actions={(row) => (
               <button className={rowActionClass} onClick={() => edit(row)}>
                 Edit

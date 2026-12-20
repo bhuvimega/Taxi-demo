@@ -1,10 +1,11 @@
 import Image from "next/image";
-import { Route, UserRound } from "lucide-react";
+import { Route, UserRound, Wallet } from "lucide-react";
 import { cars } from "@/config/cars";
 import type { QuoteOption } from "@/features/quotes/utils/read-options";
 import { rupees } from "@/features/quotes/utils/read-options";
 import { ButtonLink } from "@/components/common/Button";
 import { Icon } from "@/components/icons";
+import { FareBreakdown, Inclusions, allowanceText, inclusions } from "./FareDetails";
 
 type Props = {
   option: QuoteOption;
@@ -18,6 +19,9 @@ export default function LiveCarCard({ option: o, href }: Props) {
   const photo = (cars.find((c) => c.seats === o.seats) ?? cars[1]).image;
   const price = o.total ?? o.fare;
   const showRaw = process.env.NODE_ENV !== "production";
+  const kmIncluded = (o.includedKm ?? 0) > 0; // "0 kms included" is not worth a line
+  const { included, extra } = inclusions(o);
+  const hasFare = o.lines.length > 0 || price !== null;
 
   return (
     <article className="panel grid gap-5 p-4 sm:grid-cols-[200px_1fr] sm:p-5 lg:grid-cols-[220px_1fr_240px]">
@@ -38,13 +42,19 @@ export default function LiveCarCard({ option: o, href }: Props) {
             <Icon icon={UserRound} size="lg" className="shrink-0 text-brand-text" />
             Driver details are shared once a service provider accepts
           </li>
-          {(o.includedKm !== null || o.extraKmRate !== null) && (
+          {o.driverAllowance && (
+            <li className="flex items-center gap-3">
+              <Icon icon={Wallet} size="lg" className="shrink-0 text-brand-text" />
+              <span>Driver allowance: <strong>{allowanceText(o.driverAllowance)}</strong></span>
+            </li>
+          )}
+          {(kmIncluded || o.extraKmRate !== null) && (
             <li className="flex items-center gap-3">
               <Icon icon={Route} size="lg" className="shrink-0 text-brand-text" />
               <span>
-                {o.includedKm !== null && <><strong>{o.includedKm} kms</strong> included</>}
-                {o.includedKm !== null && o.extraKmRate !== null && " | "}
-                {o.extraKmRate !== null && <>Post limit: <strong>{rupees(o.extraKmRate)}/km</strong></>}
+                {kmIncluded && <><strong>{o.includedKm} kms</strong> included</>}
+                {kmIncluded && o.extraKmRate !== null && " | "}
+                {o.extraKmRate !== null && <>{kmIncluded ? "Post limit" : "Rate"}: <strong>{rupees(o.extraKmRate)}/km</strong></>}
               </span>
             </li>
           )}
@@ -70,6 +80,13 @@ export default function LiveCarCard({ option: o, href }: Props) {
           <span className="mt-4 text-xs text-muted-foreground">Cannot book this option right now</span>
         )}
       </div>
+
+      {(hasFare || included.length > 0 || extra.length > 0) && (
+        <div className="grid items-start gap-3 border-t pt-4 sm:col-span-2 sm:grid-cols-2 lg:col-span-3">
+          <FareBreakdown option={o} />
+          <Inclusions option={o} />
+        </div>
+      )}
     </article>
   );
 }

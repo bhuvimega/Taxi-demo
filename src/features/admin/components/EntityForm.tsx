@@ -82,7 +82,7 @@ function SpecField({ f, control }: FieldProps) {
     case "textarea":
       return <TextArea {...common} rows={3} />;
     case "datetime":
-      return <DatePicker {...common} mode="datetime" />;
+      return <DatePicker {...common} mode="datetime" variant="themed" />;
     case "number":
       return <TextInput {...common} type="number" step="any" />;
     case "time":

@@ -18,12 +18,18 @@ type Options = {
 // they must share ONE renewal, or the second would use an already-used token and log the user out.
 const renewing = new Map<string, Promise<string | null>>();
 
+// A slow or unreachable API must end in an error the caller already handles, not hang the page.
+// Uploads get longer. A caller can still pass its own `signal`.
+const TIMEOUT_MS = 15_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
+
 function send(base: string, path: string, init: RequestInit, token?: string) {
   const headers: Record<string, string> = { ...(init.headers as Record<string, string> | undefined) };
   // A string body is JSON. FormData (a file upload) gets its multipart header and boundary from fetch itself.
   if (typeof init.body === "string" && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = `Bearer ${token}`;
-  return fetch(`${base}/api/v1${path}`, { ...init, headers, cache: "no-store" });
+  const signal = init.signal ?? AbortSignal.timeout(init.body instanceof FormData ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
+  return fetch(`${base}/api/v1${path}`, { ...init, headers, signal, cache: "no-store" });
 }
 
 function apiBase() {

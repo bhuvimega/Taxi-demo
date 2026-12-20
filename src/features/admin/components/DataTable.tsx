@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cell, pickColumns, pretty, type Row } from "@/features/admin/utils/rows";
 import { Chip, type ChipTone } from "@/components/common/Chip";
+import { Button } from "@/components/common/Button";
 import { rupees } from "@/shared/utils/format-currency";
 import { formatWhen } from "@/shared/utils/format-date";
 import { labelFromKey } from "@/shared/utils/format-text";
@@ -11,6 +12,8 @@ type Props = {
   preferred: string[];
   actions?: (row: Row) => ReactNode;
   empty?: string;
+  /** Rows per page. A list with more rows than this gets Previous / Next. Default 10. */
+  pageSize?: number;
 };
 
 /** The chip colour for a status value (booking and payment statuses). */
@@ -31,6 +34,9 @@ const show = (column: string, row: Row): ReactNode => {
   if (/(^|\.)total$/.test(column) && typeof value === "number")
     return rupees(value);
   if (typeof value === "string" && /^[a-z]+(_[a-z]+)+$/.test(value)) return pretty(value);
+  // A list of words ("one_way, airport") reads like a single enum word: "One way, Airport".
+  if (Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === "string" && /^[a-z]+(_[a-z]+)*$/.test(v)))
+    return value.map((v) => pretty(v)).join(", ");
   return cell(value);
 };
 
@@ -53,7 +59,9 @@ export function DataTable({
   preferred,
   actions,
   empty = "Nothing here yet.",
+  pageSize = 10,
 }: Props) {
+  const [page, setPage] = useState(0);
   const columns = pickColumns(rows, preferred);
   if (rows.length === 0)
     return (
@@ -62,11 +70,17 @@ export function DataTable({
       </p>
     );
 
+  // Paging is only on the rows already loaded. Short lists are shown whole, as before.
+  const paged = pageSize > 0 && rows.length > pageSize;
+  const at = paged ? Math.min(page, Math.ceil(rows.length / pageSize) - 1) : 0;
+  const start = at * pageSize;
+  const shown = paged ? rows.slice(start, start + pageSize) : rows;
+
   return (
     <>
       {/* Phones and tablets: one card per row, like a mobile app list. */}
       <ul className="grid gap-3 sm:grid-cols-2 xl:hidden">
-        {rows.map((row, i) => (
+        {shown.map((row, i) => (
           <li key={keyOf(row, i)} className="flex min-w-0 flex-col rounded-xl border bg-card p-4 shadow-xs">
             <p className="break-words text-base font-semibold">{show(columns[0], row)}</p>
             <dl className="mt-3 grid flex-1 grid-cols-2 content-start gap-x-3 gap-y-3 text-sm">
@@ -100,7 +114,7 @@ export function DataTable({
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, i) => (
+            {shown.map((row, i) => (
               <tr
                 key={keyOf(row, i)}
                 className="border-b transition-colors last:border-0 hover:bg-muted/40"
@@ -120,6 +134,22 @@ export function DataTable({
           </tbody>
         </table>
       </div>
+
+      {paged && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 xl:mt-0 xl:border-t xl:px-4 xl:py-3">
+          <p className="text-sm text-muted-foreground">
+            Showing {start + 1}-{Math.min(start + pageSize, rows.length)} of {rows.length}
+          </p>
+          <div className="flex w-full gap-3 sm:w-auto">
+            <Button size="none" className="h-11 flex-1 rounded-xl px-5 sm:flex-none" disabled={at === 0} onClick={() => setPage(at - 1)}>
+              Previous
+            </Button>
+            <Button size="none" className="h-11 flex-1 rounded-xl px-5 sm:flex-none" disabled={start + pageSize >= rows.length} onClick={() => setPage(at + 1)}>
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

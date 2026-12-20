@@ -12,6 +12,7 @@ import { readOptions, readQuoteId } from "@/features/quotes/utils/read-options";
 import { buildQuoteRequest } from "@/features/quotes/utils/build-quote-request";
 import { parseSearch, type RawParams } from "@/features/search/utils/search";
 import { ButtonLink } from "@/components/common/Button";
+import { defaultMessage } from "@/shared/api/api-error";
 
 export const metadata: Metadata = { title: "Select Car | GoCabxi", robots: { index: false } };
 
@@ -46,6 +47,8 @@ async function Results({ searchParams }: PageProps) {
 
   /* 1. cities from the API (public call, no login needed) */
   const cities = await fetchCities();
+  // fetchCities returns an empty list when the API is slow or unreachable. Say that, not "we do not serve this city".
+  if (cities.length === 0) return <Notice title="Could not get fares" text={defaultMessage(0)} />;
 
   /* 2. the form URL -> request body for POST /quotes */
   const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
@@ -73,6 +76,10 @@ async function Results({ searchParams }: PageProps) {
             <p className="mt-1 text-sm text-muted-foreground">We do not have a fare for this route yet. Try a different trip or call us.</p>
             <ButtonLink href="/" className="mt-4 h-11">Change trip details</ButtonLink>
           </div>
+        )}
+
+        {options.length > 0 && (
+          <h2 className="text-lg font-bold">{options.length} {options.length === 1 ? "car" : "cars"} available for your trip</h2>
         )}
 
         <ul className="space-y-4">

@@ -1,9 +1,11 @@
 "use client";
 
 import { CalendarDays, Clock3 } from "lucide-react";
-import { useId, type InputHTMLAttributes } from "react";
+import { Popover } from "@base-ui/react/popover";
+import { useId, useState, type InputHTMLAttributes } from "react";
 import { useController, type FieldValues } from "react-hook-form";
 import { toLocalISO } from "@/shared/utils/format-date";
+import { DatePickerPopup, formatPicked } from "./DatePickerPopup";
 import { FormField, describedBy } from "./FormField";
 import type { ControlProps } from "./types";
 
@@ -19,6 +21,8 @@ export type DatePickerProps<T extends FieldValues> = ControlProps<T> &
     min?: string;
     /** No past dates: the earliest value becomes "now" (set in the browser, so server and browser HTML match). */
     disablePast?: boolean;
+    /** native = the browser picker (default). themed = our green calendar popup from md up (phones keep the native picker). Not for mode="time". */
+    variant?: "native" | "themed";
   };
 
 /** The browser's own date / time / date-time picker, tied to a react-hook-form field. */
@@ -37,9 +41,12 @@ export function DatePicker<T extends FieldValues>({
   mode = "date",
   min,
   disablePast,
+  variant = "native",
   ...input
 }: DatePickerProps<T>) {
   const id = useId();
+  const [open, setOpen] = useState(false);
+  const themed = variant === "themed" && mode !== "time";
   const { field, fieldState } = useController({ control, name });
   const message = error || fieldState.error?.message;
 
@@ -76,7 +83,47 @@ export function DatePicker<T extends FieldValues>({
           onValueChange?.(e.target.value);
         }}
         {...describedBy(id, message, hint)}
+        {...(themed ? { className: "md:hidden" } : {})}
       />
+      {themed && (
+        <Popover.Root
+          open={open}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (!next) field.onBlur();
+          }}
+        >
+          <Popover.Trigger
+            aria-label={field.value ? `${label}, ${formatPicked(field.value, mode === "datetime")}` : label}
+            aria-invalid={message ? true : undefined}
+            className={`hidden h-12 w-full min-w-0 items-center rounded-xl border bg-card pl-9 pr-3 text-left text-sm text-body outline-none focus:border-brand data-[popup-open]:border-brand md:flex ${message ? "border-destructive" : "border-input"}`}
+          >
+            {field.value ? (
+              formatPicked(field.value, mode === "datetime")
+            ) : (
+              <span className="text-subtle">{mode === "datetime" ? "Select date and time" : "Select date"}</span>
+            )}
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner side="bottom" align="start" sideOffset={6} collisionPadding={8} className="z-[70]">
+              <Popover.Popup className="max-h-(--available-height) w-[19rem] max-w-[calc(100vw-1rem)] overflow-y-auto rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg outline-none">
+                <DatePickerPopup
+                  mode={mode as "date" | "datetime"}
+                  value={field.value ?? ""}
+                  min={min}
+                  disablePast={disablePast}
+                  required={required}
+                  onChange={(v) => {
+                    field.onChange(v);
+                    onValueChange?.(v);
+                  }}
+                  onClose={() => setOpen(false)}
+                />
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      )}
     </FormField>
   );
 }

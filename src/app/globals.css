@@ -133,6 +133,7 @@
 }
 
 .dark {
+  color-scheme: dark; /* dark scrollbars, date pickers and native form controls */
   --brand-light: #23351d;
   --brand-text: #a5e28c;
 

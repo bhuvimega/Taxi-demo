@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Breadcrumb from "@/components/common/Breadcrumb";
+import { siteConfig } from "@/config/site";
 import { formatDate, formatTime } from "@/shared/utils/format-date";
 import { type SearchQuery } from "@/features/search/utils/search";
 
@@ -29,7 +30,7 @@ export default function SearchHeader({ query }: { query: SearchQuery }) {
         </dl>
 
         <Link
-          href="/"
+          href={siteConfig.routes.booking}
           className="inline-flex w-fit items-center rounded-full bg-card px-5 py-2 text-sm font-medium text-brand-text underline underline-offset-2 focus-ring"
         >
           Modify Booking

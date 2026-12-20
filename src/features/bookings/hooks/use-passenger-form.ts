@@ -19,7 +19,7 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
 
   const form = useForm<PassengerValues>({
     resolver: zodResolver(passengerSchema),
-    defaultValues: { passengerName: "", passengerMobile: "", passengerEmail: "", specialNotes: "" },
+    defaultValues: { passengerName: "", passengerMobile: "", passengerEmail: "", specialNotes: "", acceptTerms: false },
   });
 
   async function createBooking(values: PassengerValues) {

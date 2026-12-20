@@ -12,6 +12,8 @@ export const passengerSchema = z.object({
     .trim()
     .refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Enter a valid email address."),
   specialNotes: z.string().trim().max(300, "Keep this under 300 characters."),
+  // Not sent to the API: it only has to be ticked before the booking is created.
+  acceptTerms: z.boolean().refine((v) => v, "Please accept the Terms & Conditions and Cancellation Policy to continue."),
 });
 export type PassengerValues = z.infer<typeof passengerSchema>;
 

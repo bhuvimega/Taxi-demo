@@ -28,7 +28,7 @@ const { control } = form;
 | `TextInput` | string | `type` (text, email, tel, number, url, search), `sanitize` (e.g. `digitsOnly`), `inputClassName`, `list` for a datalist |
 | `PasswordInput` | string | show / hide button built in |
 | `TextArea` | string | `rows`, `maxLength`, `showCount` |
-| `DatePicker` | string | `mode` date ("2026-10-20") / time ("18:35") / datetime ("2026-10-20T18:35"), `min`, `disablePast` |
+| `DatePicker` | string | `mode` date ("2026-10-20") / time ("18:35") / datetime ("2026-10-20T18:35"), `min`, `disablePast`, `variant` ("native" default, or "themed": a green calendar popup from md up, native on phones; not for time) |
 | `Select` | string | `options` (strings or `{ value, label, disabled }`), `placeholder`, `placeholderDisabled` |
 | `Checkbox` | boolean | |
 | `CheckboxGroup` | string[] | `options` |

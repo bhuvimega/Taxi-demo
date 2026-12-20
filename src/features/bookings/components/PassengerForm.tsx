@@ -1,9 +1,11 @@
 "use client";
 
+import { FREE_CANCELLATION_HOURS } from "@/config/addons";
 import { usePassengerForm } from "../hooks/use-passenger-form";
+import Link from "next/link";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
-import { TextArea, TextInput } from "@/components/form";
+import { Checkbox, TextArea, TextInput } from "@/components/form";
 
 /** Creates the booking from a quote. The server decides the fare and the reference. */
 export default function PassengerForm({ quoteId, vehicleCategoryId }: { quoteId: string; vehicleCategoryId: string }) {
@@ -30,10 +32,30 @@ export default function PassengerForm({ quoteId, vehicleCategoryId }: { quoteId:
           className="sm:col-span-2"
         />
       </div>
+      <div className="rounded-xl bg-muted p-4 text-sm">
+        <h3 className="font-semibold">Cancellation policy</h3>
+        <p className="mt-1 text-muted-foreground">
+          You can cancel free of charge up to {FREE_CANCELLATION_HOURS} hours before pickup.{" "}
+          <Link href="/cancellation-policy" className="link-body font-semibold">Read the Cancellation Policy</Link>
+        </p>
+      </div>
+      <Checkbox
+        control={control}
+        name="acceptTerms"
+        label="I agree to the Terms & Conditions and Cancellation Policy"
+        hint={
+          <>
+            <Link href="/terms" className="link-body font-semibold">Terms & Conditions</Link>
+            {" | "}
+            <Link href="/cancellation-policy" className="link-body font-semibold">Cancellation Policy</Link>
+          </>
+        }
+      />
       {notice && <FormError>{notice}</FormError>}
-      <Button type="submit" size="cta" disabled={busy}>
-        {busy ? "Booking..." : "Confirm booking and pay"}
+      <Button type="submit" size="cta" loading={busy} loadingText="Booking...">
+        Confirm booking and pay
       </Button>
+      <p className="text-center text-xs text-muted-foreground">A service provider and driver are assigned after your booking is confirmed.</p>
     </form>
   );
 }
