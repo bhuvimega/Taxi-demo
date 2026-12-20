@@ -23,6 +23,8 @@ export type FormFieldProps = {
   /** Something inside the box on the right, e.g. the password show/hide button. */
   end?: ReactNode;
   className?: string;
+  /** Runs when the label is clicked (the DatePicker uses it to focus its visible trigger). */
+  onLabelClick?: () => void;
   children: ReactNode;
 };
 
@@ -47,11 +49,12 @@ export function FormField({
   select,
   end,
   className,
+  onLabelClick,
   children,
 }: FormFieldProps) {
   return (
     <div className={cn("min-w-0", className)}>
-      <label htmlFor={id} className={hideLabel ? "sr-only" : "field-label"}>
+      <label htmlFor={id} onClick={onLabelClick} className={hideLabel ? "sr-only" : "field-label"}>
         {label}
         {required && " *"}
       </label>
