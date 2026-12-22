@@ -62,12 +62,12 @@ export default function LoginForm() {
             {f.secondsLeft > 0 ? (
               <span className="text-muted-foreground">Resend code in {f.secondsLeft}s</span>
             ) : (
-              <button type="button" onClick={f.resend} className="link-body font-semibold" disabled={f.sending}>
+              <button type="button" onClick={f.resend} className="link-body inline-flex min-h-11 items-center font-semibold" disabled={f.sending}>
                 Resend code
               </button>
             )}
             {" · "}
-            <button type="button" onClick={f.changeNumber} className="link-muted">
+            <button type="button" onClick={f.changeNumber} className="link-muted inline-flex min-h-11 items-center">
               Change number
             </button>
           </p>

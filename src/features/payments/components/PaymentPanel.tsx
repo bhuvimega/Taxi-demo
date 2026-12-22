@@ -118,8 +118,11 @@ export default function PaymentPanel({ reference }: { reference: string }) {
         >
           {q.isFetching ? "Checking..." : "Check payment status"}
         </Button>
-        <p className="mt-4 text-sm">
-          <Link href="/customer/live-trips" className="link-body">
+        <p className="mt-4 flex flex-wrap justify-center gap-x-6 text-sm">
+          <Link href={`/customer/live-trips/${encodeURIComponent(reference)}`} className="link-body inline-flex min-h-11 items-center">
+            Back to booking
+          </Link>
+          <Link href="/customer/live-trips" className="link-body inline-flex min-h-11 items-center">
             My Trips
           </Link>
         </p>
@@ -176,8 +179,11 @@ export default function PaymentPanel({ reference }: { reference: string }) {
           {busy ? "Opening payment..." : "Pay now"}
         </Button>
       )}
-      <p className="mt-4 text-center text-sm">
-        <Link href="/customer/live-trips" className="link-body">
+      <p className="mt-4 flex flex-wrap justify-center gap-x-6 text-sm">
+        <Link href={`/customer/live-trips/${encodeURIComponent(reference)}`} className="link-body inline-flex min-h-11 items-center">
+          Back to booking
+        </Link>
+        <Link href="/customer/live-trips" className="link-body inline-flex min-h-11 items-center">
           Pay later from My Trips
         </Link>
       </p>

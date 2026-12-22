@@ -19,7 +19,7 @@ export function Checkbox<T extends FieldValues>({ control, name, label, required
   const message = error || fieldState.error?.message;
   return (
     <div className={cn("min-w-0", className)}>
-      <label htmlFor={id} className="flex items-center gap-2 text-sm">
+      <label htmlFor={id} className="flex min-h-11 items-center gap-2 text-sm">
         <input
           id={id}
           type="checkbox"

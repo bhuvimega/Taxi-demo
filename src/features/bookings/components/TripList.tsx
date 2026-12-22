@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import EmptyState from "@/components/common/EmptyState";
 import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
@@ -9,7 +8,7 @@ import { useTripList } from "../hooks/use-trip-list";
 import { TRIP_FILTERS, type TripFilter } from "../types/booking.types";
 import { formatWhen, rupees, statusText, type LiveBooking } from "../utils/read-booking";
 import { humanize } from "@/shared/utils/format-text";
-import { Button } from "@/components/common/Button";
+import { Button, ButtonLink } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
 
 const LABELS: Record<TripFilter, string> = { upcoming: "Upcoming", completed: "Completed", cancelled: "Cancelled" };
@@ -61,9 +60,9 @@ export function TripRow({ trip: t }: { trip: LiveBooking }) {
         </div>
       </div>
       {t.reference && (
-        <div className="mt-3 flex gap-4 text-sm">
-          <Link className="link-body font-semibold" href={`/customer/live-trips/${encodeURIComponent(t.reference)}`}>View details</Link>
-          {t.status === "pending_payment" && <Link className="link-body font-semibold" href={`/pay/${encodeURIComponent(t.reference)}`}>Pay now</Link>}
+        <div className="mt-3 flex flex-wrap gap-3">
+          <ButtonLink href={`/customer/live-trips/${encodeURIComponent(t.reference)}`} variant="light" className="h-11 bg-muted text-foreground hover:bg-border">View details</ButtonLink>
+          {t.status === "pending_payment" && <ButtonLink href={`/pay/${encodeURIComponent(t.reference)}`} className="h-11">Pay now</ButtonLink>}
         </div>
       )}
     </li>
