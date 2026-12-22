@@ -7,7 +7,7 @@ import LoadingState from "@/components/common/LoadingState";
 import { errorMessage } from "@/shared/api/api-error";
 import { useTripList } from "../hooks/use-trip-list";
 import { TRIP_FILTERS, type TripFilter } from "../types/booking.types";
-import { formatWhen, rupees, statusText } from "../utils/read-booking";
+import { formatWhen, rupees, statusText, type LiveBooking } from "../utils/read-booking";
 import { humanize } from "@/shared/utils/format-text";
 import { Button } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
@@ -37,28 +37,35 @@ export default function TripList() {
       ) : (
         <ul className="space-y-3">
           {trips.map((t, i) => (
-            <li key={t.reference ?? i} className="panel p-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-mono text-sm font-semibold">{t.reference ?? "-"}</p>
-                  <p className="font-semibold">{[t.from, t.to].filter(Boolean).join(" → ") || (t.serviceType && humanize(t.serviceType)) || "Trip"}</p>
-                  <p className="text-sm text-muted-foreground">{formatWhen(t.pickupAt)}{t.vehicle ? ` · ${t.vehicle}` : ""}</p>
-                </div>
-                <div className="text-right">
-                  <Chip tone="soft">{statusText(t.status)}</Chip>
-                  <p className="mt-1 font-bold">{rupees(t.total)}</p>
-                </div>
-              </div>
-              {t.reference && (
-                <div className="mt-3 flex gap-4 text-sm">
-                  <Link className="link-body font-semibold" href={`/customer/live-trips/${encodeURIComponent(t.reference)}`}>View details</Link>
-                  {t.status === "pending_payment" && <Link className="link-body font-semibold" href={`/pay/${encodeURIComponent(t.reference)}`}>Pay now</Link>}
-                </div>
-              )}
-            </li>
+            <TripRow key={t.reference ?? i} trip={t} />
           ))}
         </ul>
       )}
     </div>
+  );
+}
+
+/** One trip as a list card. Also used for "Next trip" on the account Overview. */
+export function TripRow({ trip: t }: { trip: LiveBooking }) {
+  return (
+    <li className="panel p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-mono text-sm font-semibold">{t.reference ?? "-"}</p>
+          <p className="font-semibold">{[t.from, t.to].filter(Boolean).join(" → ") || (t.serviceType && humanize(t.serviceType)) || "Trip"}</p>
+          <p className="text-sm text-muted-foreground">{formatWhen(t.pickupAt)}{t.vehicle ? ` · ${t.vehicle}` : ""}</p>
+        </div>
+        <div className="text-right">
+          <Chip tone="soft">{statusText(t.status)}</Chip>
+          <p className="mt-1 font-bold">{rupees(t.total)}</p>
+        </div>
+      </div>
+      {t.reference && (
+        <div className="mt-3 flex gap-4 text-sm">
+          <Link className="link-body font-semibold" href={`/customer/live-trips/${encodeURIComponent(t.reference)}`}>View details</Link>
+          {t.status === "pending_payment" && <Link className="link-body font-semibold" href={`/pay/${encodeURIComponent(t.reference)}`}>Pay now</Link>}
+        </div>
+      )}
+    </li>
   );
 }

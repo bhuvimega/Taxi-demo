@@ -4,9 +4,12 @@ import Link from "next/link";
 import { Bell, CarFront, LifeBuoy, Plus, UserRound } from "lucide-react";
 import { useCustomerOverview } from "../hooks/use-customer-dashboard";
 import { siteConfig } from "@/config/site";
-import TripCard from "./TripCard";
+import { TripRow } from "@/features/bookings/components/TripList";
 import { ButtonLink } from "@/components/common/Button";
+import EmptyState from "@/components/common/EmptyState";
+import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
+import { errorMessage } from "@/shared/api/api-error";
 import { Icon, IconTile } from "@/components/icons";
 
 const quick = [
@@ -17,8 +20,7 @@ const quick = [
 ];
 
 export default function Overview() {
-  const { ready, profile, counts, next, unpaid } = useCustomerOverview();
-  if (!ready) return <LoadingState height="h-40" />;
+  const { profile, isPending, error, retry, counts, next, unpaid } = useCustomerOverview();
 
   const stats = [
     { label: "Upcoming", value: counts.upcoming },
@@ -35,34 +37,42 @@ export default function Overview() {
         <ButtonLink href={siteConfig.routes.booking}><Icon icon={Plus} /> Book a cab</ButtonLink>
       </div>
 
-      {unpaid.length > 0 && (
-        <div role="status" className="panel flex flex-wrap items-center justify-between gap-3 bg-highlight/15 p-4 text-sm">
-          <span>
-            <strong>{unpaid.length}</strong> {unpaid.length === 1 ? "booking is" : "bookings are"} waiting for payment.
-          </span>
-          <ButtonLink href={unpaid.length === 1 ? `/payment/${unpaid[0].b.reference}` : "/customer/live-trips"}>
-            {unpaid.length === 1 ? "Complete payment" : "View bookings"}
-          </ButtonLink>
-        </div>
+      {isPending ? (
+        <LoadingState />
+      ) : error ? (
+        <ErrorState message={errorMessage(error)} onRetry={retry} />
+      ) : (
+        <>
+          {unpaid.length > 0 && (
+            <div role="status" className="panel flex flex-wrap items-center justify-between gap-3 bg-highlight/15 p-4 text-sm">
+              <span>
+                <strong>{unpaid.length}</strong> {unpaid.length === 1 ? "booking is" : "bookings are"} waiting for payment.
+              </span>
+              <ButtonLink href={unpaid.length === 1 && unpaid[0].reference ? `/pay/${encodeURIComponent(unpaid[0].reference)}` : "/customer/live-trips"}>
+                {unpaid.length === 1 && unpaid[0].reference ? "Complete payment" : "View bookings"}
+              </ButtonLink>
+            </div>
+          )}
+
+          <dl className="grid grid-cols-3 gap-3">
+            {stats.map((s) => (
+              <div key={s.label} className="panel p-4 text-center">
+                <dd className="text-2xl font-extrabold">{s.value}</dd>
+                <dt className="text-xs text-muted-foreground">{s.label}</dt>
+              </div>
+            ))}
+          </dl>
+
+          <section aria-labelledby="next-trip">
+            <h2 id="next-trip" className="mb-3 text-lg font-bold">Next trip</h2>
+            {next ? (
+              <ul><TripRow trip={next} /></ul>
+            ) : (
+              <EmptyState title="No upcoming trips" />
+            )}
+          </section>
+        </>
       )}
-
-      <dl className="grid grid-cols-3 gap-3">
-        {stats.map((s) => (
-          <div key={s.label} className="panel p-4 text-center">
-            <dd className="text-2xl font-extrabold">{s.value}</dd>
-            <dt className="text-xs text-muted-foreground">{s.label}</dt>
-          </div>
-        ))}
-      </dl>
-
-      <section aria-labelledby="next-trip">
-        <h2 id="next-trip" className="mb-3 text-lg font-bold">Next trip</h2>
-        {next ? (
-          <ul><TripCard booking={next.b} status={next.status} /></ul>
-        ) : (
-          <p className="panel p-6 text-sm text-muted-foreground">No upcoming trips.</p>
-        )}
-      </section>
 
       <nav aria-label="Quick links" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {quick.map(({ href, label, icon: ItemIcon }) => (

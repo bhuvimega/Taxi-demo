@@ -5,8 +5,10 @@ import { logout } from "@/shared/auth";
 import { useRequireSession } from "@/features/auth/hooks/use-require-session";
 import { useProfile } from "@/shared/auth/profile";
 import { findBooking, normalizeReference, paymentStatusOf } from "@/features/trips/utils/bookings";
-import { countByTab, getFareBreakup, getTripStatus, needsPayment, pickupMs, tabOf } from "@/features/trips/utils/trips";
+import { getFareBreakup } from "@/features/trips/utils/trips";
 import { useNow, useMyBookings } from "@/features/trips/hooks/use-stored-bookings";
+import { useBookings } from "@/features/bookings";
+import { canPay } from "@/features/bookings/utils/read-booking";
 import { buildNotifications } from "../utils/notifications";
 
 /**
@@ -29,19 +31,24 @@ export function useCustomerArea() {
 
 /** The dashboard overview: trip counts, the next upcoming trip and the trips still waiting for payment. */
 export function useCustomerOverview() {
-  const bookings = useMyBookings();
   const profile = useProfile();
-  const now = useNow();
+  // The same three lists (and cache) as My Trips: the API decides which tab a booking belongs to.
+  const upcoming = useBookings("upcoming");
+  const completed = useBookings("completed");
+  const cancelled = useBookings("cancelled");
 
-  const rows = bookings.map((b) => ({ b, status: getTripStatus(b, now) }));
-  const counts = countByTab(rows.map((r) => r.status));
+  const queries = [upcoming, completed, cancelled];
+  const trips = upcoming.data ?? [];
+  const pickupMs = (at: string | null) => Date.parse(at ?? "") || Number.MAX_SAFE_INTEGER; // no date = last
 
   return {
-    ready: now > 0,
     profile,
-    counts,
-    next: rows.filter((r) => tabOf(r.status) === "upcoming").sort((x, y) => pickupMs(x.b) - pickupMs(y.b))[0],
-    unpaid: rows.filter((r) => needsPayment(r.status)),
+    isPending: queries.some((q) => q.isPending),
+    error: queries.find((q) => q.isError)?.error,
+    retry: () => queries.filter((q) => q.isError).forEach((q) => void q.refetch()),
+    counts: { upcoming: trips.length, completed: completed.data?.length ?? 0, cancelled: cancelled.data?.length ?? 0 },
+    next: [...trips].sort((x, y) => pickupMs(x.pickupAt) - pickupMs(y.pickupAt))[0],
+    unpaid: trips.filter((t) => canPay(t.status)),
   };
 }
 
