@@ -12,7 +12,7 @@ export default function LoginForm() {
   const { stage, mobile } = f;
 
   return (
-    <section className="panel mx-auto w-full max-w-[440px] p-6 sm:p-8">
+    <section className="panel mx-auto w-full max-w-[440px] p-6 sm:p-8 max-md:max-w-none max-md:rounded-none max-md:border-0 max-md:p-0">
       <IconTile icon={Smartphone} size="lg" className="mx-auto" />
       <h1 className="mt-5 text-center text-2xl font-extrabold tracking-tight">Login or register</h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">
@@ -26,6 +26,7 @@ export default function LoginForm() {
             name="mobile"
             label="Mobile number"
             type="tel"
+            inputClassName="max-md:h-14 max-md:text-base"
             inputMode="numeric"
             autoComplete="tel-national"
             maxLength={10}
@@ -44,6 +45,7 @@ export default function LoginForm() {
             control={f.codeControl}
             name="code"
             label="One-time code"
+            inputClassName="max-md:h-14 max-md:text-base"
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={OTP_CONFIG.length}
@@ -52,7 +54,7 @@ export default function LoginForm() {
             error={f.serverError}
             onValueChange={f.clearServerError}
           />
-          <TextInput control={f.codeControl} name="fullName" label="Your name (new customers)" autoComplete="name" maxLength={80} placeholder="Optional" />
+          <TextInput control={f.codeControl} name="fullName" label="Your name (new customers)" autoComplete="name" maxLength={80} placeholder="Optional" inputClassName="max-md:h-14 max-md:text-base" />
 
           <Button type="submit" size="cta" disabled={f.verifying}>
             {f.verifying ? "Checking..." : "Verify & continue"}
@@ -62,12 +64,12 @@ export default function LoginForm() {
             {f.secondsLeft > 0 ? (
               <span className="text-muted-foreground">Resend code in {f.secondsLeft}s</span>
             ) : (
-              <button type="button" onClick={f.resend} className="link-body inline-flex min-h-11 items-center font-semibold" disabled={f.sending}>
+              <button type="button" onClick={f.resend} className="link-body inline-flex min-h-11 items-center font-semibold max-md:active:scale-[0.97]" disabled={f.sending}>
                 Resend code
               </button>
             )}
             {" · "}
-            <button type="button" onClick={f.changeNumber} className="link-muted inline-flex min-h-11 items-center">
+            <button type="button" onClick={f.changeNumber} className="link-muted inline-flex min-h-11 items-center max-md:active:scale-[0.97]">
               Change number
             </button>
           </p>

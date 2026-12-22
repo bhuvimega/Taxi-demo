@@ -12,6 +12,7 @@ import { Button, ButtonLink } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { Chip } from "@/components/common/Chip";
 import { BookingInfo } from "./BookingInfo";
+import BackButton from "@/components/layout/BackButton";
 
 export default function TripDetail({ reference }: { reference: string }) {
   const q = useBooking(reference);
@@ -23,10 +24,15 @@ export default function TripDetail({ reference }: { reference: string }) {
 
   return (
     <div className="space-y-4">
-      <Link href="/customer/live-trips" className="link-muted text-sm">&larr; My Trips</Link>
-      <div className="panel p-5">
+      {/* Phones: a compact back header in place of the text link. */}
+      <div className="flex items-center gap-3 md:hidden">
+        <BackButton href="/customer/live-trips" />
+        <p className="text-lg font-bold">Trip details</p>
+      </div>
+      <Link href="/customer/live-trips" className="link-muted text-sm max-md:hidden">&larr; My Trips</Link>
+      <div className="panel p-5 max-md:shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div className="max-md:min-w-0 max-md:break-words">
             <p className="font-mono text-sm font-semibold">{b.reference ?? reference}</p>
             <h1 className="text-xl font-extrabold">{[b.from, b.to].filter(Boolean).join(" → ") || "Trip details"}</h1>
             <p className="text-sm text-muted-foreground">{formatWhen(b.pickupAt)}{b.vehicle ? ` · ${b.vehicle}` : ""}</p>
@@ -50,11 +56,13 @@ export default function TripDetail({ reference }: { reference: string }) {
             <p className="text-sm font-semibold">Cancel this booking?</p>
             <p className="text-sm text-muted-foreground">Refunds follow the cancellation policy and are decided by the server.</p>
             <label htmlFor="cx-reason" className="field-label mt-3">Reason (optional)</label>
-            <input id="cx-reason" className="field-control" value={cancel.reason} maxLength={200} onChange={(e) => cancel.setReason(e.target.value)} />
+            <div className="field-control">
+              <input id="cx-reason" value={cancel.reason} maxLength={200} onChange={(e) => cancel.setReason(e.target.value)} />
+            </div>
             <FormError>{cancel.error}</FormError>
-            <div className="mt-3 flex gap-2">
-              <Button variant="light" className="bg-destructive text-background hover:bg-destructive/90" disabled={cancel.busy} onClick={cancel.confirm}>{cancel.busy ? "Cancelling..." : "Yes, cancel"}</Button>
-              <Button variant="light" className="bg-card text-foreground hover:bg-border" onClick={cancel.keep}>Keep booking</Button>
+            <div className="mt-3 flex gap-2 max-md:flex-wrap">
+              <Button variant="light" className="bg-destructive text-background hover:bg-destructive/90 max-md:h-11 max-md:flex-1" disabled={cancel.busy} onClick={cancel.confirm}>{cancel.busy ? "Cancelling..." : "Yes, cancel"}</Button>
+              <Button variant="light" className="bg-card text-foreground hover:bg-border max-md:h-11 max-md:flex-1" onClick={cancel.keep}>Keep booking</Button>
             </div>
           </div>
         )}

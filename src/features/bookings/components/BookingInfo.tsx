@@ -29,7 +29,7 @@ type Line = { label: string; value: ReactNode; strong?: boolean };
 /** One card: a title and "label ... value" lines (or your own content). Short values sit at the right, long text (addresses) underneath. */
 function Section({ title, lines, children }: { title: string; lines?: Line[]; children?: ReactNode }) {
   return (
-    <section className="panel min-w-0 p-4 sm:p-6">
+    <section className="panel min-w-0 p-4 sm:p-6 max-md:shadow-sm">
       <h2 className="mb-1 font-semibold">{title}</h2>
       {lines && (
         <dl>
@@ -143,7 +143,7 @@ export function BookingInfo({ data }: { data: unknown }) {
   return (
     <div className="space-y-5">
       {status === "cancelled" && (
-        <p role="status" className="panel p-4 text-sm text-muted-foreground">
+        <p role="status" className="panel p-4 text-sm text-muted-foreground max-md:shadow-sm">
           This booking was cancelled{cancelledAt ? <> on <strong className="text-foreground">{cancelledAt}</strong></> : ""}.
           {cancelReason && <> Reason: <strong className="text-foreground">{cancelReason}</strong></>}
         </p>
@@ -168,7 +168,7 @@ export function BookingInfo({ data }: { data: unknown }) {
       </div>
 
       {rest !== undefined && (
-        <details className="panel group p-4 sm:p-6">
+        <details className="panel group p-4 sm:p-6 max-md:shadow-sm">
           <summary className="focus-ring flex min-h-11 cursor-pointer list-none items-center font-semibold [&::-webkit-details-marker]:hidden">More details</summary>
           <div className="mt-3">
             <RecordView data={rest} />

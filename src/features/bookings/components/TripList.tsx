@@ -28,7 +28,10 @@ export default function TripList() {
       </div>
 
       {q.isPending ? (
-        <LoadingState />
+        <>
+          <LoadingState className="max-md:hidden" />
+          <TripRowsSkeleton />
+        </>
       ) : q.isError ? (
         <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />
       ) : trips.length === 0 ? (
@@ -47,16 +50,16 @@ export default function TripList() {
 /** One trip as a list card. Also used for "Next trip" on the account Overview. */
 export function TripRow({ trip: t }: { trip: LiveBooking }) {
   return (
-    <li className="panel p-4">
+    <li className="panel p-4 max-md:shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3 max-md:flex-col max-md:items-stretch">
         <div className="min-w-0">
-          <p className="font-mono text-sm font-semibold">{t.reference ?? "-"}</p>
-          <p className="font-semibold">{[t.from, t.to].filter(Boolean).join(" → ") || (t.serviceType && humanize(t.serviceType)) || "Trip"}</p>
+          <p className="font-mono text-sm font-semibold max-md:text-xs max-md:text-muted-foreground">{t.reference ?? "-"}</p>
+          <p className="font-semibold max-md:break-words max-md:text-base max-md:font-bold">{[t.from, t.to].filter(Boolean).join(" → ") || (t.serviceType && humanize(t.serviceType)) || "Trip"}</p>
           <p className="text-sm text-muted-foreground">{formatWhen(t.pickupAt)}{t.vehicle ? ` · ${t.vehicle}` : ""}</p>
         </div>
         <div className="text-right max-md:flex max-md:items-center max-md:justify-between max-md:gap-3">
           <Chip tone="soft">{statusText(t.status)}</Chip>
-          <p className="mt-1 font-bold max-md:mt-0 max-md:shrink-0">{rupees(t.total)}</p>
+          <p className="mt-1 font-bold max-md:mt-0 max-md:shrink-0 max-md:text-lg max-md:font-extrabold">{rupees(t.total)}</p>
         </div>
       </div>
       {t.reference && (
@@ -66,5 +69,25 @@ export function TripRow({ trip: t }: { trip: LiveBooking }) {
         </div>
       )}
     </li>
+  );
+}
+
+/** Phones: grey cards shaped like the trip cards, shown while they load. */
+export function TripRowsSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <ul className="space-y-3 md:hidden" aria-busy="true" aria-label="Loading">
+      {Array.from({ length: rows }, (_, i) => (
+        <li key={i} className="panel animate-pulse space-y-3 p-4 shadow-sm">
+          <div className="h-3 w-24 rounded bg-border" />
+          <div className="h-5 w-3/4 rounded bg-border" />
+          <div className="h-3 w-1/2 rounded bg-border" />
+          <div className="flex justify-between">
+            <div className="h-6 w-28 rounded-full bg-border" />
+            <div className="h-6 w-16 rounded bg-border" />
+          </div>
+          <div className="h-11 rounded-full bg-border" />
+        </li>
+      ))}
+    </ul>
   );
 }
