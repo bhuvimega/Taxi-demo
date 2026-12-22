@@ -5,20 +5,36 @@ import { useForm, useWatch } from "react-hook-form";
 import type { Row } from "../utils/rows";
 import { useAdminAction, useAdminQuery, useAdminSave } from "./use-admin";
 
+/** The start of a picked day ("2026-12-22") in India time, as ISO; addDays = 1 gives the next day. */
+const istDayStart = (date: string, addDays = 0) =>
+  new Date(Date.parse(`${date}T00:00:00+05:30`) + addDays * 86_400_000).toISOString();
+
 /**
- * Admin bookings list. The filters are a small react-hook-form form: the status applies at once,
+ * Admin bookings list. The filters are a small react-hook-form form: the status and the pickup dates apply at once,
  * reference and mobile apply when the form is submitted (Search).
  */
 export function useAdminBookings() {
-  const filters = useForm({ defaultValues: { status: "", reference: "", mobile: "" } });
-  const status = useWatch({ control: filters.control, name: "status" });
+  const filters = useForm({ defaultValues: { status: "", reference: "", mobile: "", from: "", to: "" } });
+  const [status, from, to] = useWatch({ control: filters.control, name: ["status", "from", "to"] });
   const [applied, setApplied] = useState({ mobile: "", reference: "" });
-  const list = useAdminQuery("admin/bookings", { status, mobile: applied.mobile, reference: applied.reference });
+  // A wrong range sends neither date. The API's "to" means "before", so the next day is sent to include the picked day.
+  const rangeError = from && to && from > to ? "To date cannot be before From date." : "";
+  const range = {
+    from: from && !rangeError ? istDayStart(from) : "",
+    to: to && !rangeError ? istDayStart(to, 1) : "",
+  };
+  const list = useAdminQuery("admin/bookings", { status, mobile: applied.mobile, reference: applied.reference, ...range });
 
   return {
     ...list,
     control: filters.control,
     search: filters.handleSubmit((v) => setApplied({ mobile: v.mobile.trim(), reference: v.reference.trim() })),
+    rangeError,
+    rangeKey: `${range.from}|${range.to}`,
+    clearDates: () => {
+      filters.setValue("from", "");
+      filters.setValue("to", "");
+    },
   };
 }
 
