@@ -106,7 +106,18 @@ function ResultsSkeleton() {
     <div className="site-container space-y-4 py-6" aria-busy="true">
       <div className="h-16 animate-pulse rounded-xl bg-muted" />
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-44 animate-pulse rounded-2xl bg-muted" />
+        <div key={i} className="h-44 animate-pulse rounded-2xl bg-muted max-md:hidden" />
+      ))}
+      {/* Phones: shaped like the car cards (photo, name, details, price, button) */}
+      {[0, 1].map((i) => (
+        <div key={i} className="panel animate-pulse space-y-3 p-4 shadow-sm md:hidden">
+          <div className="aspect-[2/1] rounded-xl bg-border sm:aspect-auto sm:h-36" />
+          <div className="h-6 w-1/2 rounded bg-border" />
+          <div className="h-4 w-3/4 rounded bg-border" />
+          <div className="h-4 w-2/3 rounded bg-border" />
+          <div className="h-8 w-28 rounded bg-border" />
+          <div className="h-12 rounded-lg bg-border" />
+        </div>
       ))}
     </div>
   );

@@ -7,7 +7,7 @@ import BookingForm from "./BookingForm";
  */
 export default function HeroBooking() {
   return (
-    <section className="relative isolate min-h-[560px] sm:min-h-[580px]">
+    <section className="relative isolate min-h-[560px] sm:min-h-[580px] max-sm:min-h-0">
       <Image
         src="/images/hero-travel.webp"
         alt=""
@@ -18,15 +18,15 @@ export default function HeroBooking() {
       />
       <div className="absolute inset-0 -z-10 bg-overlay/65" />
 
-      <div className="site-container pb-16 pt-16 sm:pt-[72px]">
+      <div className="site-container pb-16 pt-16 sm:pt-[72px] max-sm:pt-6 max-md:pb-6">
         <div className="mx-auto max-w-[760px] text-center">
-          <h1 className="text-[38px] font-extrabold leading-[1.08] tracking-[-1.5px] text-white sm:text-5xl lg:text-[60px]">
+          <h1 className="text-[38px] font-extrabold leading-[1.08] tracking-[-1.5px] text-white sm:text-5xl lg:text-[60px] max-sm:text-[28px] max-sm:tracking-[-0.5px]">
             Intercity Cabs,
             <br />
             <span className="text-highlight">booked in seconds.</span>
           </h1>
 
-          <p className="mx-auto mt-6 max-w-[650px] text-sm font-medium leading-6 text-white/90 sm:text-base">
+          <p className="mx-auto mt-6 max-w-[650px] text-sm font-medium leading-6 text-white/90 sm:text-base max-md:mt-3">
             Get a guaranteed all-inclusive fare, pick your car, and ride with a
             verified driver. Outstation, airport and hourly — one clean flow.
           </p>

@@ -24,8 +24,8 @@ export default function LiveCarCard({ option: o, href }: Props) {
   const hasFare = o.lines.length > 0 || price !== null;
 
   return (
-    <article className="panel grid gap-5 p-4 sm:grid-cols-[200px_1fr] sm:p-5 lg:grid-cols-[220px_1fr_240px]">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-muted sm:aspect-auto sm:min-h-[130px]">
+    <article className="panel grid gap-5 p-4 sm:grid-cols-[200px_1fr] sm:p-5 lg:grid-cols-[220px_1fr_240px] max-md:gap-3 max-md:shadow-sm">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-muted sm:aspect-auto sm:min-h-[130px] max-sm:aspect-[2/1]">
         <Image src={photo} alt={`${o.name} or similar`} fill sizes="(min-width: 1024px) 220px, (min-width: 640px) 200px, 100vw" className="object-cover" />
       </div>
 
@@ -37,7 +37,7 @@ export default function LiveCarCard({ option: o, href }: Props) {
         {o.examples && <p className="mt-1 text-sm text-muted-foreground">{o.examples}</p>}
         {o.seats && <p className="mt-1 text-xs italic text-muted-foreground">{o.seats} seater AC Cab</p>}
 
-        <ul className="mt-4 space-y-2.5 text-sm">
+        <ul className="mt-4 space-y-2.5 text-sm max-md:mt-3 max-md:space-y-2">
           <li className="flex items-center gap-3">
             <Icon icon={UserRound} size="lg" className="shrink-0 text-brand-text" />
             Driver details are shared once a service provider accepts
@@ -68,12 +68,12 @@ export default function LiveCarCard({ option: o, href }: Props) {
         )}
       </div>
 
-      <div className="flex flex-col items-start border-t pt-4 sm:col-span-2 lg:col-span-1 lg:items-end lg:border-t-0 lg:pt-0 lg:text-right">
-        <p className="mt-1 text-4xl font-extrabold tracking-tight text-brand-text">{rupees(price)}</p>
+      <div className="flex flex-col items-start border-t pt-4 sm:col-span-2 lg:col-span-1 lg:items-end lg:border-t-0 lg:pt-0 lg:text-right max-md:pt-3">
+        <p className="mt-1 text-4xl font-extrabold tracking-tight text-brand-text max-md:mt-0 max-md:text-3xl">{rupees(price)}</p>
         {o.tax !== null && <p className="mt-1 text-xs text-muted-foreground">Includes {rupees(o.tax)} charges and taxes</p>}
 
         {href ? (
-          <ButtonLink href={href} size="none" className="mt-4 h-11 w-full rounded-lg px-8 text-sm uppercase tracking-wide lg:w-40">
+          <ButtonLink href={href} size="none" className="mt-4 h-11 w-full rounded-lg px-8 text-sm uppercase tracking-wide lg:w-40 max-md:mt-3 max-md:h-12">
             Select Car
           </ButtonLink>
         ) : (
