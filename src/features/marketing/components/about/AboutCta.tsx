@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/common/Button";
 import { Icon } from "@/components/icons";
 
-/** Dark call-to-action panel + the "FAQ or contact us" line underneath. */
+/** Dark call-to-action panel + the "contact us" line underneath. */
 export default function AboutCta() {
   return (
     <>
@@ -22,11 +22,7 @@ export default function AboutCta() {
       </div>
 
       <p className="mt-8 text-sm text-muted-foreground">
-        Looking for something specific? Visit our{" "}
-        <Link href="/faq" className="rounded-sm font-semibold text-brand-text hover:underline focus-ring">
-          FAQ
-        </Link>{" "}
-        or{" "}
+        Looking for something specific? Please{" "}
         <Link href="/contact" className="rounded-sm font-semibold text-brand-text hover:underline focus-ring">
           contact us
         </Link>

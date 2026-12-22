@@ -10,7 +10,7 @@ import LoadingState from "@/components/common/LoadingState";
 import { Icon, IconTile } from "@/components/icons";
 
 const quick = [
-  { href: "/customer/trips", label: "My Trips", icon: CarFront },
+  { href: "/customer/live-trips", label: "My Trips", icon: CarFront },
   { href: "/customer/notifications", label: "Notifications", icon: Bell },
   { href: "/customer/profile", label: "Profile", icon: UserRound },
   { href: "/customer/support", label: "Support", icon: LifeBuoy },
@@ -40,7 +40,7 @@ export default function Overview() {
           <span>
             <strong>{unpaid.length}</strong> {unpaid.length === 1 ? "booking is" : "bookings are"} waiting for payment.
           </span>
-          <ButtonLink href={unpaid.length === 1 ? `/payment/${unpaid[0].b.reference}` : "/customer/trips"}>
+          <ButtonLink href={unpaid.length === 1 ? `/payment/${unpaid[0].b.reference}` : "/customer/live-trips"}>
             {unpaid.length === 1 ? "Complete payment" : "View bookings"}
           </ButtonLink>
         </div>

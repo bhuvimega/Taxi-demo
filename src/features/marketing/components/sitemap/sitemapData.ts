@@ -12,7 +12,6 @@ export const sitemapGroups = [
       { label: "About Us", href: "/about" },
       { label: "Blog", href: "/blog" },
       { label: "Contact", href: "/contact" },
-      { label: "FAQ", href: "/faq" },
       { label: "My Trips", href: siteConfig.routes.myTrips },
       { label: "Track Ride", href: siteConfig.routes.trackRide },
     ],
