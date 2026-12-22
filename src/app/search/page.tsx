@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import BenefitsBar from "@/features/search/components/BenefitsBar";
 import LiveCarCard from "@/features/quotes/components/LiveCarCard";
+import CarResults from "@/features/quotes/components/CarResults";
 import SearchHeader from "@/features/search/components/SearchHeader";
 import { fetchCities } from "@/features/cities/api/cities.server";
 import { requestQuote } from "@/features/quotes/api/quotes.server";
@@ -61,7 +62,7 @@ async function Results({ searchParams }: PageProps) {
 
   const quote = result.data;
   const quoteId = readQuoteId(quote);
-  const options = readOptions(quote).sort((a, b) => (a.total ?? a.fare ?? Infinity) - (b.total ?? b.fare ?? Infinity));
+  const options = readOptions(quote);
 
   return (
     <>
@@ -79,19 +80,21 @@ async function Results({ searchParams }: PageProps) {
         )}
 
         {options.length > 0 && (
-          <h2 className="text-lg font-bold">{options.length} {options.length === 1 ? "car" : "cars"} available for your trip</h2>
+          <CarResults
+            key={quoteId}
+            cars={options.map((o, i) => ({
+              key: o.vehicleCategoryId ?? String(i),
+              category: o.name,
+              price: o.total ?? o.fare,
+              card: (
+                <LiveCarCard
+                  option={o}
+                  href={quoteId && o.vehicleCategoryId ? `/book?quote=${encodeURIComponent(quoteId)}&vehicle=${encodeURIComponent(o.vehicleCategoryId)}` : null}
+                />
+              ),
+            }))}
+          />
         )}
-
-        <ul className="space-y-4">
-          {options.map((o, i) => (
-            <li key={o.vehicleCategoryId ?? i}>
-              <LiveCarCard
-                option={o}
-                href={quoteId && o.vehicleCategoryId ? `/book?quote=${encodeURIComponent(quoteId)}&vehicle=${encodeURIComponent(o.vehicleCategoryId)}` : null}
-              />
-            </li>
-          ))}
-        </ul>
 
         <p className="text-center text-xs text-muted-foreground">
           Fares are valid for 15 minutes. The final fare is confirmed when you book.
