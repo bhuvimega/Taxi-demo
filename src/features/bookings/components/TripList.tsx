@@ -19,9 +19,9 @@ export default function TripList() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-extrabold">My Trips</h1>
-      <div role="tablist" className="flex gap-2">
+      <div role="tablist" className="flex gap-2 max-md:grid max-md:grid-cols-3">
         {TRIP_FILTERS.map((key) => (
-          <Button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} variant={tab === key ? "solid" : "light"} className={tab === key ? "h-10" : "h-10 bg-muted text-foreground hover:bg-border"}>
+          <Button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} variant={tab === key ? "solid" : "light"} className={`h-10 max-md:h-11 max-md:px-1 ${tab === key ? "" : "bg-muted text-foreground hover:bg-border"}`}>
             {LABELS[key]}
           </Button>
         ))}
@@ -48,21 +48,21 @@ export default function TripList() {
 export function TripRow({ trip: t }: { trip: LiveBooking }) {
   return (
     <li className="panel p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 max-md:flex-col max-md:items-stretch">
         <div className="min-w-0">
           <p className="font-mono text-sm font-semibold">{t.reference ?? "-"}</p>
           <p className="font-semibold">{[t.from, t.to].filter(Boolean).join(" → ") || (t.serviceType && humanize(t.serviceType)) || "Trip"}</p>
           <p className="text-sm text-muted-foreground">{formatWhen(t.pickupAt)}{t.vehicle ? ` · ${t.vehicle}` : ""}</p>
         </div>
-        <div className="text-right">
+        <div className="text-right max-md:flex max-md:items-center max-md:justify-between max-md:gap-3">
           <Chip tone="soft">{statusText(t.status)}</Chip>
-          <p className="mt-1 font-bold">{rupees(t.total)}</p>
+          <p className="mt-1 font-bold max-md:mt-0 max-md:shrink-0">{rupees(t.total)}</p>
         </div>
       </div>
       {t.reference && (
         <div className="mt-3 flex flex-wrap gap-3">
-          <ButtonLink href={`/customer/live-trips/${encodeURIComponent(t.reference)}`} variant="light" className="h-11 bg-muted text-foreground hover:bg-border">View details</ButtonLink>
-          {t.status === "pending_payment" && <ButtonLink href={`/pay/${encodeURIComponent(t.reference)}`} className="h-11">Pay now</ButtonLink>}
+          <ButtonLink href={`/customer/live-trips/${encodeURIComponent(t.reference)}`} variant="light" className="h-11 bg-muted text-foreground hover:bg-border max-md:flex-1">View details</ButtonLink>
+          {t.status === "pending_payment" && <ButtonLink href={`/pay/${encodeURIComponent(t.reference)}`} className="h-11 max-md:flex-1">Pay now</ButtonLink>}
         </div>
       )}
     </li>

@@ -20,7 +20,7 @@ function NavLinksFallback() {
 
 function MobileMenuFallback() {
   return (
-    <button type="button" disabled aria-label="Open navigation menu" className="icon-btn">
+    <button type="button" disabled aria-label="Open navigation menu" className="icon-btn max-md:size-11">
       <Icon icon={Menu} size={25} />
     </button>
   );
@@ -31,7 +31,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-header-border bg-header-background print:hidden">
-      <div className="site-container flex h-[76px] items-center justify-between">
+      <div className="site-container flex h-[76px] items-center justify-between max-md:h-14">
         <Logo />
         <nav
           aria-label="Booking categories"

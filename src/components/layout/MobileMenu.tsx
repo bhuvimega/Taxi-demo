@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { MapPin, Menu, Phone, X } from "lucide-react";
 import Logo from "@/components/common/Logo";
 import { siteConfig } from "@/config/site";
+import { logout, useSession } from "@/shared/auth";
 import AccountLink from "./AccountLink";
 import NavLinks from "./NavLinks";
 import { ButtonLink } from "@/components/common/Button";
@@ -18,6 +19,20 @@ export default function MobileMenu() {
   const [openedOn, setOpenedOn] = useState<string | null>(null);
   const isOpen = openedOn === pathname;
   const close = () => setOpenedOn(null);
+
+  const router = useRouter();
+  const session = useSession(); // undefined = checking, null = logged out
+  const inTrips = pathname.startsWith(routes.myTrips);
+  const inAccount = !inTrips && (pathname === "/login" || pathname === "/customer" || pathname.startsWith("/customer/"));
+  // The highlight is for phones; from md up the menu looks as it did.
+  const linkClass = "nav-link nav-link-mobile font-semibold md:aria-[current=page]:bg-transparent md:aria-[current=page]:text-header-link";
+
+  // The same sign-out as the Profile page.
+  const signOut = () => {
+    close();
+    logout();
+    router.replace("/login");
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -45,7 +60,7 @@ export default function MobileMenu() {
         aria-label="Open navigation menu"
         aria-expanded={isOpen}
         aria-controls="mobile-navigation"
-        className="icon-btn"
+        className="icon-btn max-md:size-11"
       >
         <Icon icon={Menu} size={25} />
       </button>
@@ -72,7 +87,7 @@ export default function MobileMenu() {
                 type="button"
                 onClick={close}
                 aria-label="Close navigation menu"
-                className="icon-btn"
+                className="icon-btn max-md:size-11"
               >
                 <Icon icon={X} size={23} />
               </button>
@@ -87,15 +102,22 @@ export default function MobileMenu() {
               <Link
                 href={routes.myTrips}
                 onClick={close}
-                className="nav-link nav-link-mobile mt-2 font-semibold"
+                aria-current={inTrips ? "page" : undefined}
+                className={`${linkClass} mt-2`}
               >
                 My Trips
               </Link>
 
-              <AccountLink onClick={close} className="nav-link nav-link-mobile font-semibold" />
+              <AccountLink onClick={close} current={inAccount} className={linkClass} />
+
+              {session && (
+                <button type="button" onClick={signOut} className="nav-link nav-link-mobile w-full shrink-0 font-semibold text-destructive md:hidden">
+                  Logout
+                </button>
+              )}
             </nav>
 
-            <div className="shrink-0 px-4 pb-4 pt-2">
+            <div className="shrink-0 px-4 pb-4 pt-2 max-md:pb-[max(1rem,env(safe-area-inset-bottom))]">
               <ButtonLink
                 href={routes.trackRide}
                 onClick={close}
@@ -107,7 +129,7 @@ export default function MobileMenu() {
 
               <a
                 href={phone.href}
-                className="link-muted mt-3 flex items-center justify-center gap-2 py-2 text-sm"
+                className="link-muted mt-3 flex items-center justify-center gap-2 py-2 text-sm max-md:min-h-11"
               >
                 <Icon icon={Phone} size={15} />
                 {phone.label}
