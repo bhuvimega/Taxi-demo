@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import type { FieldSpec } from "@/features/admin/schemas/form";
 import { useAdminResource } from "../hooks/use-admin-pages";
@@ -12,6 +12,7 @@ import { PageHeader } from "@/features/admin/components/PageHeader";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { AdminModal } from "@/features/admin/components/AdminModal";
 import { Button } from "@/components/common/Button";
+import type { QueryParams } from "@/shared/types/api.types";
 
 type Props = {
   title: string;
@@ -22,6 +23,9 @@ type Props = {
   canCreate?: boolean;
   note?: string;
   searchable?: boolean; // a search box over the loaded rows
+  query?: QueryParams; // filters sent to the API with the list
+  filters?: ReactNode; // the controls for `query`, shown above the list
+  emptyText?: string; // shown when the list has no rows
 };
 
 /** One list page with Add and Edit, for any admin resource that has a form spec. */
@@ -34,6 +38,9 @@ export function ResourcePage({
   canCreate = true,
   note,
   searchable = true,
+  query: params,
+  filters,
+  emptyText,
 }: Props) {
   const {
     rows,
@@ -46,7 +53,7 @@ export function ResourcePage({
     cancel,
     done,
     submit,
-  } = useAdminResource(path, idField);
+  } = useAdminResource(path, idField, params);
   const [query, setQuery] = useState("");
 
   // Search works on the rows already loaded, across the columns the table shows.
@@ -87,6 +94,8 @@ export function ResourcePage({
         </AdminModal>
       )}
 
+      {filters}
+
       {searchable && !loading && !error && rows.length > 0 && (
         <div>
           <label htmlFor="resource-search" className="field-label">
@@ -111,10 +120,10 @@ export function ResourcePage({
           <AdminError message={error} onRetry={reload} />
         ) : (
           <DataTable
-            key={q}
+            key={`${q}|${JSON.stringify(params)}`}
             rows={found}
             preferred={preferred}
-            empty={q ? `No results for "${query.trim()}".` : undefined}
+            empty={q && rows.length > 0 ? `No results for "${query.trim()}".` : emptyText}
             actions={(row) => (
               <button className={rowActionClass} onClick={() => edit(row)}>
                 Edit
