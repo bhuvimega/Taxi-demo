@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Activity,
   CalendarCheck,
   Calculator,
   Car,
@@ -30,6 +31,7 @@ const NAV = [
   { href: "/admin/service-types", label: "Trip types", icon: Route },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/roles", label: "Roles", icon: ShieldCheck },
+  { href: "/admin/health", label: "System health", short: "Health", icon: Activity },
 ];
 
 // Phones show the first four as bottom tabs, the rest open from "More".

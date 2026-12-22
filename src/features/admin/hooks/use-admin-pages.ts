@@ -1,8 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
+import { ApiError, errorMessage } from "@/shared/api/api-error";
+import { GOCABXI_API } from "@/shared/endpoints";
 import type { QueryParams } from "@/shared/types/api.types";
+import { formatWhen } from "@/shared/utils/format-date";
+import { isObj, str } from "@/shared/utils/pick";
+import { adminQueries } from "../api/admin.queries";
+import { healthSchema, readySchema } from "../schemas/health";
 import { groupByModule, rolePermissionsSchema } from "../schemas/role-permissions";
 import { cell, type Row } from "../utils/rows";
 import { useAdminAction, useAdminQuery, useAdminSave } from "./use-admin";
@@ -127,6 +134,69 @@ export function useRolePermissions(roleKey: string) {
     loading,
     error: error || (!loading && !parsed.success ? "The permissions answer could not be read." : ""),
     reload,
+  };
+}
+
+export type HealthCheck = {
+  loading: boolean;
+  state: string;
+  ok: boolean;
+  message?: string;
+  lines: { label: string; value: string; ok: boolean }[];
+};
+
+/** The "Database" and "Redis" lines, only for the ones the answer has. */
+const services = (body: unknown) =>
+  (["database", "redis"] as const).flatMap((key) => {
+    const value = isObj(body) ? str(body[key]) : null;
+    return value ? [{ label: key === "database" ? "Database" : "Redis", value, ok: value === "up" }] : [];
+  });
+
+/** A check that got no good answer. No answer at all (status 0) is "unreachable", which is not "not ready". */
+const failed = (error: unknown): HealthCheck => {
+  const status = error instanceof ApiError ? error.status : null;
+  if (status === 0) return { loading: false, state: "API unreachable", ok: false, message: errorMessage(error), lines: [] };
+  return { loading: false, state: "Check failed", ok: false, message: status ? `The server answered with status ${status}.` : errorMessage(error), lines: [] };
+};
+
+const unreadable: HealthCheck = { loading: false, state: "Check failed", ok: false, message: "The answer could not be read.", lines: [] };
+const checking: HealthCheck = { loading: true, state: "", ok: false, lines: [] };
+
+/** API and readiness status (GET /health and GET /health/ready), with Refresh. */
+export function useAdminHealth() {
+  const api = useQuery(adminQueries.health(GOCABXI_API.health));
+  const ready = useQuery(adminQueries.health(`${GOCABXI_API.health}/ready`));
+
+  const apiCheck = (): HealthCheck => {
+    if (api.isPending) return checking;
+    if (api.isError) return failed(api.error);
+    const parsed = healthSchema.safeParse(api.data);
+    if (!parsed.success) return unreadable;
+    const ok = parsed.data.status === "ok";
+    return { loading: false, state: ok ? "Online" : "Not OK", ok, message: `Server time: ${formatWhen(parsed.data.timestamp)}`, lines: [] };
+  };
+
+  const readyCheck = (): HealthCheck => {
+    if (ready.isPending) return checking;
+    if (ready.isError) {
+      const e = ready.error;
+      if (e instanceof ApiError && e.status === 503) return { loading: false, state: "Not ready", ok: false, lines: services(e.data) };
+      return failed(e);
+    }
+    const parsed = readySchema.safeParse(ready.data);
+    if (!parsed.success) return unreadable;
+    const ok = parsed.data.status === "ok";
+    return { loading: false, state: ok ? "Ready" : "Not ready", ok, lines: services(parsed.data) };
+  };
+
+  return {
+    api: apiCheck(),
+    ready: readyCheck(),
+    refreshing: api.isFetching || ready.isFetching,
+    refresh: () => {
+      void api.refetch();
+      void ready.refetch();
+    },
   };
 }
 

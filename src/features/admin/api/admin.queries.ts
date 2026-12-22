@@ -1,7 +1,7 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
 import type { QueryParams } from "@/shared/types/api.types";
-import { adminGet, adminLogin, adminPatch, adminPost } from "./admin.service";
+import { adminGet, adminLogin, adminPatch, adminPost, healthGet } from "./admin.service";
 
 export type AdminSaveInput = { method: "POST" | "PATCH"; path: string; body: unknown };
 
@@ -11,6 +11,16 @@ export const adminQueries = {
     queryOptions({
       queryKey: queryKeys.admin.resource(path, query),
       queryFn: ({ signal }) => adminGet(path, query, signal),
+    }),
+
+  /** One health check. Always asked afresh, and a failure is shown at once (no retry, also when offline). */
+  health: (path: string) =>
+    queryOptions({
+      queryKey: queryKeys.admin.resource(path),
+      queryFn: ({ signal }) => healthGet(path, signal),
+      staleTime: 0,
+      retry: false,
+      networkMode: "always",
     }),
 };
 

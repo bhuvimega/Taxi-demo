@@ -15,6 +15,10 @@ export const adminGet = (
   signal?: AbortSignal,
 ) => gocabxi.get<unknown>(path, { scope: "admin", query, signal });
 
+/** Public health checks (GET /health, GET /health/ready): no token is sent. */
+export const healthGet = (path: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(path, { scope: "none", signal });
+
 export const adminPost = (path: string, body?: unknown) =>
   gocabxi.post<unknown>(path, body ?? {}, { scope: "admin" });
 
