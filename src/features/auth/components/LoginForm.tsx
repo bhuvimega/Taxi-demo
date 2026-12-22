@@ -12,7 +12,7 @@ export default function LoginForm() {
   const { stage, mobile } = f;
 
   return (
-    <section className="panel mx-auto w-full max-w-[440px] p-6 sm:p-8 max-md:max-w-none max-md:rounded-none max-md:border-0 max-md:p-0">
+    <section className="panel mx-auto w-full max-w-[440px] p-6 md:p-8 max-md:max-w-none max-md:rounded-none max-md:border-0 max-md:p-0">
       <IconTile icon={Smartphone} size="lg" className="mx-auto" />
       <h1 className="mt-5 text-center text-2xl font-extrabold tracking-tight">Login or register</h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">

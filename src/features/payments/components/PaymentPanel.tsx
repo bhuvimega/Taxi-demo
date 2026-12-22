@@ -123,7 +123,7 @@ export default function PaymentPanel({ reference }: { reference: string }) {
           </Button>
         </ActionBar>
         <p className="mt-4 flex flex-wrap justify-center gap-x-6 text-sm">
-          <Link href={`/customer/live-trips/${encodeURIComponent(reference)}`} className="link-body inline-flex min-h-11 items-center">
+          <Link href={`/customer/live-trips/${encodeURIComponent(reference)}`} className="link-body inline-flex min-h-11 items-center max-md:hidden">
             Back to booking
           </Link>
           <Link href="/customer/live-trips" className="link-body inline-flex min-h-11 items-center">
@@ -169,7 +169,8 @@ export default function PaymentPanel({ reference }: { reference: string }) {
           {JSON.stringify(debug, null, 2)}
         </pre>
       )}
-      <ActionBar total={rupees(b.total)}>
+      {/* With the "contact support" warning, Pay now is not pinned: it stays below the warning. */}
+      <ActionBar total={rupees(b.total)} pinned={!earlierUnconfirmed || unconfirmed}>
         {unconfirmed ? (
           <Button
             onClick={() => void q.refetch()}
@@ -186,7 +187,7 @@ export default function PaymentPanel({ reference }: { reference: string }) {
         )}
       </ActionBar>
       <p className="mt-4 flex flex-wrap justify-center gap-x-6 text-sm">
-        <Link href={`/customer/live-trips/${encodeURIComponent(reference)}`} className="link-body inline-flex min-h-11 items-center">
+        <Link href={`/customer/live-trips/${encodeURIComponent(reference)}`} className="link-body inline-flex min-h-11 items-center max-md:hidden">
           Back to booking
         </Link>
         <Link href="/customer/live-trips" className="link-body inline-flex min-h-11 items-center">
@@ -198,19 +199,22 @@ export default function PaymentPanel({ reference }: { reference: string }) {
 }
 
 /** Phones: the screen's one action in a fixed bottom bar, with the total. From md up it is a plain box. */
-function ActionBar({ total, children }: { total: string; children: ReactNode }) {
+function ActionBar({ total, pinned = true, children }: { total: string; pinned?: boolean; children: ReactNode }) {
   // Leaves room for the bar. Removed when the bar goes (also when Next keeps this page hidden).
   useEffect(() => {
+    if (!pinned) return;
     document.body.classList.add("has-action-bar");
     return () => document.body.classList.remove("has-action-bar");
-  }, []);
+  }, [pinned]);
 
   return (
-    <div className="action-bar">
-      <span className="shrink-0 text-left md:hidden">
-        <span className="block text-xs text-muted-foreground">Total</span>
-        <span className="block text-lg font-extrabold text-brand-text">{total}</span>
-      </span>
+    <div className={pinned ? "action-bar" : "max-md:mt-5"}>
+      {pinned && (
+        <span className="shrink-0 text-left md:hidden">
+          <span className="block text-xs text-muted-foreground">Total</span>
+          <span className="block text-lg font-extrabold text-brand-text">{total}</span>
+        </span>
+      )}
       {children}
     </div>
   );

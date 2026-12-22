@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <div className="bg-muted max-md:bg-card">
-      <section className="py-12 sm:py-20 max-md:py-4">
+      <section className="py-12 md:py-20 max-md:py-4">
         <div className="mx-auto w-full max-w-[560px] px-4">
           <div className="mb-4 md:hidden">
             <BackButton />
