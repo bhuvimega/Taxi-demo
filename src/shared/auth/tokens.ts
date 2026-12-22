@@ -1,7 +1,8 @@
 // shared/auth/tokens.ts: reads login tokens from a GoCabxi API answer. Pure code: safe in the browser and on the server.
 import { isObj, str } from "@/shared/utils/pick";
 
-export type Tokens = { access: string; refresh: string };
+/** `login` names one sign-in: a renewal keeps it, a new sign-in gets another one. Set by the token store. */
+export type Tokens = { access: string; refresh: string; login?: string };
 
 /**
  * Finds the two tokens in the API's login answer.

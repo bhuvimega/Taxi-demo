@@ -9,6 +9,8 @@ import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { STORAGE_KEYS } from "@/config/storage";
+import { getQueryClient } from "@/shared/api/query-client";
+import { queryKeys } from "@/shared/api/query-keys";
 import type { Tokens } from "./tokens";
 
 export type AuthScope = "customer" | "admin";
@@ -39,9 +41,49 @@ export const useTokenStore = create<TokenState>()(
 /** For code outside React (the HTTP client, logout). */
 export const tokens = {
   get: (scope: AuthScope) => useTokenStore.getState()[scope],
-  set: (scope: AuthScope, value: Tokens) => useTokenStore.getState().setTokens(scope, value),
+  /** A new sign-in. */
+  set: (scope: AuthScope, value: Tokens) =>
+    useTokenStore.getState().setTokens(scope, { ...value, login: `${Date.now()}-${Math.random()}` }),
+  /** New tokens for the same sign-in. */
+  renew: (scope: AuthScope, value: Tokens) =>
+    useTokenStore.getState().setTokens(scope, { ...value, login: useTokenStore.getState()[scope]?.login }),
   clear: (scope: AuthScope) => useTokenStore.getState().clearTokens(scope),
 };
+
+/** The cached data that belongs to each login. */
+const CACHE_KEYS = {
+  customer: [queryKeys.auth.all, queryKeys.bookings.all],
+  admin: [queryKeys.admin.all],
+} as const;
+
+/**
+ * Reads what other tabs have saved. A login that was changed or removed there loses its cached data here,
+ * so one account's data is never shown to another.
+ */
+export async function syncTokens() {
+  const before = useTokenStore.getState();
+  await useTokenStore.persist.rehydrate();
+  const after = useTokenStore.getState();
+
+  for (const scope of ["customer", "admin"] as const) {
+    const was = before[scope];
+    const now = after[scope];
+    if (Boolean(was) === Boolean(now) && was?.login === now?.login) continue;
+    const client = getQueryClient();
+    for (const queryKey of CACHE_KEYS[scope]) {
+      // Signed in as someone else: load again. Signed out: only empty it, as there is nothing to load with.
+      if (now) void client.resetQueries({ queryKey });
+      else client.getQueryCache().findAll({ queryKey }).forEach((query) => query.reset());
+    }
+  }
+}
+
+// The browser tells a tab about the OTHER tabs' changes only. Without this, a tab keeps using (and saves back) old tokens.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEYS.tokens || e.key === null) void syncTokens();
+  });
+}
 
 const subscribeHydration = (onChange: () => void) => useTokenStore.persist.onFinishHydration(onChange);
 const isHydrated = () => useTokenStore.persist.hasHydrated();
