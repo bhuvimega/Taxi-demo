@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { groupByModule, rolePermissionsSchema } from "../schemas/role-permissions";
 import type { Row } from "../utils/rows";
 import { useAdminAction, useAdminQuery, useAdminSave } from "./use-admin";
 
@@ -92,6 +93,21 @@ export function useAdminResource(path: string, idField = "id") {
       list.reload();
     },
     submit,
+  };
+}
+
+/** One role's permissions, grouped by module. An answer of another shape is reported as an error. */
+export function useRolePermissions(roleKey: string) {
+  const { data, loading, error, reload } = useAdminQuery(`roles/${encodeURIComponent(roleKey)}/permissions`);
+  const parsed = rolePermissionsSchema.safeParse(data);
+  const permissions = parsed.success ? parsed.data.permissions : [];
+
+  return {
+    groups: groupByModule(permissions),
+    total: permissions.length,
+    loading,
+    error: error || (!loading && !parsed.success ? "The permissions answer could not be read." : ""),
+    reload,
   };
 }
 
