@@ -168,6 +168,8 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+    /* 0 everywhere except beside an iPhone notch held sideways */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
 }
 
@@ -298,7 +300,7 @@
      Pick ONE look + ONE size:  class="btn btn-solid btn-pill"
      (shadcn <Button> from /components/ui is still the tool for app screens.) */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-colors focus-ring disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-colors focus-ring disabled:pointer-events-none max-md:active:scale-[0.97];
   }
   .btn-outline {
     @apply border border-brand text-brand-text hover:bg-brand-light;
@@ -322,7 +324,7 @@
     @apply h-14 w-full rounded-xl text-sm font-bold sm:text-base;
   }
   .icon-btn {
-    @apply flex size-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-ring;
+    @apply flex size-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-ring max-md:active:scale-[0.97];
   }
 
   .link-body {
@@ -573,7 +575,7 @@
 
   /* Mobile bottom-navigation item (active state from aria-current="page") */
   .bottom-nav-link {
-    @apply flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors focus-ring;
+    @apply flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-muted-foreground transition-colors focus-ring max-md:active:scale-[0.97];
   }
   .bottom-nav-link[aria-current="page"] {
     @apply text-brand-text;
