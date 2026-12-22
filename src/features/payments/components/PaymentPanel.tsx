@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, type ReactNode } from "react";
 import { CircleCheck } from "lucide-react";
 import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
@@ -109,15 +110,18 @@ export default function PaymentPanel({ reference }: { reference: string }) {
           We are waiting for confirmation of your payment. Please do not pay again. This page checks by itself and
           can take a few minutes.
         </p>
-        {message && <FormError className="mt-4">{message}</FormError>}
-        <Button
-          onClick={() => void q.refetch()}
-          disabled={q.isFetching}
-          size="cta"
-          className="mt-5"
-        >
-          {q.isFetching ? "Checking..." : "Check payment status"}
-        </Button>
+        {message && <Message>{message}</Message>}
+        {/* Only a status check here: never "Pay now" while a payment is being confirmed. */}
+        <ActionBar total={rupees(b.total)}>
+          <Button
+            onClick={() => void q.refetch()}
+            disabled={q.isFetching}
+            size="cta"
+            className="max-md:min-w-0 max-md:flex-1 max-md:px-3 md:mt-5"
+          >
+            {q.isFetching ? "Checking..." : "Check payment status"}
+          </Button>
+        </ActionBar>
         <p className="mt-4 flex flex-wrap justify-center gap-x-6 text-sm">
           <Link href={`/customer/live-trips/${encodeURIComponent(reference)}`} className="link-body inline-flex min-h-11 items-center">
             Back to booking
@@ -154,31 +158,33 @@ export default function PaymentPanel({ reference }: { reference: string }) {
         <Row label="Total" value={rupees(b.total)} />
       </dl>
       {earlierUnconfirmed && (
-        <FormError className="mt-4">
+        <Message>
           We could not confirm an earlier payment for this booking. If money was deducted, please contact support before
           paying again.
-        </FormError>
+        </Message>
       )}
-      {message && <FormError className="mt-4">{message}</FormError>}
+      {message && <Message>{message}</Message>}
       {debug !== null && (
         <pre className="mt-3 overflow-x-auto rounded-lg bg-muted p-3 text-xs">
           {JSON.stringify(debug, null, 2)}
         </pre>
       )}
-      {unconfirmed ? (
-        <Button
-          onClick={() => void q.refetch()}
-          disabled={q.isFetching}
-          size="cta"
-          className="mt-5"
-        >
-          {q.isFetching ? "Checking..." : "Check payment status"}
-        </Button>
-      ) : (
-        <Button onClick={pay} disabled={busy} size="cta" className="mt-5">
-          {busy ? "Opening payment..." : "Pay now"}
-        </Button>
-      )}
+      <ActionBar total={rupees(b.total)}>
+        {unconfirmed ? (
+          <Button
+            onClick={() => void q.refetch()}
+            disabled={q.isFetching}
+            size="cta"
+            className="max-md:min-w-0 max-md:flex-1 max-md:px-3 md:mt-5"
+          >
+            {q.isFetching ? "Checking..." : "Check payment status"}
+          </Button>
+        ) : (
+          <Button onClick={pay} disabled={busy} size="cta" className="max-md:min-w-0 max-md:flex-1 max-md:px-3 md:mt-5">
+            {busy ? "Opening payment..." : "Pay now"}
+          </Button>
+        )}
+      </ActionBar>
       <p className="mt-4 flex flex-wrap justify-center gap-x-6 text-sm">
         <Link href={`/customer/live-trips/${encodeURIComponent(reference)}`} className="link-body inline-flex min-h-11 items-center">
           Back to booking
@@ -188,6 +194,39 @@ export default function PaymentPanel({ reference }: { reference: string }) {
         </Link>
       </p>
     </section>
+  );
+}
+
+/** Phones: the screen's one action in a fixed bottom bar, with the total. From md up it is a plain box. */
+function ActionBar({ total, children }: { total: string; children: ReactNode }) {
+  // Leaves room for the bar. Removed when the bar goes (also when Next keeps this page hidden).
+  useEffect(() => {
+    document.body.classList.add("has-action-bar");
+    return () => document.body.classList.remove("has-action-bar");
+  }, []);
+
+  return (
+    <div className="action-bar">
+      <span className="shrink-0 text-left md:hidden">
+        <span className="block text-xs text-muted-foreground">Total</span>
+        <span className="block text-lg font-extrabold text-brand-text">{total}</span>
+      </span>
+      {children}
+    </div>
+  );
+}
+
+/** A payment message. On phones it is brought into view, so it is not left below the bar. */
+function Message({ children }: { children: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) ref.current?.scrollIntoView({ block: "center" });
+  }, [children]);
+
+  return (
+    <div ref={ref} className="mt-4">
+      <FormError>{children}</FormError>
+    </div>
   );
 }
 

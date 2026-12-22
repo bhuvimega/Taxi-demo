@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import PayLive from "@/features/payments/components/PaymentPanel";
 import RequireAuth from "@/features/auth/components/RequireAuth";
 import LoadingState from "@/components/common/LoadingState";
+import BackButton from "@/components/layout/BackButton";
 
 export const metadata: Metadata = { title: "Payment | GoCabxi", robots: { index: false } };
 
@@ -25,6 +26,9 @@ async function Guard({ params }: Props) {
   const ref = decodeURIComponent(reference);
   return (
     <RequireAuth next={`/pay/${encodeURIComponent(ref)}`} fallback={<LoadingState height="h-64" />}>
+      <div className="mb-4 md:hidden">
+        <BackButton href={`/customer/live-trips/${encodeURIComponent(ref)}`} label="Back to booking" />
+      </div>
       <PayLive reference={ref} />
     </RequireAuth>
   );

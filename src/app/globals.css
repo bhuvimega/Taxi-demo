@@ -581,7 +581,7 @@
     @apply text-brand-text;
   }
 
-  /* Phones: a screen's main action in a fixed bottom bar (/book). From md up it is a plain box. */
+  /* Phones: a screen's main action in a fixed bottom bar (/book, /pay). From md up it is a plain box. */
   .action-bar {
     @apply max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:flex max-md:items-center max-md:gap-3 max-md:border-t max-md:bg-background max-md:px-4 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:shadow-[0_-4px_16px_rgb(0_0_0/0.08)];
   }
