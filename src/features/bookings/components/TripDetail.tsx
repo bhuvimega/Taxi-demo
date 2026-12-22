@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import ErrorState from "@/components/common/ErrorState";
-import KeyValues from "@/components/common/KeyValues";
 import LoadingState from "@/components/common/LoadingState";
 import { errorMessage } from "@/shared/api/api-error";
+import { statusTone } from "@/features/admin/components/DataTable";
 import { useBooking } from "../hooks/use-bookings";
 import { useCancelTrip } from "../hooks/use-cancel-trip";
 import { canCancel, canPay, formatWhen, rupees, statusText } from "../utils/read-booking";
 import { Button, ButtonLink } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { Chip } from "@/components/common/Chip";
+import { BookingInfo } from "./BookingInfo";
 
 export default function TripDetail({ reference }: { reference: string }) {
   const q = useBooking(reference);
@@ -30,17 +31,17 @@ export default function TripDetail({ reference }: { reference: string }) {
             <h1 className="text-xl font-extrabold">{[b.from, b.to].filter(Boolean).join(" → ") || "Trip details"}</h1>
             <p className="text-sm text-muted-foreground">{formatWhen(b.pickupAt)}{b.vehicle ? ` · ${b.vehicle}` : ""}</p>
           </div>
-          <div className="text-right">
-            <Chip tone="soft">{statusText(b.status)}</Chip>
+          <div className="sm:text-right">
+            <Chip tone={statusTone(b.status ?? "")}>{statusText(b.status)}</Chip>
             <p className="mt-1 text-lg font-bold">{rupees(b.total)}</p>
           </div>
         </div>
 
         {/* Vendor-led rule: driver details are shown only when the API provides them. */}
         <div className="mt-4 flex flex-wrap gap-3">
-          {canPay(b.status) && <ButtonLink href={`/pay/${encodeURIComponent(reference)}`}>Pay now</ButtonLink>}
+          {canPay(b.status) && <ButtonLink href={`/pay/${encodeURIComponent(reference)}`} className="h-11">Pay now</ButtonLink>}
           {canCancel(b.status) && !cancel.confirming && (
-            <Button variant="outline" className="text-destructive" onClick={cancel.ask}>Cancel booking</Button>
+            <Button variant="outline" className="h-11 text-destructive" onClick={cancel.ask}>Cancel booking</Button>
           )}
         </div>
 
@@ -59,10 +60,7 @@ export default function TripDetail({ reference }: { reference: string }) {
         )}
       </div>
 
-      <div className="panel p-5">
-        <h2 className="mb-3 font-semibold">Booking details</h2>
-        <KeyValues data={b.raw} />
-      </div>
+      <BookingInfo data={b.raw} />
     </div>
   );
 }
