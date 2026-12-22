@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { FREE_CANCELLATION_HOURS } from "@/config/addons";
 import { usePassengerForm } from "../hooks/use-passenger-form";
 import Link from "next/link";
@@ -7,9 +8,21 @@ import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { Checkbox, TextArea, TextInput } from "@/components/form";
 
-/** Creates the booking from a quote. The server decides the fare and the reference. */
-export default function PassengerForm({ quoteId, vehicleCategoryId }: { quoteId: string; vehicleCategoryId: string }) {
+/** Creates the booking from a quote. The server decides the fare and the reference. `total` is only shown (phone bar). */
+export default function PassengerForm({ quoteId, vehicleCategoryId, total }: { quoteId: string; vehicleCategoryId: string; total: string }) {
   const { control, submit, busy, notice } = usePassengerForm(quoteId, vehicleCategoryId);
+  const noticeRef = useRef<HTMLDivElement>(null);
+
+  // Phones: leaves room for the fixed bar. Removed when the page is left (also when Next keeps it hidden).
+  useEffect(() => {
+    document.body.classList.add("has-action-bar");
+    return () => document.body.classList.remove("has-action-bar");
+  }, []);
+
+  // Phones: the button is always in reach, so a server message may be off screen. Bring it into view.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) noticeRef.current?.scrollIntoView({ block: "center" });
+  }, [notice]);
 
   return (
     <form onSubmit={submit} noValidate className="panel space-y-4 p-5 sm:p-6">
@@ -45,16 +58,27 @@ export default function PassengerForm({ quoteId, vehicleCategoryId }: { quoteId:
         label="I agree to the Terms & Conditions and Cancellation Policy"
         hint={
           <>
-            <Link href="/terms" className="link-body font-semibold">Terms & Conditions</Link>
+            <Link href="/terms" className="link-body font-semibold max-md:inline-flex max-md:min-h-11 max-md:items-center">Terms & Conditions</Link>
             {" | "}
-            <Link href="/cancellation-policy" className="link-body font-semibold">Cancellation Policy</Link>
+            <Link href="/cancellation-policy" className="link-body font-semibold max-md:inline-flex max-md:min-h-11 max-md:items-center">Cancellation Policy</Link>
           </>
         }
       />
-      {notice && <FormError>{notice}</FormError>}
-      <Button type="submit" size="cta" loading={busy} loadingText="Booking...">
-        Confirm booking and pay
-      </Button>
+      {notice && (
+        <div ref={noticeRef}>
+          <FormError>{notice}</FormError>
+        </div>
+      )}
+      {/* The one submit button. On phones its box is a fixed bar with the total. */}
+      <div className="action-bar max-md:mb-0">
+        <span className="shrink-0 md:hidden">
+          <span className="block text-xs text-muted-foreground">Total</span>
+          <span className="block text-lg font-extrabold text-brand-text">{total}</span>
+        </span>
+        <Button type="submit" size="cta" loading={busy} loadingText="Booking..." className="max-md:min-w-0 max-md:flex-1 max-md:whitespace-normal max-md:px-3 max-md:leading-tight">
+          Confirm booking and pay
+        </Button>
+      </div>
       <p className="text-center text-xs text-muted-foreground">A service provider and driver are assigned after your booking is confirmed.</p>
     </form>
   );

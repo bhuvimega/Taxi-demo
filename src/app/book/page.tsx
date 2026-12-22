@@ -6,7 +6,8 @@ import { Suspense } from "react";
 import BookForm from "@/features/bookings/components/PassengerForm";
 import { FareSummary, TripSummary } from "@/features/bookings/components/BookingSummary";
 import { fetchQuote } from "@/features/quotes/api/quotes.server";
-import { readOptions, readQuoteId, readTrip } from "@/features/quotes/utils/read-options";
+import { readOptions, readQuoteId, readTrip, rupees } from "@/features/quotes/utils/read-options";
+import BackButton from "@/components/layout/BackButton";
 import { firstParam } from "@/shared/utils/search-params";
 import RequireAuth from "@/features/auth/components/RequireAuth";
 import { ButtonLink } from "@/components/common/Button";
@@ -53,11 +54,12 @@ async function Content({ searchParams }: Props) {
   // Booking needs a signed-in customer.
   return (
     <RequireAuth next={`/book?quote=${quote}&vehicle=${vehicle}`} fallback={<LoadingState height="h-64" />}>
+      <BackButton label="Back to cars" />
       {/* Phones: trip, fare, then the form. Laptops: trip and form on the left, the fare card beside them. */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <TripSummary option={option} trip={readTrip(data)} />
         <FareSummary option={option} />
-        <BookForm quoteId={quote} vehicleCategoryId={vehicle} />
+        <BookForm quoteId={quote} vehicleCategoryId={vehicle} total={rupees(option.total ?? option.fare)} />
       </div>
     </RequireAuth>
   );
