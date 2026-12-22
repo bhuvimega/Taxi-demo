@@ -22,7 +22,7 @@ export default function TripList() {
       <h1 className="text-2xl font-extrabold">My Trips</h1>
       <div role="tablist" className="flex gap-2">
         {TRIP_FILTERS.map((key) => (
-          <Button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} variant={tab === key ? "solid" : "outline"} className="h-10">
+          <Button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} variant={tab === key ? "solid" : "light"} className={tab === key ? "h-10" : "h-10 bg-muted text-foreground hover:bg-border"}>
             {LABELS[key]}
           </Button>
         ))}

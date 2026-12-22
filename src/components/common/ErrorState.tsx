@@ -7,7 +7,7 @@ export default function ErrorState({ message, onRetry }: { message: string; onRe
     <Panel role="alert" className="p-6 text-center">
       <p className="text-sm">{message}</p>
       {onRetry && (
-        <Button variant="outline" onClick={onRetry} className="mt-4">
+        <Button onClick={onRetry} className="mt-4">
           Try again
         </Button>
       )}

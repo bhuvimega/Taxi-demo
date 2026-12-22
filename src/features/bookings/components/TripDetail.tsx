@@ -41,7 +41,7 @@ export default function TripDetail({ reference }: { reference: string }) {
         <div className="mt-4 flex flex-wrap gap-3">
           {canPay(b.status) && <ButtonLink href={`/pay/${encodeURIComponent(reference)}`} className="h-11">Pay now</ButtonLink>}
           {canCancel(b.status) && !cancel.confirming && (
-            <Button variant="outline" className="h-11 text-destructive" onClick={cancel.ask}>Cancel booking</Button>
+            <Button variant="light" className="h-11 bg-muted text-destructive hover:bg-border" onClick={cancel.ask}>Cancel booking</Button>
           )}
         </div>
 
@@ -53,8 +53,8 @@ export default function TripDetail({ reference }: { reference: string }) {
             <input id="cx-reason" className="field-control" value={cancel.reason} maxLength={200} onChange={(e) => cancel.setReason(e.target.value)} />
             <FormError>{cancel.error}</FormError>
             <div className="mt-3 flex gap-2">
-              <Button variant="danger" disabled={cancel.busy} onClick={cancel.confirm}>{cancel.busy ? "Cancelling..." : "Yes, cancel"}</Button>
-              <Button variant="outline" onClick={cancel.keep}>Keep booking</Button>
+              <Button variant="light" className="bg-destructive text-background hover:bg-destructive/90" disabled={cancel.busy} onClick={cancel.confirm}>{cancel.busy ? "Cancelling..." : "Yes, cancel"}</Button>
+              <Button variant="light" className="bg-card text-foreground hover:bg-border" onClick={cancel.keep}>Keep booking</Button>
             </div>
           </div>
         )}

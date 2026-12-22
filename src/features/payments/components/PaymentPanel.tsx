@@ -66,7 +66,7 @@ export default function PaymentPanel({ reference }: { reference: string }) {
           >
             View booking
           </ButtonLink>
-          <ButtonLink href="/customer/live-trips" variant="outline">
+          <ButtonLink href="/customer/live-trips" variant="light" className="bg-muted text-foreground hover:bg-border">
             My Trips
           </ButtonLink>
         </div>

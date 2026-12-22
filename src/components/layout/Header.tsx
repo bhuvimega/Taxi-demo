@@ -62,7 +62,7 @@ export default function Header() {
             {phone.label}
           </a>
 
-          <ButtonLink href={routes.trackRide} variant="outline">
+          <ButtonLink href={routes.trackRide}>
             <Icon icon={MapPin} />
             Track Ride
           </ButtonLink>
