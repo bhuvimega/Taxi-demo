@@ -105,7 +105,7 @@ export default function BookingForm({ defaults }: { defaults?: { from?: string; 
           {/* ---------- One-way + Round-trip ---------- */}
           {(tab === "one-way" || tab === "round-trip") && (
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
+              <div className="relative grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2 lg:col-span-2">
                 <TextInput control={control} name="from" label="Pickup city" icon={MapPin} {...cityList} placeholder="Search city" autoComplete="off" />
 
                 <button

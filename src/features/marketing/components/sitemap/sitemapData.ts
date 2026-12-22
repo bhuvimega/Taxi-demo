@@ -20,4 +20,4 @@ export const sitemapGroups = [
   { title: "Legal", links: fromFooter("Legal") },
   { title: "Popular Cities", links: fromFooter("Popular Cities") },
   // Add more columns here, e.g. { title: "Popular Routes", links: fromFooter("Popular Routes") },
-];
+].filter((group) => group.links.length > 0); // a column whose footer group is gone is hidden

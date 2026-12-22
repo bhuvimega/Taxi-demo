@@ -2,16 +2,6 @@ import { Clock3, ShieldCheck, Wallet } from "lucide-react";
 
 export const footerGroups = [
   {
-    title: "Cab Services",
-    links: [
-      { label: "Outstation Cabs", href: "/outstation-cabs" },
-      { label: "One-Way Cabs", href: "/one-way" },
-      { label: "Round-Trip Cabs", href: "/round-trip" },
-      { label: "Airport Taxi", href: "/airport" },
-      { label: "Local / Hourly Rental", href: "/rentals" },
-    ],
-  },
-  {
     title: "Popular Routes",
     links: [
       { label: "Bangalore to Chennai Cabs", href: "/routes/bangalore-to-chennai" },
@@ -22,21 +12,11 @@ export const footerGroups = [
     ],
   },
   {
-    title: "Popular Cities",
-    links: [
-      { label: "Cabs in Mumbai", href: "/cities/mumbai" },
-      { label: "Cabs in Bengaluru", href: "/cities/bengaluru" },
-      { label: "Cabs in Delhi", href: "/cities/delhi" },
-      { label: "Cabs in Hyderabad", href: "/cities/hyderabad" },
-    ],
-  },
-  {
     title: "Company",
     links: [
       { label: "About Us", href: "/about" },
       { label: "Blog", href: "/blog" },
       { label: "Contact", href: "/contact" },
-      { label: "FAQ", href: "/faq" },
       { label: "Sitemap", href: "/sitemap" },
     ],
   },

@@ -8,8 +8,8 @@ export const siteConfig = {
   supportEmail: "support@gocabxi.example",
   routes: {
     home: "/",
-    myTrips: "/customer/trips",
-    trackRide: "/track-ride",
+    myTrips: "/customer/live-trips",
+    trackRide: "/customer/live-trips",
     /** Home page, scrolled to the booking form (id="booking"). */
     booking: "/#booking",
   },

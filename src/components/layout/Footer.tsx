@@ -14,7 +14,7 @@ export default function Footer() {
     <footer className="border-t bg-background text-foreground print:hidden">
       <div className="site-container pb-6 pt-10 lg:pt-12">
         {/* Brand + link columns */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-[1.35fr_1.1fr_1.2fr_1.1fr_1.1fr_1fr] lg:gap-x-8">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-[1.35fr_1.2fr_1.1fr_1fr] lg:gap-x-8">
           <div className="col-span-2 sm:col-span-1">
             <Logo className="mb-4" />
 
@@ -67,8 +67,7 @@ export default function Footer() {
             <Suspense fallback="2026">
               <CopyrightYear />
             </Suspense>{" "}
-            {siteConfig.name}. Phase 1 demo — mocked payments, OTP &amp;
-            dispatch.
+            {siteConfig.name}.
           </p>
 
           <a

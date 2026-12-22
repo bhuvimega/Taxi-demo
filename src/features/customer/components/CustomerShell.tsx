@@ -9,7 +9,6 @@ import { Icon } from "@/components/icons";
 const links: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/customer", label: "Overview", icon: LayoutDashboard },
   { href: "/customer/live-trips", label: "My Trips", icon: CarFront },
-  { href: "/customer/trips", label: "Demo trips", icon: CarFront },
   { href: "/customer/notifications", label: "Alerts", icon: Bell },
   { href: "/customer/profile", label: "Profile", icon: UserRound },
   { href: "/customer/support", label: "Support", icon: LifeBuoy },
@@ -52,7 +51,7 @@ export default function CustomerShell({ children }: { children: React.ReactNode 
 
       <nav
         aria-label="Customer dashboard"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t bg-background md:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background md:hidden print:hidden"
       >
         {links.map(({ href, label, icon: ItemIcon }) => (
           <Link key={href} href={href} aria-current={isActive(href) ? "page" : undefined} className="bottom-nav-link">
