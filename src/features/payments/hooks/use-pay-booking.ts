@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BOOKING_STATUSES } from "@/config/statuses";
 import { useBooking } from "@/features/bookings";
 import { isInProgressStatus, isPaidStatus } from "@/features/bookings/utils/read-booking";
-import { errorMessage } from "@/shared/api/api-error";
+import { errorMessage, isApiError } from "@/shared/api/api-error";
 import type { RazorpayResponse } from "../types/payment.types";
 import { razorpayKeyProblem, readOrder } from "../utils/read-order";
 import { loadCheckout } from "../utils/razorpay";
@@ -83,7 +83,11 @@ export function usePayBooking(reference: string) {
       started = await start.mutateAsync(reference);
     } catch (e) {
       release();
-      return setMessage(errorMessage(e));
+      return setMessage(
+        isApiError(e) && e.status >= 500
+          ? "Online payment is unavailable right now. Your booking is saved. You can pay later from My Trips."
+          : errorMessage(e),
+      );
     }
     const order = readOrder(started);
     if (!order.orderId || !order.keyId) {
@@ -121,6 +125,7 @@ export function usePayBooking(reference: string) {
         // Razorpay reports a payment, so money may have left the account. From now until the API confirms (or the wait
         // runs out) no new order can be started. This is NOT "paid": only the API's booking status says that.
         markPaymentPending(reference);
+        setMessage(""); // a failed try in the same window must not stay on screen
         // Verify needs all three values from Razorpay. With one missing nothing is sent: the API could not check it.
         if (!r.razorpay_order_id || !r.razorpay_payment_id || !r.razorpay_signature) {
           setMessage("We could not confirm your payment. If money was taken, it will be matched to your booking shortly.");
@@ -137,10 +142,13 @@ export function usePayBooking(reference: string) {
           });
         } catch (e) {
           setMessage(
-            errorMessage(
-              e,
-              "We could not confirm your payment. If money was taken, it will be matched to your booking shortly.",
-            ),
+            // No answer or a server error: the payment may well have gone through, so never ask to "try again".
+            isApiError(e) && (e.status === 0 || e.status >= 500)
+              ? "We couldn't confirm your payment yet. If money was taken from your account, please do not pay again. Check My Trips in a few minutes, or contact support."
+              : errorMessage(
+                  e,
+                  "We could not confirm your payment. If money was taken, it will be matched to your booking shortly.",
+                ),
           );
           setUnconfirmed(true);
           void booking.refetch();
@@ -151,14 +159,14 @@ export function usePayBooking(reference: string) {
         ondismiss: () => {
           release();
           setMessage(
-            "The payment window was closed. Your booking is saved, so you can pay again.",
+            "You haven't completed the payment. Your booking is still pending payment.",
           );
         },
       },
     });
     checkout.on("payment.failed", () => {
       release();
-      setMessage("The payment did not go through. You can try again.");
+      setMessage("Your payment could not be completed. Your booking has not been confirmed.");
     });
     checkout.open();
   }
