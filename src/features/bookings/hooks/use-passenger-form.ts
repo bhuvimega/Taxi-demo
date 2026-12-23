@@ -16,6 +16,8 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
   const router = useRouter();
   const create = useCreateBooking();
   const [notice, setNotice] = useState("");
+  // The way out offered under a failed booking: "trips" when it may exist, "search" when it was refused.
+  const [next, setNext] = useState<"trips" | "search" | null>(null);
 
   const form = useForm<PassengerValues>({
     resolver: zodResolver(passengerSchema),
@@ -24,6 +26,7 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
 
   async function createBooking(values: PassengerValues) {
     setNotice("");
+    setNext(null);
     const input = toBookingInput(quoteId, vehicleCategoryId, values);
     try {
       // The same signed-in customer + quote + car + details always get the same key (see utils/idempotency.ts).
@@ -37,10 +40,15 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
       // A network problem, a timeout, a server error or a conflict (409) may mean the booking exists: keep the key,
       // so a retry returns the same booking. Only a clear refusal (other 4xx) lets a new attempt start fresh.
       if (isApiError(e) && isDefiniteRefusal(e.status)) void forgetIdempotencyKey(quoteId, vehicleCategoryId);
+      // May be booked: conflict, server error, timeout (408) or no answer at all (status 0).
+      const maybeBooked = isApiError(e) && (e.status === 0 || e.status === 408 || e.status === 409 || e.status >= 500);
+      if (isApiError(e)) setNext(maybeBooked ? "trips" : "search");
       setNotice(
         isApiError(e) && e.status === 409
           ? "This booking may already exist. Please check My Trips before trying again."
-          : errorMessage(e),
+          : maybeBooked
+            ? `${errorMessage(e)} Your booking may already exist.`
+            : errorMessage(e),
       );
     }
   }
@@ -50,5 +58,6 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
     submit: form.handleSubmit(createBooking),
     busy: create.isPending,
     notice,
+    next,
   };
 }

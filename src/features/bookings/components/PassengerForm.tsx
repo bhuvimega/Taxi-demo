@@ -4,13 +4,14 @@ import { useEffect, useRef } from "react";
 import { FREE_CANCELLATION_HOURS } from "@/config/addons";
 import { usePassengerForm } from "../hooks/use-passenger-form";
 import Link from "next/link";
-import { Button } from "@/components/common/Button";
+import { Button, ButtonLink } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { Checkbox, TextArea, TextInput } from "@/components/form";
+import { siteConfig } from "@/config/site";
 
 /** Creates the booking from a quote. The server decides the fare and the reference. `total` is only shown (phone bar). */
 export default function PassengerForm({ quoteId, vehicleCategoryId, total }: { quoteId: string; vehicleCategoryId: string; total: string }) {
-  const { control, submit, busy, notice } = usePassengerForm(quoteId, vehicleCategoryId);
+  const { control, submit, busy, notice, next } = usePassengerForm(quoteId, vehicleCategoryId);
   const noticeRef = useRef<HTMLDivElement>(null);
 
   // Phones: leaves room for the fixed bar. Removed when the page is left (also when Next keeps it hidden).
@@ -67,6 +68,16 @@ export default function PassengerForm({ quoteId, vehicleCategoryId, total }: { q
       {notice && (
         <div ref={noticeRef}>
           <FormError>{notice}</FormError>
+          {next && (
+            <ButtonLink
+              href={next === "trips" ? siteConfig.routes.myTrips : siteConfig.routes.booking}
+              variant="light"
+              size="none"
+              className="mt-3 h-11 w-full rounded-lg bg-muted px-6 text-sm text-foreground hover:bg-border sm:w-auto"
+            >
+              {next === "trips" ? "Check My Trips" : "Search again"}
+            </ButtonLink>
+          )}
         </div>
       )}
       {/* The one submit button. On phones its box is a fixed bar with the total. */}
