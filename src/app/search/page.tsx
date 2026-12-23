@@ -12,12 +12,17 @@ import { requestQuote } from "@/features/quotes/api/quotes.server";
 import { readOptions, readQuoteId } from "@/features/quotes/utils/read-options";
 import { buildQuoteRequest } from "@/features/quotes/utils/build-quote-request";
 import { parseSearch, type RawParams } from "@/features/search/utils/search";
-import { ButtonLink } from "@/components/common/Button";
-import { defaultMessage } from "@/shared/api/api-error";
+import { ButtonLink, buttonClass } from "@/components/common/Button";
+import { SEARCH_PATH } from "@/config/booking";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = { title: "Select Car | GoCabxi", robots: { index: false } };
 
 type PageProps = { searchParams: Promise<RawParams> };
+
+const UNREACHABLE = "We could not reach our booking service. Please try again.";
+/** The second button of a pair: filled, but quieter than the first. */
+const QUIET = "h-11 bg-muted text-foreground hover:bg-border";
 
 export default function SearchPage({ searchParams }: PageProps) {
   // searchParams is request-time data, so it must be read inside <Suspense>.
@@ -28,12 +33,16 @@ export default function SearchPage({ searchParams }: PageProps) {
   );
 }
 
-function Notice({ title, text, action }: { title: string; text: string; action?: string }) {
+function Notice({ title, text, action, retry }: { title: string; text: string; action?: string; retry?: string }) {
   return (
     <div className="site-container py-16 text-center">
       <h1 className="text-2xl font-extrabold">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{text}</p>
-      <ButtonLink href="/" className="mt-6 h-11">{action ?? "Change trip details"}</ButtonLink>
+      <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+        {/* A plain link: the whole page loads again, so the fares are asked for again. */}
+        {retry && <a href={retry} className={buttonClass({ className: "h-11" })}>Try again</a>}
+        <ButtonLink href="/" variant={retry ? "light" : "solid"} className={retry ? QUIET : "h-11"}>{action ?? "Change trip details"}</ButtonLink>
+      </div>
     </div>
   );
 }
@@ -46,19 +55,25 @@ async function Results({ searchParams }: PageProps) {
     return <Notice title="We couldn’t read your trip details" text="Please fill in the booking form again to see available cabs." action="Back to booking" />;
   }
 
+  const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+  const sameSearch = `${SEARCH_PATH}?${new URLSearchParams(Object.entries(flat).flatMap(([k, v]) => (v === undefined ? [] : [[k, v]])))}`;
+
   /* 1. cities from the API (public call, no login needed) */
   const cities = await fetchCities();
   // fetchCities returns an empty list when the API is slow or unreachable. Say that, not "we do not serve this city".
-  if (cities.length === 0) return <Notice title="Could not get fares" text={defaultMessage(0)} />;
+  if (cities.length === 0) return <Notice title="Could not get fares" text={UNREACHABLE} retry={sameSearch} />;
 
   /* 2. the form URL -> request body for POST /quotes */
-  const flat = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
   const built = buildQuoteRequest(flat, cities);
   if (!built.ok) return <Notice title="We cannot price this trip" text={built.error} />;
 
   /* 3. ask the API for fares (the service turns any failure into a safe message) */
   const result = await requestQuote(built.body);
-  if (!result.ok) return <Notice title="Could not get fares" text={result.message} />;
+  if (!result.ok) {
+    // No answer (status 0), timeout (408) or a server error: the same search may work on another try.
+    const down = result.status === 0 || result.status === 408 || result.status >= 500;
+    return <Notice title="Could not get fares" text={down ? UNREACHABLE : result.message} retry={down ? sameSearch : undefined} />;
+  }
 
   const quote = result.data;
   const quoteId = readQuoteId(quote);
@@ -75,7 +90,10 @@ async function Results({ searchParams }: PageProps) {
           <div className="panel p-8 text-center">
             <h2 className="text-lg font-bold">No cabs available for this trip</h2>
             <p className="mt-1 text-sm text-muted-foreground">We do not have a fare for this route yet. Try a different trip or call us.</p>
-            <ButtonLink href="/" className="mt-4 h-11">Change trip details</ButtonLink>
+            <div className="mt-4 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+              <ButtonLink href="/" className="h-11">Change trip details</ButtonLink>
+              <a href={siteConfig.phone.href} className={buttonClass({ variant: "light", className: QUIET })}>Call us</a>
+            </div>
           </div>
         )}
 

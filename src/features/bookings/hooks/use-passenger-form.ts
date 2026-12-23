@@ -47,7 +47,7 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
         isApiError(e) && e.status === 409
           ? "This booking may already exist. Please check My Trips before trying again."
           : maybeBooked
-            ? `${errorMessage(e)} Your booking may already exist.`
+            ? "We could not confirm your booking. Please check My Trips before trying again."
             : errorMessage(e),
       );
     }
