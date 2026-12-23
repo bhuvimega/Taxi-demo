@@ -19,12 +19,17 @@ export async function requestQuote(body: QuoteBody): Promise<QuoteResult> {
   }
 }
 
-/** GET /quotes/{id}: read a quote again on the booking page. Returns null if it expired or is unknown. */
-export async function fetchQuote(id: string): Promise<unknown | null> {
+/** `expired` = the API answered 404. Any other failure may pass, so it is worth trying again. */
+export type QuoteLoad = { ok: true; data: unknown } | { ok: false; expired: boolean };
+
+/** GET /quotes/{id}: read a quote again on the booking page. */
+export async function fetchQuote(id: string): Promise<QuoteLoad> {
   try {
     const res = await backend(GOCABXI_API.quotes.one(id), {}, { auth: false });
-    return res.ok ? await res.json().catch(() => null) : null;
+    if (!res.ok) return { ok: false, expired: res.status === 404 };
+    const data: unknown = await res.json().catch(() => null);
+    return data ? { ok: true, data } : { ok: false, expired: false };
   } catch {
-    return null;
+    return { ok: false, expired: false };
   }
 }
