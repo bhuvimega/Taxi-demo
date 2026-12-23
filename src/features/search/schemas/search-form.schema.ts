@@ -2,7 +2,7 @@ import { z } from "zod";
 import { REQUIRE_API_CITIES } from "@/config/env";
 import type { TripType } from "@/config/booking";
 
-const isPast = (value: string) => new Date(value).getTime() < Date.now();
+export const isPast = (value: string) => new Date(value).getTime() < Date.now();
 
 /**
  * The cab search form for one trip tab. Only that tab's fields are checked.

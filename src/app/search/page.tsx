@@ -12,6 +12,7 @@ import { requestQuote } from "@/features/quotes/api/quotes.server";
 import { readOptions, readQuoteId } from "@/features/quotes/utils/read-options";
 import { buildQuoteRequest } from "@/features/quotes/utils/build-quote-request";
 import { parseSearch, type RawParams } from "@/features/search/utils/search";
+import { isPast } from "@/features/search/schemas/search-form.schema";
 import { ButtonLink, buttonClass } from "@/components/common/Button";
 import { SEARCH_PATH } from "@/config/booking";
 import { siteConfig } from "@/config/site";
@@ -66,13 +67,15 @@ async function Results({ searchParams }: PageProps) {
   /* 2. the form URL -> request body for POST /quotes */
   const built = buildQuoteRequest(flat, cities);
   if (!built.ok) return <Notice title="We cannot price this trip" text={built.error} />;
+  // An old link or bookmark. pickupAt carries the India offset, so the server's own time zone does not matter.
+  if (isPast(built.body.pickupAt)) return <Notice title="Please check your trip details" text="The pickup time has already passed. Please choose a new date and time." />;
 
   /* 3. ask the API for fares (the service turns any failure into a safe message) */
   const result = await requestQuote(built.body);
   if (!result.ok) {
     // No answer (status 0), timeout (408) or a server error: the same search may work on another try.
     const down = result.status === 0 || result.status === 408 || result.status >= 500;
-    return <Notice title="Could not get fares" text={down ? UNREACHABLE : result.message} retry={down ? sameSearch : undefined} />;
+    return <Notice title={down ? "Could not get fares" : "Please check your trip details"} text={down ? UNREACHABLE : result.message} retry={down ? sameSearch : undefined} />;
   }
 
   const quote = result.data;
