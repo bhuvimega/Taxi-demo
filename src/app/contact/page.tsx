@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ContactForm from "@/features/contact/components/ContactForm";
 import ContactInfo from "@/features/contact/components/ContactInfo";
+import MessagesUnavailable from "@/features/contact/components/MessagesUnavailable";
 import PageIntro from "@/components/common/PageIntro";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function ContactPage() {
         <div className="mx-auto w-full max-w-[992px] px-4">
           <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-10">
             <ContactInfo />
-            <ContactForm />
+            <MessagesUnavailable />
           </div>
         </div>
       </section>

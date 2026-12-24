@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, MessageSquare, Phone, type LucideIcon } from "lucide-react";
 import PageHeading from "@/features/customer/components/PageHeading";
-import SupportForm from "@/features/customer/components/SupportForm";
+import MessagesUnavailable from "@/features/contact/components/MessagesUnavailable";
 import { siteConfig } from "@/config/site";
 import { IconTile } from "@/components/icons";
 
@@ -37,7 +37,7 @@ export default function SupportPage() {
         })}
       </div>
 
-      <SupportForm />
+      <MessagesUnavailable />
     </div>
   );
 }

@@ -1,7 +1,5 @@
-import { Clock3, Mail, MapPin, Phone } from "lucide-react";
+import { Clock3, MapPin, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site";
-
-export const SUPPORT_EMAIL = siteConfig.supportEmail;
 
 export const contactItems = [
   {
@@ -9,12 +7,6 @@ export const contactItems = [
     value: siteConfig.phone.label,
     href: siteConfig.phone.href,
     icon: Phone,
-  },
-  {
-    title: "Email",
-    value: SUPPORT_EMAIL,
-    href: `mailto:${SUPPORT_EMAIL}`,
-    icon: Mail,
   },
   {
     title: "Support hours",

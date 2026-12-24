@@ -21,7 +21,7 @@ export default function ProfileForm() {
       <TextInput control={control} name="name" label="Full name" autoComplete="name" />
       <TextInput control={control} name="email" label="Email (optional)" type="email" autoComplete="email" />
       <Button type="submit">Save changes</Button>
-      {saved && <p role="status" className="text-sm text-brand-text">Profile saved.</p>}
+      {saved && <p role="status" className="text-sm text-brand-text">Saved on this device only.</p>}
       </form>
       <Button
         variant="danger"
