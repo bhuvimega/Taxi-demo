@@ -19,17 +19,13 @@ export default function AboutSection() {
 
         <div>
           <p className="eyebrow">About GoCabxi</p>
-          <h2 className="section-title">Honest cab booking, built for India</h2>
+          <h2 className="section-title">Your Trusted Partner for Bangalore Taxi Services</h2>
 
           <p className="mt-4 text-sm leading-6 sm:text-base">
-            GoCabxi is a modern intercity and local cab-booking platform built
-            for honest pricing and dependable rides across India.
-          </p>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
-            We connect travellers with a verified vendor fleet to offer
-            outstation cabs, one-way and round-trip journeys, airport transfers
-            and hourly local rentals — all with a transparent,
-            platform-calculated fare you see upfront.
+            Gocabxi offers reliable and comfortable taxi services in Bangalore,
+            making every journey simple and hassle-free. From airport transfers
+            to outstation trips, we ensure convenient travel with experienced
+            drivers and well-maintained vehicles.
           </p>
 
           <ButtonLink href="/#" className="mt-6 h-11">

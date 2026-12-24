@@ -12,8 +12,8 @@ export default function FleetSection() {
       <div className="site-container">
         <SectionHeading
           eyebrow="Our fleet"
-          title="Choose your cab"
-          description="Pick from clean, well-maintained AC vehicles sized for your group and luggage."
+          title="Choose Your Cab"
+          description="Every journey has different travel needs. At Gocabxi, choose from comfortable vehicles for solo travellers, families, groups and corporate trips. We also offer convenient airport taxi services in Bangalore for hassle-free airport transfers."
         />
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

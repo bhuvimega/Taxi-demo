@@ -6,6 +6,7 @@ import SectionHeading from "@/components/common/SectionHeading";
 import { initials } from "@/shared/utils/format-text";
 import { testimonialsData } from "./testimonialsData";
 import { Icon } from "@/components/icons";
+import { ButtonLink } from "@/components/common/Button";
 
 export default function Testimonials() {
   const [mounted, setMounted] = useState(false);
@@ -18,11 +19,19 @@ export default function Testimonials() {
     <section className="section section-brand">
       <div className="site-container">
         <SectionHeading
-          eyebrow="Loved by travellers"
-          title="What our riders say"
+          title="What Our Customers Say About Gocabxi"
+          description="Your trust motivates us to make every journey better. We value every customer and continuously work towards delivering a comfortable and convenient travel experience."
         />
 
-        {!mounted ? (
+        {testimonialsData.length === 0 ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="feature-card">
+                <p className="text-sm leading-6">Customer reviews coming soon</p>
+              </div>
+            ))}
+          </div>
+        ) : !mounted ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {testimonialsData.map(({ name, route, rating, quote }) => (
               <figure key={name} className="feature-card flex h-full flex-col">
@@ -64,6 +73,12 @@ export default function Testimonials() {
         ) : (
           <SwiperTestimonials />
         )}
+
+        <div className="mt-8 flex justify-center">
+          <ButtonLink href="/reviews" variant="highlight" className="h-11">
+            READ MORE CUSTOMER REVIEWS
+          </ButtonLink>
+        </div>
       </div>
     </section>
   );

@@ -13,16 +13,14 @@ export function RouteFaq({ page }: { page: RoutePage }) {
       <div className="site-container grid gap-10 lg:grid-cols-[1fr_1.9fr]">
         <div>
           <p className="eyebrow">FAQ</p>
-          <h2 className="section-title">
-            FAQs for {r.from} to {r.to} cabs
-          </h2>
-          <p className="section-lead">Quick answers about distance, fare and booking.</p>
+          <h2 className="section-title">{r.faq?.title ?? `FAQs for ${r.from} to ${r.to} cabs`}</h2>
+          <p className="section-lead">{r.faq?.intro ?? "Quick answers about distance, fare and booking."}</p>
         </div>
 
         <div className="space-y-3">
           {page.faqs.map(({ q, a }, i) => (
             <details key={q} open={i === 0} className="group rounded-xl border bg-card px-5 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold focus-ring [&::-webkit-details-marker]:hidden">
+              <summary className={`flex cursor-pointer list-none items-center justify-between gap-4 font-semibold focus-ring [&::-webkit-details-marker]:hidden${r.slimLayout ? " -my-2.5 py-2.5" : ""}`}>
                 {q}
                 <Icon icon={Plus} size="lg" className="shrink-0 text-brand-text group-open:hidden" />
                 <Icon icon={X} size="lg" className="hidden shrink-0 text-brand-text group-open:block" />
@@ -39,7 +37,8 @@ export function RouteFaq({ page }: { page: RoutePage }) {
 /** Pills linking to other route pages from the same city. */
 export function Destinations({ page }: { page: RoutePage }) {
   const siblings = getSiblingRoutes(page.facts);
-  const pill = "inline-flex items-center gap-1 rounded-full border bg-card px-4 py-2 text-sm font-semibold transition-colors hover:bg-brand-light focus-ring";
+  const look = page.facts.slimLayout ? "min-h-11 bg-brand text-on-brand hover:brightness-95" : "border bg-card hover:bg-brand-light";
+  const pill = `inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-ring ${look}`;
 
   return (
     <section className="pb-12">
@@ -64,24 +63,36 @@ export function Destinations({ page }: { page: RoutePage }) {
   );
 }
 
+/** The dark banner card: heading and line, then the button(s). Also the Home page banner. */
+export function CtaCard({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+  return (
+    <div className="relative isolate flex flex-col gap-6 overflow-hidden rounded-3xl bg-surface-dark p-8 text-surface-dark-foreground sm:flex-row sm:items-center sm:justify-between sm:p-12">
+      <span aria-hidden="true" className="absolute -bottom-24 -right-16 -z-10 size-72 rounded-full bg-brand/25" />
+      <div>
+        <h2 className="text-3xl font-extrabold tracking-tight">{title}</h2>
+        <p className="mt-2 text-sm text-surface-dark-foreground/75 sm:text-base">
+          {description}
+        </p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 /** Dark closing call to action. */
 export function RouteCta({ page }: { page: RoutePage }) {
   const { facts: r } = page;
+  const title = `Ready for the ${r.to} drive?`;
+  const description = `${r.farePolicy?.cta ?? "Lock a guaranteed, all-inclusive fare in seconds."} Free cancellation up to ${FREE_CANCELLATION_HOURS} hours before pickup.`;
+
   return (
     <section className="pb-16 sm:pb-20">
       <div className="site-container">
-        <div className="relative isolate flex flex-col gap-6 overflow-hidden rounded-3xl bg-surface-dark p-8 text-surface-dark-foreground sm:flex-row sm:items-center sm:justify-between sm:p-12">
-          <span aria-hidden="true" className="absolute -bottom-24 -right-16 -z-10 size-72 rounded-full bg-brand/25" />
-          <div>
-            <h2 className="text-3xl font-extrabold tracking-tight">Ready for the {r.to} drive?</h2>
-            <p className="mt-2 text-sm text-surface-dark-foreground/75 sm:text-base">
-              Lock a guaranteed, all-inclusive fare in seconds. Free cancellation up to {FREE_CANCELLATION_HOURS} hours before pickup.
-            </p>
-          </div>
+        <CtaCard title={title} description={description}>
           <ButtonLink href="#booking" variant="accent" className="h-12 shrink-0 px-6">
             Book {r.from} to {r.to} <Icon icon={ArrowRight} />
           </ButtonLink>
-        </div>
+        </CtaCard>
       </div>
     </section>
   );

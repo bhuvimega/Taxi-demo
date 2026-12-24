@@ -9,7 +9,8 @@ export default function HowItWorks() {
         <SectionHeading
           align="center"
           eyebrow="How it works"
-          title="Four steps to your ride"
+          title="Book Your Bangalore Taxi in Just 4 Simple Steps"
+          description="Booking your next journey with Gocabxi is simple. Follow these easy steps and get ready for a comfortable travel experience."
         />
 
         <ol className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

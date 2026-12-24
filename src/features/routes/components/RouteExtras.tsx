@@ -18,6 +18,29 @@ const fill = (text: string, page: RoutePage) =>
 /** Dark section: add-ons the customer can ask for. */
 export function Customise({ page }: { page: RoutePage }) {
   const { facts: r } = page;
+  const { checklist } = r;
+
+  if (checklist)
+    return (
+      <section className="section bg-surface-dark text-surface-dark-foreground">
+        <div className="site-container">
+          <SectionHeading title={checklist.title} description={checklist.intro} />
+
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {checklist.items.map(({ text, icon: ItemIcon }, i) => {
+              const last = i === checklist.items.length - 1; // the last card is solid green
+              return (
+                <li key={text} className={`flex items-center gap-4 rounded-xl p-5 ${last ? "bg-brand text-on-brand" : "bg-surface-dark-foreground/10"}`}>
+                  <IconTile icon={ItemIcon} tone={last ? "soft" : "brand"} size="sm" />
+                  <p className={last ? "min-w-0 text-sm leading-6" : "min-w-0 text-sm leading-6 text-surface-dark-foreground/75"}>{text}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+    );
+
   return (
     <section className="section bg-surface-dark text-surface-dark-foreground [&_.eyebrow]:text-brand">
       <div className="site-container">
@@ -54,6 +77,34 @@ export function Customise({ page }: { page: RoutePage }) {
 /** "The best … taxi provider" — heading left, six reasons right. */
 export function WhyUs({ page }: { page: RoutePage }) {
   const { facts: r } = page;
+  const { whyChoose } = r;
+
+  if (whyChoose)
+    return (
+      <section className="section">
+        <div className="site-container">
+          <SectionHeading eyebrow={whyChoose.eyebrow} title={whyChoose.title} description={whyChoose.intro} />
+
+          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {whyChoose.items.map(({ title, text, icon: ItemIcon }) => (
+              <li key={title} className="rounded-2xl border p-5">
+                <IconTile icon={ItemIcon} size="sm" />
+                <h3 className="mt-4 text-base font-bold">{title}</h3>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-4 flex flex-col gap-4 rounded-2xl bg-muted p-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm leading-6 text-body">{whyChoose.closing}</p>
+            <TripLink trip="one-way" className={buttonClass({ variant: "highlight", className: "h-11 shrink-0 px-6" })}>
+              {whyChoose.cta} <Icon icon={ArrowRight} />
+            </TripLink>
+          </div>
+        </div>
+      </section>
+    );
+
   return (
     <section className="section">
       <div className="site-container grid gap-10 lg:grid-cols-[1fr_1.7fr]">
@@ -89,6 +140,9 @@ export function WhyUs({ page }: { page: RoutePage }) {
 
 /** Three big reassurance columns. */
 export function Perks({ page }: { page: RoutePage }) {
+  // A written "Why choose us" section already covers these points.
+  if (page.facts.whyChoose) return null;
+
   return (
     <section className="section bg-muted">
       <div className="site-container grid gap-8 md:grid-cols-3">
@@ -106,7 +160,8 @@ export function Perks({ page }: { page: RoutePage }) {
 
 /** Green section: other services from the same city. */
 export function OtherServices({ page }: { page: RoutePage }) {
-  const link = "mt-4 inline-flex items-center gap-1 text-sm font-bold hover:underline focus-ring";
+  const spacing = page.facts.slimLayout ? "-mb-3 mt-1 min-h-11" : "mt-4";
+  const link = `${spacing} inline-flex items-center gap-1 text-sm font-bold hover:underline focus-ring`;
   return (
     <section className="section section-brand">
       <div className="site-container">

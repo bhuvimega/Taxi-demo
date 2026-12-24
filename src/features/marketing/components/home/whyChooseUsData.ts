@@ -3,46 +3,46 @@ import {
   IndianRupee,
   UserRoundCheck,
   Wrench,
-  Clock3,
+  MapPin,
   Smartphone,
-  Headset,
+  Luggage,
 } from "lucide-react";
 
 export const reasonsData = [
   {
-    title: "Transparent pricing",
+    title: "Doorstep Pickup",
     description:
-      "Itemised fares locked at booking — what you see is what you pay.",
-    icon: IndianRupee,
+      "Get picked up directly from your preferred location with our convenient Bangalore cab service.",
+    icon: MapPin,
   },
   {
-    title: "Professional drivers",
+    title: "Experienced Drivers",
     description:
-      "Courteous, verified and experienced with intercity routes.",
+      "Travel with professional drivers for a smooth and comfortable journey.",
     icon: UserRoundCheck,
   },
   {
-    title: "Well-maintained vehicles",
+    title: "Best Travel Packages",
     description:
-      "Clean, sanitised and regularly serviced cabs across categories.",
+      "Explore affordable options with our Outstation cab service Bangalore for your travel needs.",
+    icon: Luggage,
+  },
+  {
+    title: "Safe & Comfortable Rides",
+    description:
+      "Enjoy well-maintained vehicles for comfortable journeys with our Outstation Taxi service.",
     icon: Wrench,
   },
   {
-    title: "Reliable pickup",
+    title: "Easy Booking Process",
     description:
-      "On-time arrivals with live dispatch tracking to your doorstep.",
-    icon: Clock3,
-  },
-  {
-    title: "Easy online booking",
-    description:
-      "Quote to confirmation in under a minute, on any device.",
+      "Book your preferred ride easily with our Bangalore cabs booking service.",
     icon: Smartphone,
   },
   {
-    title: "Customer support",
+    title: "Transparent Pricing",
     description:
-      "24×7 assistance for changes, queries and on-trip help.",
-    icon: Headset,
+      "Check clear fare details when booking your Bangalore outstation Taxi, with convenient pricing for every journey.",
+    icon: IndianRupee,
   },
 ];

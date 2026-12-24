@@ -2,6 +2,7 @@ import { FREE_CANCELLATION_HOURS, GST_RATE } from "@/config/addons";
 import { routeFacts, type RouteFacts } from "@/content/routes";
 import { formatINR } from "@/shared/utils/format-currency";
 import { getQuotes, type SearchQuery } from "@/features/search/utils/search";
+import type { RouteFare } from "@/features/routes/api/route-fare.server";
 
 /* ------------------------------------------------------------------ */
 /* Demo numbers (replace with real data later)                          */
@@ -104,7 +105,9 @@ export function getSiblingRoutes(r: RouteFacts) {
   );
 }
 
-export function buildRoutePage(r: RouteFacts) {
+export function buildRoutePage(r: RouteFacts, live: RouteFare | null = null) {
+  // A live-fare route shows the API's distance, or none at all.
+  const km = r.liveFare ? (live?.distanceKm ?? null) : r.distanceKm;
   const cabs = getRouteCabs(r.distanceKm);
   const [sedan, suv, premium] = cabs;
   const startingFrom = Math.min(...cabs.map((c) => c.oneWay));
@@ -148,6 +151,8 @@ export function buildRoutePage(r: RouteFacts) {
     facts: r,
     cabs,
     startingFrom,
+    live,
+    km,
     seoTitle: `${r.from} to ${r.to} Cab: One-Way Taxi from ${formatINR(startingFrom)}`,
     seoDescription: `Book a ${r.from} to ${r.to} cab. ${r.distanceKm} km, ${r.hours}. All-inclusive one-way fares from ${formatINR(startingFrom)} with fuel, toll and driver allowance included.`,
     heroSubtitle:
@@ -158,7 +163,7 @@ export function buildRoutePage(r: RouteFacts) {
       "Every fare below is for one-way travel and includes fuel, tolls, driver allowance and GST. Round-trip and airport pickup rates are listed alongside.",
     tripIntro: `Doorstep pickup from your home, hotel or office, and a drop anywhere in ${r.to}.`,
     stopsTitle: `Popular places on the way to ${r.to}`,
-    stopsIntro: `Short breaks along ${r.highway} make the ${r.distanceKm} km drive easier. Ask your driver to stop at any of these.`,
+    stopsIntro: `Short breaks along ${r.highway} make the ${km ? `${km} km ` : ""}drive easier. Ask your driver to stop at any of these.`,
     sightsLine: `In ${r.to}, popular sights include ${r.toSights}.`,
     bookTitle: `Book a ${r.from} to ${r.to} cab with GoCabxi`,
     bookParagraphs: [
@@ -167,7 +172,7 @@ export function buildRoutePage(r: RouteFacts) {
       `Pickups are available across ${r.fromCity}, including ${r.fromAreas}. Drops are available across ${r.toCity}, including ${r.toAreas}.`,
       "Book on the website or the GoCabxi app, and track your driver live from the moment he is assigned.",
     ],
-    faqs,
+    faqs: r.faq?.items ?? faqs,
   };
 }
 

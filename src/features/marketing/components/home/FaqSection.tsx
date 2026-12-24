@@ -18,7 +18,7 @@ export default function FaqSection() {
   return (
     <section className="section">
       <div className="mx-auto w-full max-w-[704px] px-4 sm:px-6">
-        <SectionHeading align="center" title="Frequently asked questions" />
+        <SectionHeading align="center" title="Frequently Asked Questions" />
 
         <div className="border-t">
           {faqData.map(({ question, answer }) => (

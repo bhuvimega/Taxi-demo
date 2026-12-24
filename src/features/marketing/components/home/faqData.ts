@@ -1,52 +1,52 @@
 export const faqData = [
   {
-    question: "How do I book an outstation cab with GoCabxi?",
+    question: "How can I book a Bangalore outstation cab with Gocabxi?",
     answer:
-      "Choose your trip type, enter pickup and drop locations with date and time, compare cabs, and confirm with an OTP. You see the full fare before you pay.",
+      "Booking a Bangalore outstation cab with Gocabxi is simple and convenient. Enter your pickup location, destination, travel date and preferred vehicle to submit your booking request. Our team will help you with the booking details and make your outstation journey comfortable and hassle-free.",
   },
   {
-    question: "What is a one-way cab and how is it priced?",
+    question: "Does Gocabxi provide Bangalore outstation taxi services?",
     answer:
-      "A one-way cab takes you from one city to another without a return journey. You pay only for the distance travelled, not for the driver's empty return trip.",
+      "Yes! Gocabxi provides Bangalore outstation taxi services for family trips, weekend getaways, business travel and long-distance journeys. Choose your preferred destination and vehicle to enjoy a convenient travel experience with experienced drivers.",
   },
   {
-    question: "How do round-trip cabs work?",
+    question: "Why should I choose Gocabxi for outstation cab service Bangalore?",
     answer:
-      "The same cab and driver stay with you for the whole trip and bring you back to your starting point. The fare covers the full distance and your stay days.",
+      "Gocabxi focuses on providing comfortable rides, experienced drivers, convenient pickup options and transparent pricing. Our outstation cab service Bangalore is designed to make your long-distance journeys easier, whether you are travelling alone, with family or in a group.",
   },
   {
-    question: "Can I book an airport taxi in advance?",
+    question: "What destinations can I travel to with Gocabxi outstation taxi service Bangalore?",
     answer:
-      "Yes. Book your pickup or drop ahead of time and your driver tracks your schedule so you are not left waiting.",
+      "With Gocabxi's outstation taxi service Bangalore, you can plan trips to popular destinations such as Ooty, Coorg, Mysore, Chennai, Pondicherry and Kodaikanal. You can also enquire about customized travel options based on your preferred destination.",
   },
   {
-    question: "What does a local / hourly rental include?",
+    question: "Does Gocabxi offer one-way and round-trip Bangalore cabs?",
     answer:
-      "A rental gives you a cab and driver for a fixed number of hours and kilometres within the city. Extra hours or distance are charged at the rates shown while booking.",
+      "Yes! Gocabxi offers one-way and round-trip booking options for different travel requirements. Whether you need Bangalore cabs for a single journey or a return trip, you can choose an option that suits your travel plans and budget.",
   },
   {
-    question: "How is my fare calculated?",
+    question: "How much does an outstation cab service cost from Bangalore?",
     answer:
-      "Fares are calculated by the platform from distance, trip type and cab category, and shown as a full breakup before you confirm. There are no hidden charges.",
+      "The cost of an outstation cab service depends on your destination, travel distance, vehicle type, trip duration and applicable charges. Contact Gocabxi with your travel details to receive a suitable fare estimate before confirming your booking.",
   },
   {
-    question: "Are GoCabxi drivers verified?",
+    question: "Can I book a Bangalore taxi service for airport pickup and drop?",
     answer:
-      "Every driver and vehicle comes from our verified vendor fleet. Driver and cab details are shared with you before pickup.",
+      "Yes! Gocabxi offers convenient Bangalore taxi service options for airport pickups and drops. Whether you are travelling to Kempegowda International Airport or returning home, you can enquire about a comfortable ride based on your preferred pickup time.",
   },
   {
-    question: "What is the cancellation and refund policy?",
+    question: "What types of vehicles are available with Gocabxi Bangalore cab service?",
     answer:
-      "You can cancel free of charge up to 6 hours before pickup. Eligible refunds go back to your original payment method.",
+      "Gocabxi offers different vehicle options to suit your travel needs, including Sedan, SUV, Innova and Tempo Traveller, subject to availability. You can select a suitable vehicle based on your passenger count, luggage requirements and journey type.",
   },
   {
-    question: "Which payment options are supported?",
+    question: "How can I find a reliable outstation cab service near Bangalore?",
     answer:
-      "You can pay securely online using UPI, debit or credit cards, and net banking.",
+      "When choosing an outstation cab service, consider driver experience, vehicle condition, pricing transparency and booking convenience. Gocabxi aims to provide comfortable outstation travel with convenient booking options for customers travelling from Bangalore.",
   },
   {
-    question: "Can I track my booking?",
+    question: "Can I customize my outstation taxi service booking?",
     answer:
-      "Yes. Use Track Ride with your booking details to follow dispatch status and your driver's arrival in real time.",
+      "Yes! You can discuss your preferred destination, pickup location, travel dates, vehicle requirements and trip duration with the Gocabxi team. Our outstation taxi service options help you plan journeys according to your travel preferences.",
   },
 ];

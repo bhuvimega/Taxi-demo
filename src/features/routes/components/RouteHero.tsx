@@ -5,6 +5,8 @@ import type { RoutePage } from "@/features/routes/utils/routes";
 /** Dark intro: breadcrumb, headline, route line and the booking form (pre-filled). */
 export default function RouteHero({ page }: { page: RoutePage }) {
   const { facts: r } = page;
+  // 44px tap area without moving the text around it.
+  const crumb = r.slimLayout ? " -mx-1.5 -my-3.5 inline-flex min-h-11 min-w-11 items-center justify-center px-1.5" : "";
 
   return (
     <section className="relative overflow-hidden bg-surface-dark pb-28 pt-8 text-surface-dark-foreground sm:pt-10">
@@ -15,26 +17,26 @@ export default function RouteHero({ page }: { page: RoutePage }) {
       <div className="site-container relative">
         <nav aria-label="Breadcrumb" className="flex justify-center">
           <ol className="flex items-center gap-2 text-xs text-surface-dark-foreground/70">
-            <li><Link href="/" className="hover:text-white focus-ring rounded-sm">Home</Link></li>
+            <li><Link href="/" className={`hover:text-white focus-ring rounded-sm${crumb}`}>Home</Link></li>
             <li aria-hidden="true">/</li>
-            <li><Link href="/routes" className="hover:text-white focus-ring rounded-sm">Routes</Link></li>
+            <li><Link href="/routes" className={`hover:text-white focus-ring rounded-sm${crumb}`}>Routes</Link></li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" className="font-semibold text-white">{r.from} to {r.to}</li>
           </ol>
         </nav>
 
         <h1 className="mx-auto mt-6 max-w-[820px] text-center text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
-          {r.from} to {r.to} Cab,
+          {r.heroTitle?.main ?? `${r.from} to ${r.to} Cab,`}
           <br />
-          <span className="text-highlight">booked in seconds.</span>
+          <span className="text-highlight">{r.heroTitle?.highlight ?? "booked in seconds."}</span>
         </h1>
 
         <p className="mx-auto mt-5 max-w-[620px] text-center text-base leading-7 text-surface-dark-foreground/80">
-          {page.heroSubtitle}
+          {r.heroSubtitle ?? page.heroSubtitle}
         </p>
 
         {/* Bengaluru ●- - - [345 km · 6–7 hrs] - - -● Chennai */}
-        <div className="mx-auto mt-8 flex max-w-[640px] items-center gap-3 text-sm font-semibold text-white" aria-label={`${r.fromCity} to ${r.toCity}, ${r.distanceKm} km`}>
+        <div className="mx-auto mt-8 flex max-w-[640px] items-center gap-3 text-sm font-semibold text-white" aria-label={`${r.fromCity} to ${r.toCity}${page.km ? `, ${page.km} km` : ""}`}>
           <span className="flex items-center gap-2">
             <span className="size-4 rounded-full bg-brand ring-4 ring-brand/30" aria-hidden="true" />
             {r.fromCity}
@@ -42,7 +44,8 @@ export default function RouteHero({ page }: { page: RoutePage }) {
           <span className="relative flex-1" aria-hidden="true">
             <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-white/40" />
             <span className="relative mx-auto block w-fit rounded-full bg-highlight px-3 py-1 text-xs font-bold text-on-brand">
-              {r.distanceKm} km · {r.duration}
+              {page.km ? <>{page.km} km · </> : null}
+              {r.liveFare ? <span className="whitespace-nowrap">approx. {r.duration}</span> : r.duration}
             </span>
           </span>
           <span className="flex items-center gap-2">
@@ -51,7 +54,8 @@ export default function RouteHero({ page }: { page: RoutePage }) {
           </span>
         </div>
 
-        <div className="mx-auto max-w-[1040px] text-foreground">
+        {/* slim layout: the swap button stays 36px from md up, with a 44px tap area */}
+        <div className={r.slimLayout ? "mx-auto max-w-[1040px] text-foreground md:[&_.swap-btn]:after:absolute md:[&_.swap-btn]:after:-inset-[5px]" : "mx-auto max-w-[1040px] text-foreground"}>
           <BookingForm defaults={{ from: r.fromCity, to: r.toCity }} />
         </div>
       </div>

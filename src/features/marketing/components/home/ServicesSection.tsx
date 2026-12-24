@@ -6,12 +6,12 @@ import { Icon, IconTile } from "@/components/icons";
 
 export default function ServicesSection() {
   return (
-    <section className="section section-brand">
+    <section id="services" className="section section-brand scroll-mt-24">
       <div className="site-container">
         <SectionHeading
           eyebrow="Our Services"
-          title="Cab services for every journey"
-          description="From outstation cab booking to airport taxis and local rentals — choose the ride that fits your plan."
+          title="Our Outstation Taxi Services"
+          description="Whether you're planning a long-distance trip, catching a flight or exploring the city, Gocabxi offers convenient taxi services to suit your travel needs. Choose your preferred service and enjoy a comfortable journey with us."
         />
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
