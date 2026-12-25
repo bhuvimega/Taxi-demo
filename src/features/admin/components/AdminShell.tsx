@@ -9,20 +9,29 @@ import {
   Calculator,
   Car,
   CreditCard,
+  FileText,
+  IdCard,
   LayoutDashboard,
   LogOut,
   MapPin,
   MoreHorizontal,
   Route,
+  ScrollText,
   Settings,
   ShieldCheck,
+  Store,
   Tags,
+  UserCog,
+  Users,
 } from "lucide-react";
 import { signOutAdmin as logout } from "../hooks/use-admin-forms";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
+  { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/vendors", label: "Vendors", icon: Store },
+  { href: "/admin/drivers", label: "Drivers", icon: IdCard },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/pricing", label: "Pricing rules", short: "Pricing", icon: Tags },
   { href: "/admin/preview", label: "Fare preview", icon: Calculator },
@@ -31,11 +40,16 @@ const NAV = [
   { href: "/admin/service-types", label: "Trip types", icon: Route },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/roles", label: "Roles", icon: ShieldCheck },
+  { href: "/admin/cms", label: "CMS", icon: FileText },
+  { href: "/admin/users", label: "Users", icon: UserCog },
+  { href: "/admin/audit-logs", label: "Audit logs", short: "Audit", icon: ScrollText },
   { href: "/admin/health", label: "System health", short: "Health", icon: Activity },
 ];
 
-// Phones show the first four as bottom tabs, the rest open from "More".
-const TABS = 4;
+// Phones show these as bottom tabs, the rest open from "More".
+const TABS = ["/admin", "/admin/bookings", "/admin/payments", "/admin/pricing"];
+const TAB_NAV = NAV.filter((n) => TABS.includes(n.href));
+const MORE_NAV = NAV.filter((n) => !TABS.includes(n.href));
 
 const Logo = () => (
   <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-extrabold text-on-brand">
@@ -66,7 +80,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const isOn = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
   const current = NAV.find((n) => isOn(n.href));
-  const moreOn = NAV.slice(TABS).some((n) => isOn(n.href));
+  const moreOn = MORE_NAV.some((n) => isOn(n.href));
 
   // Covers the public site header/footer so the panel looks like its own app.
   return (
@@ -132,7 +146,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         className="relative z-20 flex shrink-0 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Admin menu"
       >
-        {NAV.slice(0, TABS).map((n) => {
+        {TAB_NAV.map((n) => {
           const on = isOn(n.href);
           const Icon = n.icon;
           return (
@@ -172,7 +186,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div className="relative max-h-[80dvh] overflow-y-auto rounded-t-3xl border-t bg-card p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] shadow-xl">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-input" aria-hidden="true" />
             <div className="grid grid-cols-3 gap-2">
-              {NAV.slice(TABS).map((n) => {
+              {MORE_NAV.map((n) => {
                 const on = isOn(n.href);
                 const Icon = n.icon;
                 return (
