@@ -117,7 +117,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 href={n.href}
                 title={n.label}
                 aria-current={on ? "page" : undefined}
-                className={`focus-ring flex items-center justify-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm transition-colors lg:justify-start ${on ? "bg-brand-light font-semibold text-brand-text" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                className={`focus-ring flex min-h-11 items-center justify-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm transition-colors lg:justify-start ${on ? "bg-brand-light font-semibold text-brand-text" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
               >
                 <Icon className="size-5 shrink-0 lg:size-4" aria-hidden="true" />
                 <span className="sr-only lg:not-sr-only">{n.label}</span>

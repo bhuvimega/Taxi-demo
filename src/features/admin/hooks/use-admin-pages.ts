@@ -40,11 +40,21 @@ export function useAdminBookings() {
     search: filters.handleSubmit((v) => setApplied({ mobile: v.mobile.trim(), reference: v.reference.trim() })),
     rangeError,
     rangeKey: `${range.from}|${range.to}`,
-    clearDates: () => {
-      filters.setValue("from", "");
-      filters.setValue("to", "");
+    /** Empties all five boxes and drops the searched reference and mobile, so the full list shows again. */
+    clear: () => {
+      filters.reset();
+      setApplied({ mobile: "", reference: "" });
     },
   };
+}
+
+/**
+ * Bookings picked up today in India, using the Bookings page's from / to filter.
+ * The count shown is the length of the returned list, since the API gives no total.
+ */
+export function useAdminTodayPickups() {
+  const [today] = useState(() => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)); // the date in India now
+  return useAdminQuery("admin/bookings", { from: istDayStart(today), to: istDayStart(today, 1) });
 }
 
 /** Admin payments list: the status filter applies at once; the booking reference applies on Search. */

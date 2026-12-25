@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { CalendarCheck, Car, ChevronRight, MapPin, Tags, TriangleAlert } from "lucide-react";
+import { CalendarCheck, CalendarClock, Car, ChevronRight, MapPin, Tags, TriangleAlert } from "lucide-react";
 import { countBy, pretty } from "@/features/admin/utils/rows";
-import { useAdminQuery } from "@/features/admin";
+import { useAdminQuery, useAdminTodayPickups } from "@/features/admin";
 import { PageHeader } from "@/features/admin/components/PageHeader";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { statusTone } from "@/features/admin/components/DataTable";
@@ -17,6 +17,7 @@ export default function Page() {
   const rules = useAdminQuery("admin/pricing-rules");
   const cities = useAdminQuery("admin/cities");
   const vehicles = useAdminQuery("admin/vehicle-categories");
+  const pickups = useAdminTodayPickups();
 
   const byStatus = countBy(bookings.rows, "status");
   const ready = !rules.loading && !rules.error;
@@ -26,6 +27,8 @@ export default function Page() {
     { label: "Pricing rules", value: rules, href: "/admin/pricing", icon: Tags },
     { label: "Cities", value: cities, href: "/admin/cities", icon: MapPin },
     { label: "Vehicles", value: vehicles, href: "/admin/vehicles", icon: Car },
+    // Fifth tile: full width under the 2 x 2 block until all five fit in one row.
+    { label: "Pickups today", value: pickups, href: "/admin/bookings", icon: CalendarClock, className: "col-span-2 xl:col-span-1", errorText: "-" },
   ];
 
   const statuses = Object.entries(byStatus).sort((a, b) => b[1] - a[1]);
@@ -57,14 +60,14 @@ export default function Page() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:gap-4 xl:grid-cols-5">
         {tiles.map((t) => {
           const Icon = t.icon;
           return (
             <Link
               key={t.label}
               href={t.href}
-              className="panel focus-ring group flex min-w-0 flex-col gap-3 p-4 transition-colors hover:border-brand sm:p-5"
+              className={`panel focus-ring group flex min-w-0 flex-col gap-3 p-4 transition-colors hover:border-brand sm:p-5 ${t.className ?? ""}`}
             >
               <span className="flex size-11 items-center justify-center rounded-xl bg-brand-light text-brand-text">
                 <Icon className="size-5" aria-hidden="true" />
@@ -75,7 +78,7 @@ export default function Page() {
                   {t.value.loading ? (
                     "..."
                   ) : t.value.error ? (
-                    <span className="text-destructive" title={t.value.error}>!</span>
+                    <span className="text-destructive" title={t.value.error}>{t.errorText ?? "!"}</span>
                   ) : (
                     t.value.rows.length
                   )}

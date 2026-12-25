@@ -10,7 +10,7 @@ import { Button } from "@/components/common/Button";
 import { DatePicker, Select, TextInput } from "@/components/form";
 
 export default function Page() {
-  const { rows, loading, error, reload, control, search, rangeError, rangeKey, clearDates } = useAdminBookings();
+  const { rows, loading, error, reload, control, search, rangeError, rangeKey, clear } = useAdminBookings();
 
   return (
     <div className="space-y-5">
@@ -57,7 +57,7 @@ export default function Page() {
             variant="light"
             size="none"
             className="h-12 w-full rounded-xl bg-muted px-6 text-foreground hover:bg-muted/70 sm:w-auto lg:flex-1"
-            onClick={clearDates}
+            onClick={clear}
           >
             Clear
           </Button>

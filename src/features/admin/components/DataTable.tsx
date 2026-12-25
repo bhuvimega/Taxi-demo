@@ -24,9 +24,14 @@ export const statusTone = (value: string): ChipTone => {
   return "soft";
 };
 
+/** Vehicle fields headed as the form names them, and left empty (not "-") when the API sends no value. */
+const VEHICLE_LABELS: Record<string, string> = { luggageCapacity: "Luggage (bags)", fuelTypes: "Fuel types" };
+const isBlank = (column: string, row: Row) => column in VEHICLE_LABELS && String(get(row, column) ?? "") === "";
+
 /** One value for a table cell. A column can be a path ("fare.total"). "status" is a coloured chip, "...At" is a date, "...total" is rupees. */
 const show = (column: string, row: Row): ReactNode => {
   const value = get(row, column);
+  if (isBlank(column, row)) return null;
   if (column === "status" && typeof value === "string" && value !== "")
     return <Chip tone={statusTone(value)}>{pretty(value)}</Chip>;
   if (/At$/.test(column))
@@ -46,10 +51,10 @@ const isLong = (column: string, row: Row) => {
   return typeof v === "string" && v.length > 24 && column !== "status";
 };
 
-/** Address-like columns wrap to two lines in the table instead of being cut to one. */
-const isAddress = (column: string) => /address/i.test(column);
+/** Address-like columns and fuel lists wrap to two lines in the table instead of being cut to one. */
+const isAddress = (column: string) => /address|fuelTypes/i.test(column);
 
-const label = (column: string) => labelFromKey(column.replace(/\./g, " "));
+const label = (column: string) => VEHICLE_LABELS[column] ?? labelFromKey(column.replace(/\./g, " "));
 
 const keyOf = (row: Row, i: number) =>
   String(row.id ?? row.key ?? row.reference ?? i);
@@ -84,7 +89,7 @@ export function DataTable({
           <li key={keyOf(row, i)} className="flex min-w-0 flex-col rounded-xl border bg-card p-4 shadow-xs">
             <p className="break-words text-base font-semibold">{show(columns[0], row)}</p>
             <dl className="mt-3 grid flex-1 grid-cols-2 content-start gap-x-3 gap-y-3 text-sm">
-              {columns.slice(1).map((c) => (
+              {columns.slice(1).filter((c) => !isBlank(c, row)).map((c) => (
                 <div key={c} className={isLong(c, row) ? "col-span-2 min-w-0" : "min-w-0"}>
                   <dt className="text-xs font-medium text-muted-foreground">{label(c)}</dt>
                   <dd className="break-words [overflow-wrap:anywhere]">{show(c, row)}</dd>
@@ -156,4 +161,4 @@ export function DataTable({
 
 /** Class for a row action (Edit, Open): a filled button, a roomy tap target on phones and compact on desktops. */
 export const rowActionClass =
-  "focus-ring inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-light px-4 text-sm font-semibold text-brand-text transition-colors hover:bg-brand-light/70 xl:min-h-9 xl:px-3";
+  "focus-ring inline-flex min-h-11 items-center justify-center rounded-lg bg-brand-light px-4 text-sm font-semibold text-brand-text transition-colors hover:bg-brand-light/70 xl:px-3";
