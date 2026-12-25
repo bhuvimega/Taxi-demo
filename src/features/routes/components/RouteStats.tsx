@@ -1,6 +1,6 @@
 import { Clock3, IndianRupee, MapPin } from "lucide-react";
 import { trustFeatures } from "@/features/marketing/components/home/trustFeaturesData";
-import { formatINR, rupees } from "@/shared/utils/format-currency";
+import { rupees } from "@/shared/utils/format-currency";
 import type { RoutePage } from "@/features/routes/utils/routes";
 import { Icon, IconTile } from "@/components/icons";
 
@@ -12,8 +12,8 @@ export default function RouteStats({ page }: { page: RoutePage }) {
     { label: "Travel time", value: r.liveFare ? `approx. ${r.duration}` : r.duration, icon: Clock3 },
   ];
 
-  // A live-fare route shows the lowest quoted fare, or no card at all.
-  const startingFrom = r.liveFare ? (page.live?.lowest ? rupees(page.live.lowest) : null) : formatINR(page.startingFrom);
+  // Only a live fare is shown: the lowest quoted one, or no card at all.
+  const startingFrom = page.live?.lowest ? rupees(page.live.lowest) : null;
   const columns = ["", "sm:grid-cols-2", "sm:grid-cols-3"][stats.length + (startingFrom ? 1 : 0) - 1];
 
   return (
@@ -36,7 +36,7 @@ export default function RouteStats({ page }: { page: RoutePage }) {
                 <Icon icon={IndianRupee} size="2xl" />
               </span>
               <div>
-                <dt className="text-sm">{r.liveFare ? "Starting from (estimate)" : "Starting from"}</dt>
+                <dt className="text-sm">Starting from (estimate)</dt>
                 <dd className="text-3xl font-extrabold tracking-tight">{startingFrom}</dd>
               </div>
             </div>

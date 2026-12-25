@@ -1,6 +1,5 @@
-import { FREE_CANCELLATION_HOURS, GST_RATE } from "@/config/addons";
+import { FREE_CANCELLATION_HOURS } from "@/config/addons";
 import { routeFacts, type RouteFacts } from "@/content/routes";
-import { formatINR } from "@/shared/utils/format-currency";
 import { getQuotes, type SearchQuery } from "@/features/search/utils/search";
 import type { RouteFare } from "@/features/routes/api/route-fare.server";
 
@@ -8,22 +7,18 @@ import type { RouteFare } from "@/features/routes/api/route-fare.server";
 /* Demo numbers (replace with real data later)                          */
 /* ------------------------------------------------------------------ */
 
-/** Added to the one-way fare for a pickup from an airport. */
-export const AIRPORT_PICKUP_EXTRA = 400;
-
 /** The Tempo Traveller isn't in config/cars.ts (it isn't offered on /search yet), so it lives here. */
 const TEMPO = {
   label: "Tempo Traveller",
   models: "Force Traveller",
   capacity: "12 to 17 passengers",
   seatsText: "12+ seats · Group luggage · AC",
-  ratePerKm: 33,
 };
 
 const CAB_LABELS: Record<string, string> = { sedan: "Sedan", suv: "SUV", "premium-suv": "Premium SUV" };
 
 /* ------------------------------------------------------------------ */
-/* Fares: computed by the SAME engine as /search and /booking          */
+/* Cab types: names and seats from the same engine as /search         */
 /* ------------------------------------------------------------------ */
 
 export type RouteCab = {
@@ -32,9 +27,6 @@ export type RouteCab = {
   models: string;
   capacity: string;
   seatsText: string;
-  oneWay: number; // all-inclusive (fare + GST)
-  roundTripPerKm: number;
-  airportPickup: number;
   icon: "sedan" | "suv" | "bus";
 };
 
@@ -58,22 +50,15 @@ export function getRouteCabs(km: number): RouteCab[] {
 
   const fromEngine = Object.keys(CAB_LABELS).map((id): RouteCab => {
     const q = quotes.find((x) => x.car.id === id)!;
-    const oneWay = q.fare + q.taxes;
     return {
       id,
       label: CAB_LABELS[id],
       models: q.car.name,
       capacity: `${q.car.seats} passengers`,
       seatsText: `${q.car.seats} seats · ${q.car.bags} bags · AC`,
-      oneWay,
-      roundTripPerKm: q.car.ratePerKm,
-      airportPickup: oneWay + AIRPORT_PICKUP_EXTRA,
       icon: id === "sedan" ? "sedan" : "suv",
     };
   });
-
-  const tempoFare = Math.max(km, 130) * TEMPO.ratePerKm;
-  const tempoOneWay = tempoFare + Math.round(tempoFare * GST_RATE);
 
   return [
     ...fromEngine,
@@ -83,9 +68,6 @@ export function getRouteCabs(km: number): RouteCab[] {
       models: TEMPO.models,
       capacity: TEMPO.capacity,
       seatsText: TEMPO.seatsText,
-      oneWay: tempoOneWay,
-      roundTripPerKm: TEMPO.ratePerKm,
-      airportPickup: tempoOneWay + AIRPORT_PICKUP_EXTRA,
       icon: "bus",
     },
   ];
@@ -109,8 +91,6 @@ export function buildRoutePage(r: RouteFacts, live: RouteFare | null = null) {
   // A live-fare route shows the API's distance, or none at all.
   const km = r.liveFare ? (live?.distanceKm ?? null) : r.distanceKm;
   const cabs = getRouteCabs(r.distanceKm);
-  const [sedan, suv, premium] = cabs;
-  const startingFrom = Math.min(...cabs.map((c) => c.oneWay));
 
   const faqs = [
     {
@@ -119,7 +99,7 @@ export function buildRoutePage(r: RouteFacts, live: RouteFare | null = null) {
     },
     {
       q: `What is the taxi fare from ${r.from} to ${r.to}?`,
-      a: `One-way fares start at ${formatINR(sedan.oneWay)} for a sedan, ${formatINR(suv.oneWay)} for an SUV and ${formatINR(premium.oneWay)} for a Premium SUV, all-inclusive. The exact fare is shown before you book.`,
+      a: "The fare depends on the car type, trip type and travel date. Use the booking form to check the fare for your trip. The exact fare is confirmed when you book.",
     },
     {
       q: "Are tolls included in the fare?",
@@ -150,17 +130,14 @@ export function buildRoutePage(r: RouteFacts, live: RouteFare | null = null) {
   return {
     facts: r,
     cabs,
-    startingFrom,
     live,
     km,
-    seoTitle: `${r.from} to ${r.to} Cab: One-Way Taxi from ${formatINR(startingFrom)}`,
-    seoDescription: `Book a ${r.from} to ${r.to} cab. ${r.distanceKm} km, ${r.hours}. All-inclusive one-way fares from ${formatINR(startingFrom)} with fuel, toll and driver allowance included.`,
+    seoTitle: `${r.from} to ${r.to} Cab: One-Way Taxi`,
+    seoDescription: `Book a ${r.from} to ${r.to} cab. ${r.distanceKm} km, ${r.hours}. Check the fare for your trip before you book.`,
     heroSubtitle:
       "One all-inclusive fare with fuel, tolls and driver allowance included, and a verified driver at your door.",
     fareIntro:
       "Pick the cab that fits your group and luggage. Prices are fixed at booking, with no surge and no hidden charges.",
-    tableIntro:
-      "Every fare below is for one-way travel and includes fuel, tolls, driver allowance and GST. Round-trip and airport pickup rates are listed alongside.",
     tripIntro: `Doorstep pickup from your home, hotel or office, and a drop anywhere in ${r.to}.`,
     stopsTitle: `Popular places on the way to ${r.to}`,
     stopsIntro: `Short breaks along ${r.highway} make the ${km ? `${km} km ` : ""}drive easier. Ask your driver to stop at any of these.`,

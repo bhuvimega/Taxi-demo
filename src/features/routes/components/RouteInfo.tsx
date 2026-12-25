@@ -12,7 +12,7 @@ export function TripTypes({ page }: { page: RoutePage }) {
   const cards = written ? written.cards.map((card, i) => ({ ...tripTypes[i], ...card })) : tripTypes;
 
   return (
-    <section className={page.facts.slimLayout ? "section" : "section pt-0"}>
+    <section className="section">
       <div className="site-container">
         <SectionHeading
           eyebrow="Choose your trip"

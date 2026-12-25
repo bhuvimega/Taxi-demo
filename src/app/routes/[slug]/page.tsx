@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { routeFacts } from "@/content/routes";
 import { buildRoutePage, getRouteFacts, routeUrl } from "@/features/routes/utils/routes";
-import { FareCards, FareFactors, FareTable } from "@/features/routes/components/FareSection";
+import { FareCards, FareFactors } from "@/features/routes/components/FareSection";
 import { BookInfo, RouteGuides, RouteStops, TripTypes } from "@/features/routes/components/RouteInfo";
 import { Customise, OtherServices, Perks, WhyUs } from "@/features/routes/components/RouteExtras";
 import { Destinations, RouteCta, RouteFaq } from "@/features/routes/components/RouteFaq";
@@ -64,7 +64,6 @@ export default async function RoutePage({ params }: PageProps) {
       <RouteStats page={page} />
       <RouteGuides page={page} />
       <FareCards page={page} />
-      <FareTable page={page} />
       <FareFactors page={page} />
       <TripTypes page={page} />
       <RouteStops page={page} />
