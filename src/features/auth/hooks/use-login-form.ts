@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { OTP_CONFIG } from "@/config/auth";
@@ -20,7 +20,6 @@ import { useResendTimer, useSendOtp, useVerifyOtp, userCustomerId, userName } fr
  * A customer who is already signed in is sent on straight away.
  */
 export function useLoginForm() {
-  const router = useRouter();
   const next = safeNext(useSearchParams().get("next"));
   const auth = useAuthStatus("customer");
   useResumeLogin("customer");
@@ -48,8 +47,9 @@ export function useLoginForm() {
       if (!id) return; // cannot tell who this is: show the form
       completeLogin(id);
     }
-    router.replace(next);
-  }, [me.isSuccess, me.data, next, router]);
+    // A full page load: Next may still remember that this page sent a signed-out visitor to login.
+    window.location.replace(next);
+  }, [me.isSuccess, me.data, next]);
 
   async function sendCode(number: string) {
     setServerError("");
@@ -80,7 +80,8 @@ export function useLoginForm() {
       const known = userName(result.user) || (values.fullName ?? "").trim();
       if (known) saveProfile({ ...readProfile(), name: known });
       // Came from the booking flow (?next=/book...)? Go straight back. A customer with no name yet completes the profile first.
-      router.replace(known || next !== "/customer" ? next : "/customer/profile");
+      // A full page load (see above), so the booking page opens without a manual reload.
+      window.location.replace(known || next !== "/customer" ? next : "/customer/profile");
     } catch (e) {
       setServerError(
         isApiError(e) && e.status === 401

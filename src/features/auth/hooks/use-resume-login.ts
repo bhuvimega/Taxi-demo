@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { RESUME_PARAM } from "@/config/auth";
 import { safeAdminNext, safeNext } from "@/shared/auth";
@@ -14,12 +13,11 @@ import type { AuthScope } from "@/shared/auth/token-store";
  * login the API has refused still gets the form.
  */
 export function useResumeLogin(scope: AuthScope) {
-  const router = useRouter();
-
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (!params.has(RESUME_PARAM) || !restoreLoginCookie(scope)) return;
     const next = params.get("next");
-    router.replace(scope === "admin" ? safeAdminNext(next) : safeNext(next));
-  }, [scope, router]);
+    // A full page load: router.replace could reuse the redirect Next remembered from before the login.
+    window.location.replace(scope === "admin" ? safeAdminNext(next) : safeNext(next));
+  }, [scope]);
 }
