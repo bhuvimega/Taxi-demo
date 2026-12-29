@@ -35,6 +35,7 @@ export function logout() {
   const qc = getQueryClient();
   qc.removeQueries({ queryKey: queryKeys.auth.all });
   qc.removeQueries({ queryKey: queryKeys.bookings.all });
+  qc.removeQueries({ queryKey: queryKeys.vendor.all });
   store.write(null);
 }
 

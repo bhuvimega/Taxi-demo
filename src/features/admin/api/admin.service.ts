@@ -22,6 +22,9 @@ export const healthGet = (path: string, signal?: AbortSignal) =>
 export const adminPost = (path: string, body?: unknown) =>
   gocabxi.post<unknown>(path, body ?? {}, { scope: "admin" });
 
+export const adminPut = (path: string, body: unknown) =>
+  gocabxi.put<unknown>(path, body, { scope: "admin" });
+
 export const adminPatch = (path: string, body: unknown) =>
   gocabxi.patch<unknown>(path, body, { scope: "admin" });
 

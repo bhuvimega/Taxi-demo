@@ -20,5 +20,11 @@ export const getBooking = (reference: string, signal?: AbortSignal) =>
 export const createBooking = (input: CreateBookingInput, idempotencyKey: string) =>
   gocabxi.post<unknown>(E.create, input, { headers: { "Idempotency-Key": idempotencyKey } });
 
+export const getCancellationCharge = (reference: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(E.cancellation(reference), { signal });
+
+export const listCancellationPolicies = (signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.cancellationPolicies, { signal });
+
 export const cancelBooking = (reference: string, reason?: string) =>
   gocabxi.post<unknown>(E.cancel(reference), reason?.trim() ? { reason: reason.trim() } : {});

@@ -29,6 +29,19 @@ export const queryKeys = {
     list: (filter: string) => [...queryKeys.bookings.lists(), filter] as const,
     details: () => [...queryKeys.bookings.all, "detail"] as const,
     detail: (reference: string) => [...queryKeys.bookings.details(), reference] as const,
+    cancellation: (reference: string) => [...queryKeys.bookings.detail(reference), "cancellation"] as const,
+  },
+
+  cancellationPolicies: {
+    all: ["cancellation-policies"] as const,
+    list: () => [...queryKeys.cancellationPolicies.all, "list"] as const,
+  },
+
+  vendor: {
+    all: ["vendor"] as const,
+    profile: () => [...queryKeys.vendor.all, "profile"] as const,
+    cities: () => [...queryKeys.vendor.all, "cities"] as const,
+    vehicleCategories: () => [...queryKeys.vendor.all, "vehicle-categories"] as const,
   },
 
   admin: {

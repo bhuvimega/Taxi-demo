@@ -1,19 +1,31 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { OTP_CONFIG } from "@/config/auth";
+import { DEFAULT_AFTER_LOGIN, OTP_CONFIG } from "@/config/auth";
+import { vendorQueries } from "@/features/vendor/api/vendor.queries";
 import { isApiError } from "@/shared/api/api-error";
 import { completeLogin, readSession, safeNext } from "@/shared/auth";
 import { useAuthStatus } from "@/shared/auth/token-store";
 import { readProfile, saveProfile } from "@/shared/auth/profile";
+import { get } from "@/shared/utils/pick";
 import { codeSchema, mobileSchema, type CodeValues, type MobileValues } from "../schemas/login.schema";
 import { authQueries } from "../api/auth.queries";
 import { useResumeLogin } from "./use-resume-login";
 import { useResendTimer, useSendOtp, useVerifyOtp, userCustomerId, userName } from "./use-otp-login";
+
+/**
+ * A vendor who was not on the way to a particular page goes to the vendor page. The API decides who is a vendor:
+ * only a real profile (one with an id) counts, and any refusal means "customer".
+ */
+async function landing(client: QueryClient, next: string): Promise<string> {
+  if (next !== DEFAULT_AFTER_LOGIN) return next;
+  const profile = await client.fetchQuery({ ...vendorQueries.profile(), staleTime: 0, retry: false }).catch(() => null);
+  return get(profile, "id") ? "/vendor" : next;
+}
 
 /**
  * The customer OTP login: step 1 sends a code to the number, step 2 verifies it, then goes to `?next=`.
@@ -22,6 +34,7 @@ import { useResendTimer, useSendOtp, useVerifyOtp, userCustomerId, userName } fr
 export function useLoginForm() {
   const next = safeNext(useSearchParams().get("next"));
   const auth = useAuthStatus("customer");
+  const client = useQueryClient();
   useResumeLogin("customer");
   const justLoggedIn = useRef(false); // stops the redirect below from running after a fresh login
 
@@ -48,8 +61,8 @@ export function useLoginForm() {
       completeLogin(id);
     }
     // A full page load: Next may still remember that this page sent a signed-out visitor to login.
-    window.location.replace(next);
-  }, [me.isSuccess, me.data, next]);
+    void landing(client, next).then((to) => window.location.replace(to));
+  }, [me.isSuccess, me.data, next, client]);
 
   async function sendCode(number: string) {
     setServerError("");
@@ -81,7 +94,8 @@ export function useLoginForm() {
       if (known) saveProfile({ ...readProfile(), name: known });
       // Came from the booking flow (?next=/book...)? Go straight back. A customer with no name yet completes the profile first.
       // A full page load (see above), so the booking page opens without a manual reload.
-      window.location.replace(known || next !== "/customer" ? next : "/customer/profile");
+      const to = await landing(client, next);
+      window.location.replace(known || to !== "/customer" ? to : "/customer/profile");
     } catch (e) {
       setServerError(
         isApiError(e) && e.status === 401
@@ -113,7 +127,8 @@ export function useLoginForm() {
     serverError,
     clearServerError,
     submitNumber: numberForm.handleSubmit((v) => sendCode(v.mobile)),
-    submitCode: codeForm.handleSubmit(verifyCode),
+    // Wrapped, so verifyCode (which writes a ref) is handed over on submit, not while rendering.
+    submitCode: (e: React.BaseSyntheticEvent) => codeForm.handleSubmit(verifyCode)(e),
     resend: () => void sendCode(mobile),
     changeNumber,
   };

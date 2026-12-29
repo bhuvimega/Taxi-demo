@@ -1,17 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiError, errorMessage } from "@/shared/api/api-error";
+import { queryKeys } from "@/shared/api/query-keys";
 import { GOCABXI_API } from "@/shared/endpoints";
 import type { QueryParams } from "@/shared/types/api.types";
 import { formatWhen } from "@/shared/utils/format-date";
-import { isObj, str } from "@/shared/utils/pick";
+import { get, isObj, str } from "@/shared/utils/pick";
 import { adminQueries } from "../api/admin.queries";
+import { initialValues } from "../schemas/form";
 import { healthSchema, readySchema } from "../schemas/health";
 import { groupByModule, rolePermissionsSchema } from "../schemas/role-permissions";
+import { vendorSpec } from "../schemas/specs";
 import { cell, type Row } from "../utils/rows";
+import { withVehicleType } from "../utils/vehicle";
+import { vendorBody, vendorRow, vendorView } from "../utils/vendor";
 import { useAdminAction, useAdminQuery, useAdminSave } from "./use-admin";
 
 /** The start of a picked day ("2026-12-22") in India time, as ISO; addDays = 1 gives the next day. */
@@ -33,9 +38,15 @@ export function useAdminBookings() {
     to: to && !rangeError ? istDayStart(to, 1) : "",
   };
   const list = useAdminQuery("admin/bookings", { status, mobile: applied.mobile, reference: applied.reference, ...range });
+  // The API documents "mobile" as the passenger mobile but also returns other numbers, so the rows are checked here too.
+  const digits = applied.mobile.replace(/\D/g, "");
+  const rows = digits
+    ? list.rows.filter((r) => String(get(r, "passenger.mobile") ?? "").replace(/\D/g, "").includes(digits))
+    : list.rows;
 
   return {
     ...list,
+    rows,
     control: filters.control,
     search: filters.handleSubmit((v) => setApplied({ mobile: v.mobile.trim(), reference: v.reference.trim() })),
     rangeError,
@@ -55,6 +66,62 @@ export function useAdminBookings() {
 export function useAdminTodayPickups() {
   const [today] = useState(() => new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)); // the date in India now
   return useAdminQuery("admin/bookings", { from: istDayStart(today), to: istDayStart(today, 1) });
+}
+
+/**
+ * One booking's dispatch: its state, the three actions and the vendor picked for a direct assignment.
+ * Every action refreshes the admin lists (the booking and the queue included), also when the API refuses it.
+ */
+export function useAdminDispatch(path: string) {
+  const state = useAdminQuery(`${path}/dispatch`);
+  const [action, setAction] = useState<"auto" | "offer" | "assign" | null>(null);
+  const [done, setDone] = useState(""); // the success message of the last action
+  const autoSave = useAdminSave();
+  const save = useAdminSave();
+  const client = useQueryClient();
+  const picker = useForm({ defaultValues: { vendorId: "" } });
+  const vendorId = useWatch({ control: picker.control, name: "vendorId" });
+  const vendors = useAdminQuery(action === "assign" ? "admin/vendors" : null, { status: "active" });
+
+  // A success refreshes by itself (see adminMutations.save). A refusal (409, 400) may mean the booking has moved on.
+  const refresh = () => void client.invalidateQueries({ queryKey: queryKeys.admin.all });
+  const post = (key: string, message: string) => (body: Row) =>
+    save.mutateAsync({ method: "POST", path: `${path}/dispatch/${key}`, body }).then(
+      () => setDone(message),
+      (e: unknown) => {
+        refresh();
+        throw e;
+      },
+    );
+
+  return {
+    ...state,
+    action,
+    done,
+    open: (next: "auto" | "offer" | "assign") => {
+      setDone("");
+      autoSave.reset();
+      picker.reset();
+      setAction(next);
+    },
+    close: () => setAction(null),
+    busy: autoSave.isPending || save.isPending,
+    autoBusy: autoSave.isPending,
+    autoError: autoSave.isError ? errorMessage(autoSave.error) : "",
+    /** Sends the confirmed auto dispatch. The dialog closes first, so it cannot be confirmed twice. */
+    auto: () => {
+      setAction(null);
+      autoSave.mutate(
+        { method: "POST", path: `${path}/dispatch/auto`, body: undefined },
+        { onSuccess: () => setDone("Auto dispatch request sent."), onError: refresh },
+      );
+    },
+    offer: post("offer", "Offer sent."),
+    assign: post("assign", "Driver and vehicle assigned."),
+    control: picker.control,
+    vendorId,
+    vendors: { options: vendors.rows.map((r) => ({ value: String(r.id), label: cell(r.displayName) })), loading: vendors.loading, error: vendors.error },
+  };
 }
 
 /** Admin payments list: the status filter applies at once; the booking reference applies on Search. */
@@ -107,18 +174,23 @@ export function useAdminSettings() {
 }
 
 /** One admin list with Add / Edit: which record is open in the form, and saving it (POST new, PATCH existing). */
-export function useAdminResource(path: string, idField = "id", query?: QueryParams) {
+export function useAdminResource(path: string, idField = "id", query?: QueryParams, toRow?: (record: Row) => Row, toBody?: (values: Row, editing: Row | null) => Row) {
   const list = useAdminQuery(path, query);
   const save = useAdminSave();
   const [editing, setEditing] = useState<Row | "new" | null>(null);
 
-  const submit = (payload: Row) =>
-    editing === "new" || editing === null
-      ? save.mutateAsync({ method: "POST", path, body: payload })
-      : save.mutateAsync({ method: "PATCH", path: `${path}/${encodeURIComponent(String(editing[idField]))}`, body: payload });
+  // `toRow` and `toBody` are for records whose form is not shaped like the API (see utils/policy).
+  const submit = async (payload: Row) => {
+    const current = editing === "new" ? null : editing;
+    const body = toBody ? toBody(payload, current) : payload;
+    if (current === null) return save.mutateAsync({ method: "POST", path, body });
+    if (Object.keys(body).length === 0) return null;
+    return save.mutateAsync({ method: "PATCH", path: `${path}/${encodeURIComponent(String(current[idField]))}`, body });
+  };
 
   return {
     ...list,
+    rows: toRow ? list.rows.map(toRow) : list.rows,
     editing,
     add: () => setEditing("new"),
     edit: (row: Row) => setEditing(row),
@@ -218,5 +290,100 @@ export function useFarePreview() {
     result,
     calculate: (payload: Row) => run.mutateAsync({ path: "admin/pricing-rules/preview", body: payload }),
     showResult: (data: unknown) => setResult(data),
+  };
+}
+
+/** The vendor form's boxes, with the city and vehicle type choices loaded from the admin lists. */
+function useVendorSpec(editing = false) {
+  const cities = useAdminQuery("admin/cities");
+  const vehicles = useAdminQuery("admin/vehicle-categories");
+  const options = (rows: Row[]) => rows.map((r) => ({ value: String(r.id), label: cell(r.name) }));
+  return vendorSpec(options(cities.rows), options(vehicles.rows), editing);
+}
+
+/** Admin vendors: the status filter applies at once, the search text on Search; also the "Add new" form. */
+export function useAdminVendors() {
+  const fields = useVendorSpec();
+  const filters = useForm({ defaultValues: { status: "", q: "" } });
+  const status = useWatch({ control: filters.control, name: "status" });
+  const [applied, setApplied] = useState("");
+  const list = useAdminQuery("admin/vendors", { status, q: applied });
+  const save = useAdminSave();
+  const [adding, setAdding] = useState(false);
+
+  return {
+    ...list,
+    control: filters.control,
+    search: filters.handleSubmit((v) => setApplied(v.q.trim())),
+    filterKey: `${status}|${applied}`,
+    adding,
+    add: () => setAdding(true),
+    close: () => setAdding(false),
+    fields,
+    create: async (payload: Row) => save.mutateAsync({ method: "POST", path: "admin/vendors", body: vendorBody(payload) }),
+  };
+}
+
+/** A list of what vendors own: the status, vendor and expiry filters go to the API; the search looks through the loaded rows. */
+function useVendorOwnedList(path: string) {
+  const filters = useForm({ defaultValues: { status: "", vendorId: "", expiringWithinDays: "", q: "" } });
+  const [status, vendorId, expiringWithinDays, q] = useWatch({ control: filters.control, name: ["status", "vendorId", "expiringWithinDays", "q"] });
+  const list = useAdminQuery(path, { status, vendorId, expiringWithinDays });
+  const vendors = useAdminQuery("admin/vendors");
+  const words = q.trim().toLowerCase();
+  const rows = words ? list.rows.filter((r) => Object.values(r).some((v) => String(v ?? "").toLowerCase().includes(words))) : list.rows;
+
+  return {
+    ...list,
+    rows,
+    control: filters.control,
+    filterKey: `${status}|${vendorId}|${expiringWithinDays}|${words}`,
+    vendors: { options: vendors.rows.map((r) => ({ value: String(r.id), label: cell(r.displayName) })), loading: vendors.loading, error: vendors.error },
+  };
+}
+
+export const useAdminDrivers = () => useVendorOwnedList("admin/drivers");
+
+/** Admin fleet: the vendors' vehicles, each with its vehicle type's name. */
+export function useAdminVehicles() {
+  const list = useVendorOwnedList("admin/vehicles");
+  const types = useAdminQuery("admin/vehicle-categories");
+  return { ...list, rows: list.rows.map((r) => withVehicleType(r, types.rows)) };
+}
+
+/** One vehicle of a vendor, with its vehicle type's name. */
+export function useAdminVehicle(path: string) {
+  const record = useAdminQuery(path);
+  const types = useAdminQuery("admin/vehicle-categories");
+  return { ...record, shown: isObj(record.data) ? withVehicleType(record.data, types.rows) : record.data };
+}
+
+/** One vendor's two forms: its details (PATCH) and its commercial terms (GET, then PUT). */
+export function useAdminVendorForms(path: string, data: unknown) {
+  const terms = useAdminQuery(`${path}/commercial-terms`);
+  const save = useAdminSave();
+  const fields = useVendorSpec(true);
+  const row = vendorRow(data); // the edit form is flat
+  const termsRows = terms.rows.length > 0 ? terms.rows : isObj(terms.data) && Object.keys(terms.data).length > 0 ? [terms.data] : [];
+
+  return {
+    fields,
+    row,
+    shown: vendorView(data, fields),
+    terms,
+    termsRows,
+    update: async (payload: Row) => {
+      const body = vendorBody(payload, initialValues(fields, row), data);
+      if (Object.keys(body).length === 0) return null;
+      return save.mutateAsync({ method: "PATCH", path, body });
+    },
+    /** Only the number that belongs to the chosen model is sent. */
+    saveTerms: async ({ commissionPercent, fixedPayout, ...rest }: Record<string, unknown>) => {
+      const commission = rest.model === "commission";
+      if ((commission ? commissionPercent : fixedPayout) === undefined)
+        throw new ApiError(400, commission ? "Enter the commission percent." : "Enter the fixed payout.");
+      const body = commission ? { ...rest, commissionPercent } : { ...rest, fixedPayout };
+      return save.mutateAsync({ method: "PUT", path: `${path}/commercial-terms`, body });
+    },
   };
 }

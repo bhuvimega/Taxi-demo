@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { FREE_CANCELLATION_HOURS } from "@/config/addons";
+import { CancellationRules } from "./CancellationRules";
 import { usePassengerForm } from "../hooks/use-passenger-form";
 import Link from "next/link";
 import { Button, ButtonLink } from "@/components/common/Button";
@@ -10,7 +10,7 @@ import { Checkbox, TextArea, TextInput } from "@/components/form";
 import { siteConfig } from "@/config/site";
 
 /** Creates the booking from a quote. The server decides the fare and the reference. `total` is only shown (phone bar). */
-export default function PassengerForm({ quoteId, vehicleCategoryId, total }: { quoteId: string; vehicleCategoryId: string; total: string }) {
+export default function PassengerForm({ quoteId, vehicleCategoryId, total, serviceType }: { quoteId: string; vehicleCategoryId: string; total: string; serviceType?: string | null }) {
   const { control, submit, busy, notice, next } = usePassengerForm(quoteId, vehicleCategoryId);
   const noticeRef = useRef<HTMLDivElement>(null);
 
@@ -48,8 +48,8 @@ export default function PassengerForm({ quoteId, vehicleCategoryId, total }: { q
       </div>
       <div className="rounded-xl bg-muted p-4 text-sm">
         <h3 className="font-semibold">Cancellation policy</h3>
-        <p className="mt-1 text-muted-foreground">
-          You can cancel free of charge up to {FREE_CANCELLATION_HOURS} hours before pickup.{" "}
+        <CancellationRules serviceType={serviceType} />
+        <p className="mt-2">
           <Link href="/cancellation-policy" className="link-body font-semibold">Read the Cancellation Policy</Link>
         </p>
       </div>

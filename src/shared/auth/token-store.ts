@@ -52,7 +52,7 @@ export const tokens = {
 
 /** The cached data that belongs to each login. */
 const CACHE_KEYS = {
-  customer: [queryKeys.auth.all, queryKeys.bookings.all],
+  customer: [queryKeys.auth.all, queryKeys.bookings.all, queryKeys.vendor.all],
   admin: [queryKeys.admin.all],
 } as const;
 

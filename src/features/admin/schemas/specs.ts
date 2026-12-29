@@ -1,11 +1,11 @@
 // features/admin/specs.ts: the forms of the admin panel, written from your API's request shapes
 // (CreateCityDto, CreateVehicleCategoryDto, CreatePricingRuleDto ...). If the API changes a
 // field, change it here once and every create/edit form follows.
-import { BOOKING_STATUSES, FUEL_TYPES, SERVICE_TYPES } from "@/config/statuses";
+import { BOOKING_STATUSES, BUSINESS_TYPES, FUEL_TYPES, SERVICE_TYPES } from "@/config/statuses";
 import type { FieldSpec } from "@/features/admin/schemas/form";
 import { humanize } from "@/shared/utils/format-text";
 
-const opts = (...values: readonly string[]) => values.map((v) => ({ value: v, label: humanize(v) }));
+const opts = (...values: readonly string[]) => values.map((v) => ({ value: v, label: v === "cng" ? "CNG" : humanize(v) }));
 
 
 export const cityFields: FieldSpec[] = [
@@ -99,5 +99,111 @@ export const previewFields: FieldSpec[] = [
 
 export const statusFields: FieldSpec[] = [
   { name: "status", label: "New status", type: "select", required: true, options: opts(...BOOKING_STATUSES) },
+  { name: "cancellationCharge", label: "Cancellation charge", type: "select", options: [{ value: "none", label: "No charge (full refund)" }, { value: "policy", label: "As per cancellation policy" }, { value: "no_show", label: "No-show charge" }], hint: "Only when cancelling a paid booking." },
   { name: "reason", label: "Reason", type: "text", hint: "Required by the API when cancelling or moving a booking backwards." },
+];
+
+/** POST /admin/vendors. The address, billing address and bank boxes are sent as objects (see utils/vendor). */
+const vendorFields: FieldSpec[] = [
+  { name: "displayName", label: "Business name", type: "text", required: true, group: "Business" },
+  { name: "legalName", label: "Legal name", type: "text" },
+  { name: "businessType", label: "Business type", type: "select", options: opts(...BUSINESS_TYPES) },
+  { name: "yearsInBusiness", label: "Years in business", type: "number" },
+  { name: "contactName", label: "Contact person", type: "text", required: true, group: "Contact" },
+  { name: "mobile", label: "Mobile", type: "text", required: true, hint: "With country code, e.g. +919876543210. This person becomes the vendor admin." },
+  { name: "email", label: "Email", type: "text" },
+  { name: "alternateMobile", label: "Alternate mobile", type: "text" },
+  { name: "website", label: "Website", type: "text" },
+  { name: "line1", label: "Address line 1", type: "text", group: "Address (optional)", hint: "If you add an address, city, state and pincode are needed too." },
+  { name: "line2", label: "Address line 2", type: "text" },
+  { name: "city", label: "City", type: "text" },
+  { name: "state", label: "State", type: "text" },
+  { name: "pincode", label: "Pincode", type: "text" },
+  { name: "billingLine1", label: "Billing address line 1", type: "text", group: "Billing address (if different)", hint: "If you add it, city, state and pincode are needed too." },
+  { name: "billingLine2", label: "Billing address line 2", type: "text" },
+  { name: "billingCity", label: "Billing city", type: "text" },
+  { name: "billingState", label: "Billing state", type: "text" },
+  { name: "billingPincode", label: "Billing pincode", type: "text" },
+  { name: "pan", label: "PAN", type: "text", group: "Tax and fleet" },
+  { name: "gstin", label: "GST number", type: "text" },
+  { name: "registrationNumber", label: "Business registration number", type: "text" },
+  { name: "driverCapacity", label: "Drivers (approx.)", type: "number" },
+  { name: "vehicleCapacity", label: "Vehicles (approx.)", type: "number" },
+  { name: "serviceTypes", label: "Trip types served", type: "multi", options: opts(...SERVICE_TYPES) },
+];
+
+export const reasonFields: FieldSpec[] = [{ name: "reason", label: "Reason", type: "textarea" }];
+export const requiredReasonFields: FieldSpec[] = [{ name: "reason", label: "Reason", type: "textarea", required: true }];
+
+const vendorBankFields: FieldSpec[] = [
+  { name: "accountHolderName", label: "Account holder name", type: "text", group: "Bank details (optional)", hint: "For bank details, fill the holder name, account number and IFSC." },
+  { name: "accountNumber", label: "Account number", type: "text" },
+  { name: "ifsc", label: "IFSC code", type: "text" },
+  { name: "bankName", label: "Bank name", type: "text" },
+  { name: "branch", label: "Branch", type: "text" },
+  { name: "settlementPreference", label: "Pay the vendor by", type: "select", options: opts("bank_transfer", "upi") },
+  { name: "upiId", label: "UPI ID", type: "text" },
+];
+
+/** POST /admin/bookings/{reference}/dispatch/offer. */
+export const offerFields: FieldSpec[] = [
+  { name: "vendorId", label: "Vendor", type: "ref", required: true, refPath: "admin/vendors?status=active", refLabel: "displayName" },
+  ...requiredReasonFields,
+];
+
+/** POST /admin/bookings/{reference}/dispatch/assign. Only the chosen vendor's active drivers and vehicles are offered. */
+export function assignFields(vendorId: string): FieldSpec[] {
+  const owned = `vendorId=${encodeURIComponent(vendorId)}&status=active`;
+  return [
+    { name: "driverId", label: "Driver", type: "ref", required: true, refPath: `admin/drivers?${owned}`, refLabel: "fullName" },
+    { name: "vehicleId", label: "Vehicle", type: "ref", required: true, refPath: `admin/vehicles?${owned}`, refLabel: "registrationNumber" },
+    ...requiredReasonFields,
+  ];
+}
+
+type Choices = { value: string; label: string }[];
+
+/**
+ * The whole vendor form. The city and vehicle type choices come from the admin lists.
+ * Editing (PATCH) has the same boxes without the mobile, which the API does not let change.
+ */
+export function vendorSpec(cities: Choices, vehicles: Choices, editing = false): FieldSpec[] {
+  const spec: FieldSpec[] = [
+    ...vendorFields,
+    { name: "cityIds", label: "Cities served", type: "multi", options: cities, group: "Cities and vehicles" },
+    { name: "vehicleCategoryIds", label: "Vehicle types", type: "multi", options: vehicles },
+    ...vendorBankFields,
+  ];
+  if (!editing) return spec;
+  return spec
+    .filter((f) => f.name !== "mobile")
+    .map((f) => (f.name === "accountNumber" ? { ...f, hint: "To change any bank detail, type the account number again." } : f));
+}
+
+/** How many time windows the cancellation policy form has boxes for (see utils/policy). */
+export const POLICY_WINDOWS = 4;
+
+/** POST and PATCH /admin/cancellation-policies. The window boxes are sent together as `windows`. */
+export const cancellationFields: FieldSpec[] = [
+  { name: "name", label: "Policy name", type: "text", required: true, group: "Policy" },
+  { name: "serviceType", label: "Trip type", type: "select", options: opts(...SERVICE_TYPES), hint: "Leave empty for every trip type that has no policy of its own." },
+  ...Array.from({ length: POLICY_WINDOWS }, (_, i): FieldSpec[] => [
+    { name: `hours${i + 1}`, label: "Cancelled at least (hours before pickup)", type: "number", group: `Time window ${i + 1}`, hint: i === 0 ? "Example: 24. Give the last window 0." : undefined },
+    { name: `percent${i + 1}`, label: "Charge (% of fare)", type: "number" },
+    { name: `fixed${i + 1}`, label: "Extra fixed charge (Rs)", type: "number" },
+  ]).flat(),
+  { name: "noShowChargePercent", label: "No-show charge (% of fare)", type: "number", group: "No-show and dates" },
+  { name: "effectiveFrom", label: "Starts from", type: "datetime", hint: "Empty = now for a new policy, unchanged when editing." },
+  { name: "effectiveUntil", label: "Ends at", type: "datetime" },
+  { name: "isActive", label: "Active", type: "bool", defaultValue: true },
+];
+
+/** PUT /admin/vendors/{id}/commercial-terms. */
+export const commercialTermsFields: FieldSpec[] = [
+  { name: "model", label: "How the vendor is paid", type: "select", required: true, options: opts("commission", "fixed_payout") },
+  { name: "commissionPercent", label: "Commission (%)", type: "number", hint: "The share of the fare GoCabxi keeps. For Commission." },
+  { name: "fixedPayout", label: "Fixed payout (Rs)", type: "number", hint: "Paid to the vendor per trip. For Fixed payout." },
+  { name: "minimumPayout", label: "Minimum payout (Rs)", type: "number" },
+  { name: "effectiveFrom", label: "Starts from", type: "datetime", hint: "Empty = now." },
+  { name: "notes", label: "Notes", type: "textarea" },
 ];

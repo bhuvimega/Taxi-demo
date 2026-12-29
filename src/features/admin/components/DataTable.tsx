@@ -3,7 +3,7 @@ import { cell, pickColumns, pretty, type Row } from "@/features/admin/utils/rows
 import { Chip, type ChipTone } from "@/components/common/Chip";
 import { Button } from "@/components/common/Button";
 import { rupees } from "@/shared/utils/format-currency";
-import { formatWhen } from "@/shared/utils/format-date";
+import { formatDateLong, formatWhen } from "@/shared/utils/format-date";
 import { labelFromKey } from "@/shared/utils/format-text";
 import { get } from "@/shared/utils/pick";
 
@@ -16,10 +16,10 @@ type Props = {
   pageSize?: number;
 };
 
-/** The chip colour for a status value (booking and payment statuses). */
+/** The chip colour for a status value (booking, payment, vendor and driver statuses). */
 export const statusTone = (value: string): ChipTone => {
-  if (/cancel|fail/.test(value)) return "danger";
-  if (/pending|initiated/.test(value)) return "highlight";
+  if (/cancel|fail|reject|suspend|deactivat/.test(value)) return "danger";
+  if (/pending|initiated|draft|submitted|review/.test(value)) return "highlight";
   if (/refund/.test(value)) return "muted";
   return "soft";
 };
@@ -36,6 +36,8 @@ const show = (column: string, row: Row): ReactNode => {
     return <Chip tone={statusTone(value)}>{pretty(value)}</Chip>;
   if (/At$/.test(column))
     return formatWhen(typeof value === "string" ? value : null);
+  if (/Expiry$/.test(column) && typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value))
+    return formatDateLong(value.slice(0, 10));
   if (/(^|\.)total$/.test(column) && typeof value === "number")
     return rupees(value);
   if (typeof value === "string" && /^[a-z]+(_[a-z]+)+$/.test(value)) return pretty(value);
@@ -52,9 +54,12 @@ const isLong = (column: string, row: Row) => {
 };
 
 /** Address-like columns and fuel lists wrap to two lines in the table instead of being cut to one. */
-const isAddress = (column: string) => /address|fuelTypes/i.test(column);
+const isAddress = (column: string) => /address|fuelTypes|^rules$/i.test(column);
 
-const label = (column: string) => VEHICLE_LABELS[column] ?? labelFromKey(column.replace(/\./g, " "));
+/** Shorter headings, so wide lists (drivers, fleet) fit a laptop screen. */
+const SHORT_LABELS: Record<string, string> = { "vendor.displayName": "Vendor", licenseCategory: "Category", registrationNumber: "Reg. number", vehicleType: "Type", noShowChargePercent: "No-show %", appliesTo: "Trip type" };
+
+const label = (column: string) => VEHICLE_LABELS[column] ?? SHORT_LABELS[column] ?? labelFromKey(column.replace(/\./g, " "));
 
 const keyOf = (row: Row, i: number) =>
   String(row.id ?? row.key ?? row.reference ?? i);
@@ -125,7 +130,7 @@ export function DataTable({
                 className="border-b transition-colors last:border-0 hover:bg-muted/40"
               >
                 {columns.map((c) => (
-                  <td key={c} className={/At$/.test(c) || isAddress(c) ? (isAddress(c) ? "max-w-44 px-2 py-3" : "px-2 py-3") : "max-w-32 truncate px-2 py-3"} title={typeof get(row, c) === "string" ? String(get(row, c)) : undefined}>
+                  <td key={c} className={/At$/.test(c) || isAddress(c) ? (isAddress(c) ? "max-w-44 px-2 py-3" : "px-2 py-3") : `${/^(make|model)$/.test(c) ? "max-w-24" : "max-w-32"} truncate px-2 py-3`} title={typeof get(row, c) === "string" ? String(get(row, c)) : undefined}>
                     {isAddress(c) ? <div className="line-clamp-2 [overflow-wrap:anywhere]">{show(c, row)}</div> : show(c, row)}
                   </td>
                 ))}

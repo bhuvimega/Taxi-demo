@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Activity,
+  Ban,
   CalendarCheck,
   Calculator,
   Car,
+  CarFront,
   CreditCard,
   FileText,
   IdCard,
@@ -17,24 +19,31 @@ import {
   MoreHorizontal,
   Route,
   ScrollText,
+  Send,
   Settings,
   ShieldCheck,
   Store,
   Tags,
   UserCog,
   Users,
+  type LucideIcon,
 } from "lucide-react";
 import { signOutAdmin as logout } from "../hooks/use-admin-forms";
 
-const NAV = [
+export type ShellNav = { href: string; label: string; short?: string; icon: LucideIcon };
+
+const NAV: ShellNav[] = [
   { href: "/admin", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/admin/bookings", label: "Bookings", icon: CalendarCheck },
+  { href: "/admin/dispatch", label: "Dispatch", icon: Send },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/vendors", label: "Vendors", icon: Store },
   { href: "/admin/drivers", label: "Drivers", icon: IdCard },
+  { href: "/admin/fleet", label: "Fleet", icon: CarFront },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/pricing", label: "Pricing rules", short: "Pricing", icon: Tags },
   { href: "/admin/preview", label: "Fare preview", icon: Calculator },
+  { href: "/admin/cancellation-policies", label: "Cancellation", icon: Ban },
   { href: "/admin/cities", label: "Cities", icon: MapPin },
   { href: "/admin/vehicles", label: "Vehicles", icon: Car },
   { href: "/admin/service-types", label: "Trip types", icon: Route },
@@ -48,8 +57,6 @@ const NAV = [
 
 // Phones show these as bottom tabs, the rest open from "More".
 const TABS = ["/admin", "/admin/bookings", "/admin/payments", "/admin/pricing"];
-const TAB_NAV = NAV.filter((n) => TABS.includes(n.href));
-const MORE_NAV = NAV.filter((n) => !TABS.includes(n.href));
 
 const Logo = () => (
   <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-extrabold text-on-brand">
@@ -57,7 +64,19 @@ const Logo = () => (
   </span>
 );
 
-export function AdminShell({ children }: { children: ReactNode }) {
+type ShellProps = {
+  children: ReactNode;
+  /** The defaults are the admin panel's; the vendor portal passes its own (see features/vendor/components/VendorShell). */
+  name?: string;
+  nav?: ShellNav[];
+  tabs?: string[];
+  onLogout?: () => void;
+};
+
+export function AdminShell({ children, name = "Admin", nav = NAV, tabs = TABS, onLogout = logout }: ShellProps) {
+  const tabNav = nav.filter((n) => tabs.includes(n.href));
+  const moreNav = nav.filter((n) => !tabs.includes(n.href));
+  const home = nav[0].href;
   const pathname = usePathname();
   // The sheet is open only for the page it was opened on, so navigating closes it.
   const [openAt, setOpenAt] = useState<string | null>(null);
@@ -78,9 +97,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [more, out]);
 
   const isOn = (href: string) =>
-    href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
-  const current = NAV.find((n) => isOn(n.href));
-  const moreOn = MORE_NAV.some((n) => isOn(n.href));
+    href === home ? pathname === home : pathname.startsWith(href);
+  const current = nav.find((n) => isOn(n.href));
+  const moreOn = moreNav.some((n) => isOn(n.href));
 
   // Covers the public site header/footer so the panel looks like its own app.
   return (
@@ -89,9 +108,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <header className="flex shrink-0 items-center justify-between gap-3 border-b bg-card px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:hidden">
         <span className="flex min-w-0 items-center gap-2 font-semibold">
           <Logo />
-          <span className="truncate">{current?.label ?? "GoCabxi Admin"}</span>
+          <span className="truncate">{current?.label ?? `GoCabxi ${name}`}</span>
         </span>
-        <button className="icon-btn" onClick={() => setOut(true)} aria-label="Log out">
+        <button className="icon-btn size-11" onClick={() => setOut(true)} aria-label="Log out">
           <LogOut className="size-5" aria-hidden="true" />
         </button>
       </header>
@@ -101,14 +120,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-center px-3 py-5 lg:justify-start lg:px-5">
           <span className="flex items-center gap-2 font-semibold">
             <Logo />
-            <span className="hidden lg:inline">GoCabxi Admin</span>
+            <span className="hidden lg:inline">GoCabxi {name}</span>
           </span>
         </div>
         <nav
           className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 lg:px-3"
-          aria-label="Admin"
+          aria-label={name}
         >
-          {NAV.map((n) => {
+          {nav.map((n) => {
             const on = isOn(n.href);
             const Icon = n.icon;
             return (
@@ -127,7 +146,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </nav>
         <div className="border-t p-2 lg:p-3">
           <button
-            className="link-muted flex w-full items-center justify-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-muted lg:justify-start"
+            className="link-muted flex min-h-11 w-full items-center justify-center gap-3 rounded-lg px-3 py-2.5 text-sm hover:bg-muted lg:justify-start"
             onClick={() => setOut(true)}
             title="Log out"
           >
@@ -144,9 +163,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Phone: bottom tabs */}
       <nav
         className="relative z-20 flex shrink-0 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
-        aria-label="Admin menu"
+        aria-label={`${name} menu`}
       >
-        {TAB_NAV.map((n) => {
+        {tabNav.map((n) => {
           const on = isOn(n.href);
           const Icon = n.icon;
           return (
@@ -157,18 +176,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
               className={`focus-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] transition-colors ${on ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
             >
               <Icon className="size-5" aria-hidden="true" />
-              <span className="max-w-full truncate">{"short" in n ? n.short : n.label}</span>
+              <span className="max-w-full truncate">{n.short ?? n.label}</span>
             </Link>
           );
         })}
-        <button
-          className={`focus-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] transition-colors ${moreOn || more ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
-          onClick={() => setMore(!more)}
-          aria-expanded={more}
-        >
-          <MoreHorizontal className="size-5" aria-hidden="true" />
-          More
-        </button>
+        {moreNav.length > 0 && (
+          <button
+            className={`focus-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] transition-colors ${moreOn || more ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
+            onClick={() => setMore(!more)}
+            aria-expanded={more}
+          >
+            <MoreHorizontal className="size-5" aria-hidden="true" />
+            More
+          </button>
+        )}
       </nav>
 
       {more && (
@@ -186,7 +207,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <div className="relative max-h-[80dvh] overflow-y-auto rounded-t-3xl border-t bg-card p-4 pb-[calc(5rem+env(safe-area-inset-bottom))] shadow-xl">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-input" aria-hidden="true" />
             <div className="grid grid-cols-3 gap-2">
-              {MORE_NAV.map((n) => {
+              {moreNav.map((n) => {
                 const on = isOn(n.href);
                 const Icon = n.icon;
                 return (
@@ -232,12 +253,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-input sm:hidden" aria-hidden="true" />
             <h2 id="logout-title" className="text-lg font-semibold">Log out?</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              You will need to sign in again to use the admin panel.
+              You will need to sign in again to use the {name.toLowerCase()} panel.
             </p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
               <button
                 className="focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-hover sm:w-auto"
-                onClick={logout}
+                onClick={onLogout}
               >
                 <LogOut className="size-4" aria-hidden="true" />
                 Log out

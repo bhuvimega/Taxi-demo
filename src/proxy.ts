@@ -37,7 +37,7 @@ export const config = {
   matcher: [
     {
       // Whole path segments only: /book and /booking are different segments. /booking and /search-demo are listed so the demo gate above can see them.
-      source: "/(customer|payment|pay|book|admin|booking|search-demo)/:path*",
+      source: "/(customer|payment|pay|book|admin|booking|search-demo|vendor)/:path*",
       // Skip prefetches, or a link prefetched before login could keep its redirect after login.
       missing: [
         { type: "header", key: "next-router-prefetch" },

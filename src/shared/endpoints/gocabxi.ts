@@ -7,6 +7,10 @@ const enc = encodeURIComponent;
 export const GOCABXI_API = {
   health: "/health",
   cities: "/cities",
+  vehicleCategories: "/vehicle-categories",
+  vendor: {
+    profile: "/vendor/profile", // the signed-in vendor's own details
+  },
   serviceTypes: "/service-types", // trip types: one way, round trip, airport, local rental
   quotes: {
     create: "/quotes",
@@ -27,7 +31,9 @@ export const GOCABXI_API = {
     one: (reference: string) => `/bookings/${enc(reference)}`,
     cancel: (reference: string) => `/bookings/${enc(reference)}/cancel`,
     payments: (reference: string) => `/bookings/${enc(reference)}/payments`, // POST creates the Razorpay order
+    cancellation: (reference: string) => `/bookings/${enc(reference)}/cancellation`, // what cancelling now would cost
   },
+  cancellationPolicies: "/cancellation-policies", // public: the charges by time before pickup
   payments: {
     verify: "/payments/verify", // only the API's answer marks the booking paid
   },

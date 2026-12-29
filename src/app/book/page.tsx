@@ -69,7 +69,7 @@ async function Content({ searchParams }: Props) {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <TripSummary option={option} trip={readTrip(data)} />
         <FareSummary option={option} />
-        <BookForm quoteId={quote} vehicleCategoryId={vehicle} total={rupees(option.total ?? option.fare)} />
+        <BookForm quoteId={quote} vehicleCategoryId={vehicle} total={rupees(option.total ?? option.fare)} serviceType={readTrip(data).serviceType} />
       </div>
     </RequireAuth>
   );

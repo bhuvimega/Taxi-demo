@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Quote, Star } from "lucide-react";
 import SectionHeading from "@/components/common/SectionHeading";
 import { initials } from "@/shared/utils/format-text";
@@ -8,12 +8,11 @@ import { testimonialsData } from "./testimonialsData";
 import { Icon } from "@/components/icons";
 import { ButtonLink } from "@/components/common/Button";
 
-export default function Testimonials() {
-  const [mounted, setMounted] = useState(false);
+const noSubscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export default function Testimonials() {
+  // false on the server and during hydration, true afterwards.
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
 
   return (
     <section className="section section-brand">

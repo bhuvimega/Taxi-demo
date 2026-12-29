@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { use } from "react";
 import { EntityForm } from "@/features/admin/components/EntityForm";
 import { BookingDetail } from "@/features/admin/components/BookingDetail";
+import { BookingDispatch } from "@/features/admin/components/BookingDispatch";
 import { statusFields } from "@/features/admin/schemas/specs";
 import { useAdminAction, useAdminQuery } from "@/features/admin";
 import { PageHeader } from "@/features/admin/components/PageHeader";
@@ -85,13 +86,15 @@ export default function Page({ params }: { params: Promise<{ reference: string }
         )}
       </section>
 
+      <BookingDispatch path={path} ready={!loading && !payments.loading} />
+
       <div className="panel p-4 sm:p-6">
         <h2 className="mb-1 font-semibold">Change status</h2>
         <p className="mb-4 text-sm text-muted-foreground">The API decides which moves are allowed and will explain if one is refused.</p>
         <EntityForm
           spec={statusFields}
           submitLabel="Update status"
-          onSubmit={(payload) => change.mutateAsync({ path: `${path}/status`, body: payload })}
+          onSubmit={(payload) => change.mutateAsync({ path: `${path}/status`, body: { ...payload, cancellationCharge: payload.status === "cancelled" ? payload.cancellationCharge : undefined } })}
           onDone={reload}
         />
       </div>

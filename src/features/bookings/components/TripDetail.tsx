@@ -12,6 +12,7 @@ import { Button, ButtonLink } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { Chip } from "@/components/common/Chip";
 import { BookingInfo } from "./BookingInfo";
+import { CancellationRules } from "./CancellationRules";
 import BackButton from "@/components/layout/BackButton";
 
 export default function TripDetail({ reference }: { reference: string }) {
@@ -54,14 +55,30 @@ export default function TripDetail({ reference }: { reference: string }) {
         {cancel.confirming && (
           <div className="mt-4 rounded-xl bg-muted p-4">
             <p className="text-sm font-semibold">Cancel this booking?</p>
-            <p className="text-sm text-muted-foreground">Refunds follow the cancellation policy and are decided by the server.</p>
+            {cancel.checking ? (
+              <p className="text-sm text-muted-foreground">Checking the cancellation charge...</p>
+            ) : cancel.quote && !cancel.quote.cancellable ? (
+              <p className="text-sm text-muted-foreground">This booking can no longer be cancelled.</p>
+            ) : cancel.quote?.paid === 0 && !cancel.quote.charge ? (
+              <p className="text-sm text-muted-foreground">Nothing has been paid for this booking, so there is no charge and no refund.</p>
+            ) : cancel.quote && cancel.quote.charge !== null && cancel.quote.refund !== null ? (
+              <dl className="mt-2 space-y-1 text-sm">
+                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Cancellation charge{cancel.quote.percent ? ` (${cancel.quote.percent}%)` : ""}</dt><dd className="font-semibold">{rupees(cancel.quote.charge)}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Refund</dt><dd className="font-semibold">{rupees(cancel.quote.refund)}</dd></div>
+              </dl>
+            ) : (
+              <div className="mt-1 text-sm">
+                <p className="text-muted-foreground">We could not get the charge for this booking. The policy is:</p>
+                <CancellationRules serviceType={b.serviceType} />
+              </div>
+            )}
             <label htmlFor="cx-reason" className="field-label mt-3">Reason (optional)</label>
             <div className="field-control">
               <input id="cx-reason" value={cancel.reason} maxLength={200} onChange={(e) => cancel.setReason(e.target.value)} />
             </div>
             <FormError>{cancel.error}</FormError>
             <div className="mt-3 flex gap-2 max-md:flex-wrap">
-              <Button variant="light" className="bg-destructive text-background hover:bg-destructive/90 max-md:h-11 max-md:flex-1" disabled={cancel.busy} onClick={cancel.confirm}>{cancel.busy ? "Cancelling..." : "Yes, cancel"}</Button>
+              <Button variant="light" className="bg-destructive text-background hover:bg-destructive/90 max-md:h-11 max-md:flex-1" disabled={cancel.busy || cancel.checking || cancel.quote?.cancellable === false} onClick={cancel.confirm}>{cancel.busy ? "Cancelling..." : "Yes, cancel"}</Button>
               <Button variant="light" className="bg-card text-foreground hover:bg-border max-md:h-11 max-md:flex-1" onClick={cancel.keep}>Keep booking</Button>
             </div>
           </div>

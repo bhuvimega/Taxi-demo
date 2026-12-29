@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { errorMessage } from "@/shared/api/api-error";
-import { useCancelBooking } from "./use-bookings";
+import { useCancelBooking, useCancellationCharge } from "./use-bookings";
 
-/** The "Cancel booking" step on a trip: ask, optional reason, confirm, and the API error if it fails. */
+/** The "Cancel booking" step on a trip: ask, show the charge, optional reason, confirm, and the API error if it fails. */
 export function useCancelTrip(reference: string) {
   const cancel = useCancelBooking(reference);
   const [confirming, setConfirming] = useState(false);
   const [reason, setReason] = useState("");
+  const quote = useCancellationCharge(reference, confirming);
 
   async function confirm() {
     try {
@@ -26,6 +27,8 @@ export function useCancelTrip(reference: string) {
     reason,
     setReason,
     confirm,
+    quote: quote.data ?? null,
+    checking: quote.isFetching,
     busy: cancel.isPending,
     error: cancel.isError ? errorMessage(cancel.error) : "",
   };

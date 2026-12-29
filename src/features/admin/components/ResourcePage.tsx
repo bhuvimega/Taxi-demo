@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import type { FieldSpec } from "@/features/admin/schemas/form";
 import { useAdminResource } from "../hooks/use-admin-pages";
-import { cell, pickColumns } from "../utils/rows";
+import { cell, pickColumns, type Row } from "../utils/rows";
 import { get } from "@/shared/utils/pick";
 import { DataTable, rowActionClass } from "@/features/admin/components/DataTable";
 import { EntityForm } from "@/features/admin/components/EntityForm";
@@ -26,6 +26,8 @@ type Props = {
   query?: QueryParams; // filters sent to the API with the list
   filters?: ReactNode; // the controls for `query`, shown above the list
   emptyText?: string; // shown when the list has no rows
+  toRow?: (record: Row) => Row; // for the table and the edit form, when they differ from the API's record
+  toBody?: (values: Row, editing: Row | null) => Row; // form values -> request body
 };
 
 /** One list page with Add and Edit, for any admin resource that has a form spec. */
@@ -41,6 +43,8 @@ export function ResourcePage({
   query: params,
   filters,
   emptyText,
+  toRow,
+  toBody,
 }: Props) {
   const {
     rows,
@@ -53,7 +57,7 @@ export function ResourcePage({
     cancel,
     done,
     submit,
-  } = useAdminResource(path, idField, params);
+  } = useAdminResource(path, idField, params, toRow, toBody);
   const [query, setQuery] = useState("");
 
   // Search works on the rows already loaded, across the columns the table shows.

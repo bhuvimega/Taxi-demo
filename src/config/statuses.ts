@@ -28,3 +28,12 @@ export const PAYMENT_STATUSES = ["initiated", "paid", "failed", "refunded", "par
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 export const FUEL_TYPES = ["petrol", "diesel", "cng", "electric", "hybrid"] as const;
+
+/** A vendor's life, from application to leaving. */
+export const VENDOR_STATUSES = ["draft", "submitted", "under_review", "rejected", "approved", "active", "suspended", "deactivated"] as const;
+
+export const BUSINESS_TYPES = ["proprietorship", "partnership", "private_limited", "llp", "public_limited", "other"] as const;
+
+export const DRIVER_STATUSES = ["pending", "rejected", "active", "suspended", "deactivated"] as const;
+
+export const VEHICLE_STATUSES = ["pending", "rejected", "active", "suspended", "deactivated"] as const;

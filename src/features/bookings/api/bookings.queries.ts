@@ -3,8 +3,9 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
 import { readBooking, readList } from "../utils/read-booking";
+import { readCharge } from "../utils/cancellation";
 import type { CreateBookingInput, TripFilter } from "../types/booking.types";
-import { cancelBooking, createBooking, getBooking, listBookings } from "./bookings.service";
+import { cancelBooking, createBooking, getBooking, getCancellationCharge, listBookings, listCancellationPolicies } from "./bookings.service";
 
 export const bookingQueries = {
   /** The customer's trips for one tab, already read into LiveBooking objects. */
@@ -21,6 +22,23 @@ export const bookingQueries = {
       queryKey: queryKeys.bookings.detail(reference),
       queryFn: ({ signal }) => getBooking(reference, signal),
       select: readBooking,
+    }),
+
+  /** What cancelling now would cost. Never kept, because it changes with the clock. */
+  cancellation: (reference: string) =>
+    queryOptions({
+      queryKey: queryKeys.bookings.cancellation(reference),
+      queryFn: ({ signal }) => getCancellationCharge(reference, signal),
+      select: readCharge,
+      staleTime: 0,
+      gcTime: 0,
+    }),
+
+  /** The public cancellation policies, as the API sends them. */
+  policies: () =>
+    queryOptions({
+      queryKey: queryKeys.cancellationPolicies.list(),
+      queryFn: ({ signal }) => listCancellationPolicies(signal),
     }),
 };
 
