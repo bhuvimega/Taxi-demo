@@ -11,11 +11,14 @@ import {
   getVendorDriver,
   getVendorOffer,
   getVendorProfile,
+  getVendorSettlement,
   getVendorVehicle,
   linkVendorDriverVehicle,
   listVendorCities,
   listVendorDrivers,
+  listVendorEarnings,
   listVendorOffers,
+  listVendorSettlements,
   listVendorVehicleCategories,
   listVendorVehicles,
   reassignVendorOffer,
@@ -45,6 +48,24 @@ export const vendorQueries = {
     queryOptions({
       queryKey: queryKeys.vendor.vehicleCategories(),
       queryFn: ({ signal }) => listVendorVehicleCategories(signal),
+    }),
+
+  earnings: (status: string) =>
+    queryOptions({
+      queryKey: queryKeys.vendor.earnings(status),
+      queryFn: ({ signal }) => listVendorEarnings(status, signal),
+    }),
+
+  settlements: () =>
+    queryOptions({
+      queryKey: queryKeys.vendor.settlements(),
+      queryFn: ({ signal }) => listVendorSettlements(signal),
+    }),
+
+  settlement: (reference: string) =>
+    queryOptions({
+      queryKey: queryKeys.vendor.settlement(reference),
+      queryFn: ({ signal }) => getVendorSettlement(reference, signal),
     }),
 
   vehicles: () =>

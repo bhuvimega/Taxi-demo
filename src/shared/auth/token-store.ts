@@ -13,11 +13,12 @@ import { getQueryClient } from "@/shared/api/query-client";
 import { queryKeys } from "@/shared/api/query-keys";
 import type { Tokens } from "./tokens";
 
-export type AuthScope = "customer" | "admin";
+export type AuthScope = "customer" | "admin" | "driver";
 
 type TokenState = {
   customer: Tokens | null;
   admin: Tokens | null;
+  driver: Tokens | null;
   setTokens: (scope: AuthScope, tokens: Tokens) => void;
   clearTokens: (scope: AuthScope) => void;
 };
@@ -27,13 +28,14 @@ export const useTokenStore = create<TokenState>()(
     (set) => ({
       customer: null,
       admin: null,
+      driver: null,
       setTokens: (scope, tokens) => set({ [scope]: tokens }),
       clearTokens: (scope) => set({ [scope]: null }),
     }),
     {
       name: STORAGE_KEYS.tokens,
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ customer: s.customer, admin: s.admin }),
+      partialize: (s) => ({ customer: s.customer, admin: s.admin, driver: s.driver }),
     },
   ),
 );
@@ -54,6 +56,7 @@ export const tokens = {
 const CACHE_KEYS = {
   customer: [queryKeys.auth.all, queryKeys.bookings.all, queryKeys.vendor.all],
   admin: [queryKeys.admin.all],
+  driver: [queryKeys.driver.all],
 } as const;
 
 /**
@@ -65,7 +68,7 @@ export async function syncTokens() {
   await useTokenStore.persist.rehydrate();
   const after = useTokenStore.getState();
 
-  for (const scope of ["customer", "admin"] as const) {
+  for (const scope of ["customer", "admin", "driver"] as const) {
     const was = before[scope];
     const now = after[scope];
     if (Boolean(was) === Boolean(now) && was?.login === now?.login) continue;

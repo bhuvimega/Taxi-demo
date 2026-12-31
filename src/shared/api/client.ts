@@ -31,9 +31,10 @@ export function withQuery(path: string, query?: QueryParams): string {
 }
 
 /** Sends the visitor to the right login page (customer pages come back afterwards via ?next=). */
-export function goToLogin(scope: "customer" | "admin") {
+export function goToLogin(scope: "customer" | "admin" | "driver") {
   if (typeof window === "undefined") return;
   if (scope === "admin") return window.location.assign(LOGIN_PATHS.admin);
+  if (scope === "driver") return window.location.assign(LOGIN_PATHS.driver);
   const here = window.location.pathname + window.location.search;
   window.location.assign(`${LOGIN_PATHS.customer}?next=${encodeURIComponent(here)}`);
 }

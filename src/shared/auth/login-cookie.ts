@@ -23,6 +23,7 @@ function writeCookie(scope: AuthScope) {
 export function syncLoginCookies() {
   writeCookie("customer");
   writeCookie("admin");
+  writeCookie("driver");
 }
 
 /** Syncs now and after every login change in this tab. Other tabs write their own changes. Returns a stop function. */

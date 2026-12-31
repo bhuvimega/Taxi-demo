@@ -26,6 +26,12 @@ export const GOCABXI_API = {
     assignOffer: (id: string) => `/vendor/offers/${enc(id)}/assign`, // { driverId, vehicleId, reason? }
     reassignOffer: (id: string) => `/vendor/offers/${enc(id)}/reassign`, // { driverId, vehicleId, reason }
     releaseOffer: (id: string) => `/vendor/offers/${enc(id)}/release`, // { reason }
+    earnings: "/vendor/earnings", // ?status=pending|on_hold|in_settlement|settled
+    settlements: "/vendor/settlements",
+    settlement: (reference: string) => `/vendor/settlements/${enc(reference)}`,
+  },
+  driver: {
+    profile: "/driver/profile", // the signed-in driver's own details; refused for any other account
   },
   serviceTypes: "/service-types", // trip types: one way, round trip, airport, local rental
   quotes: {

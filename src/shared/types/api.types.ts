@@ -1,5 +1,5 @@
 // shared/types/api.types.ts: how every call to OUR /api routes is described.
-export type ApiScope = "customer" | "admin" | "none";
+export type ApiScope = "customer" | "admin" | "driver" | "none";
 export type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 export type QueryValue = string | number | boolean | null | undefined;
 export type QueryParams = Record<string, QueryValue>;

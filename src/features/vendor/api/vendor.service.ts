@@ -62,3 +62,12 @@ export const listVendorCities = (signal?: AbortSignal) =>
 
 export const listVendorVehicleCategories = (signal?: AbortSignal) =>
   gocabxi.get<unknown>(GOCABXI_API.vehicleCategories, { scope: "none", signal });
+
+export const listVendorEarnings = (status: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.vendor.earnings, { query: { status }, signal });
+
+export const listVendorSettlements = (signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.vendor.settlements, { signal });
+
+export const getVendorSettlement = (reference: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.vendor.settlement(reference), { signal });
