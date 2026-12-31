@@ -30,7 +30,7 @@ import {
 } from "lucide-react";
 import { signOutAdmin as logout } from "../hooks/use-admin-forms";
 
-export type ShellNav = { href: string; label: string; short?: string; icon: LucideIcon };
+export type ShellNav = { href: string; label: string; short?: string; icon: LucideIcon; badge?: number };
 
 const NAV: ShellNav[] = [
   { href: "/admin", label: "Dashboard", short: "Home", icon: LayoutDashboard },
@@ -57,6 +57,14 @@ const NAV: ShellNav[] = [
 
 // Phones show these as bottom tabs, the rest open from "More".
 const TABS = ["/admin", "/admin/bookings", "/admin/payments", "/admin/pricing"];
+
+/** A count on a menu item (e.g. new offers); nothing when there is none. */
+const Badge = ({ count }: { count?: number }) =>
+  count ? (
+    <span className="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-background">
+      {count > 99 ? "99+" : count}
+    </span>
+  ) : null;
 
 const Logo = () => (
   <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-extrabold text-on-brand">
@@ -138,7 +146,10 @@ export function AdminShell({ children, name = "Admin", nav = NAV, tabs = TABS, o
                 aria-current={on ? "page" : undefined}
                 className={`focus-ring flex min-h-11 items-center justify-center gap-3 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm transition-colors lg:justify-start ${on ? "bg-brand-light font-semibold text-brand-text" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
               >
-                <Icon className="size-5 shrink-0 lg:size-4" aria-hidden="true" />
+                <span className="relative flex shrink-0">
+                  <Icon className="size-5 shrink-0 lg:size-4" aria-hidden="true" />
+                  <Badge count={n.badge} />
+                </span>
                 <span className="sr-only lg:not-sr-only">{n.label}</span>
               </Link>
             );
@@ -175,7 +186,10 @@ export function AdminShell({ children, name = "Admin", nav = NAV, tabs = TABS, o
               aria-current={on ? "page" : undefined}
               className={`focus-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] transition-colors ${on ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
             >
-              <Icon className="size-5" aria-hidden="true" />
+              <span className="relative flex">
+                <Icon className="size-5" aria-hidden="true" />
+                <Badge count={n.badge} />
+              </span>
               <span className="max-w-full truncate">{n.short ?? n.label}</span>
             </Link>
           );

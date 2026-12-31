@@ -46,6 +46,9 @@ export const queryKeys = {
     vehicle: (id: string) => [...queryKeys.vendor.vehicles(), id] as const,
     drivers: () => [...queryKeys.vendor.all, "drivers"] as const,
     driver: (id: string) => [...queryKeys.vendor.drivers(), id] as const,
+    offers: () => [...queryKeys.vendor.all, "offers"] as const,
+    offerList: (status: string) => [...queryKeys.vendor.offers(), "list", status] as const,
+    offer: (id: string) => [...queryKeys.vendor.offers(), "detail", id] as const,
   },
 
   admin: {

@@ -1,22 +1,27 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CarFront, IdCard, Store } from "lucide-react";
+import { CarFront, IdCard, Inbox, Store } from "lucide-react";
 import { AdminShell, type ShellNav } from "@/features/admin/components/AdminShell";
 import { logout } from "@/shared/auth";
+import { useNewOffersCount } from "../hooks/use-vendor-offers";
 
 /** Only pages that exist are listed. */
 const NAV: ShellNav[] = [
   { href: "/vendor", label: "Vendor details", short: "Details", icon: Store },
+  { href: "/vendor/offers", label: "Offers", icon: Inbox },
   { href: "/vendor/vehicles", label: "Vehicles", icon: CarFront },
   { href: "/vendor/drivers", label: "Drivers", icon: IdCard },
 ];
-const TABS = ["/vendor", "/vendor/vehicles", "/vendor/drivers"];
+const TABS = ["/vendor", "/vendor/offers", "/vendor/vehicles", "/vendor/drivers"];
 
 /** The vendor portal's frame: the admin panel's layout with the vendor's own menu. */
 export function VendorShell({ children }: { children: ReactNode }) {
+  const newOffers = useNewOffersCount();
+  const nav = NAV.map((n) => (n.href === "/vendor/offers" ? { ...n, badge: newOffers } : n));
+
   return (
-    <AdminShell name="Vendor" nav={NAV} tabs={TABS} onLogout={logout}>
+    <AdminShell name="Vendor" nav={nav} tabs={TABS} onLogout={logout}>
       {children}
     </AdminShell>
   );

@@ -19,6 +19,13 @@ export const GOCABXI_API = {
     deactivateDriver: (id: string) => `/vendor/drivers/${enc(id)}/deactivate`, // { reason }
     driverVehicles: (id: string) => `/vendor/drivers/${enc(id)}/vehicles`, // POST { vehicleId } links
     driverVehicle: (id: string, vehicleId: string) => `/vendor/drivers/${enc(id)}/vehicles/${enc(vehicleId)}`, // DELETE unlinks
+    offers: "/vendor/offers", // ?status=offered|accepted|rejected|expired|withdrawn
+    offer: (id: string) => `/vendor/offers/${enc(id)}`,
+    acceptOffer: (id: string) => `/vendor/offers/${enc(id)}/accept`, // no body
+    rejectOffer: (id: string) => `/vendor/offers/${enc(id)}/reject`, // { reason }
+    assignOffer: (id: string) => `/vendor/offers/${enc(id)}/assign`, // { driverId, vehicleId, reason? }
+    reassignOffer: (id: string) => `/vendor/offers/${enc(id)}/reassign`, // { driverId, vehicleId, reason }
+    releaseOffer: (id: string) => `/vendor/offers/${enc(id)}/release`, // { reason }
   },
   serviceTypes: "/service-types", // trip types: one way, round trip, airport, local rental
   quotes: {

@@ -2,18 +2,25 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
 import {
+  acceptVendorOffer,
+  assignVendorOffer,
   createVendorDriver,
   createVendorVehicle,
   deactivateVendorDriver,
   deactivateVendorVehicle,
   getVendorDriver,
+  getVendorOffer,
   getVendorProfile,
   getVendorVehicle,
   linkVendorDriverVehicle,
   listVendorCities,
   listVendorDrivers,
+  listVendorOffers,
   listVendorVehicleCategories,
   listVendorVehicles,
+  reassignVendorOffer,
+  rejectVendorOffer,
+  releaseVendorOffer,
   submitVendorProfile,
   unlinkVendorDriverVehicle,
   updateVendorDriver,
@@ -62,6 +69,18 @@ export const vendorQueries = {
     queryOptions({
       queryKey: queryKeys.vendor.driver(id),
       queryFn: ({ signal }) => getVendorDriver(id, signal),
+    }),
+
+  offers: (status: string) =>
+    queryOptions({
+      queryKey: queryKeys.vendor.offerList(status),
+      queryFn: ({ signal }) => listVendorOffers(status, signal),
+    }),
+
+  offer: (id: string) =>
+    queryOptions({
+      queryKey: queryKeys.vendor.offer(id),
+      queryFn: ({ signal }) => getVendorOffer(id, signal),
     }),
 };
 
@@ -128,5 +147,37 @@ export const vendorMutations = {
     mutationOptions({
       mutationFn: (vehicleId: string) => unlinkVendorDriverVehicle(id, vehicleId),
       meta: { invalidates: [queryKeys.vendor.drivers()] },
+    }),
+
+  /** Accept or reject a booking offer, then load the offers again. */
+  acceptOffer: (id: string) =>
+    mutationOptions({
+      mutationFn: () => acceptVendorOffer(id),
+      meta: { invalidates: [queryKeys.vendor.offers()] },
+    }),
+
+  rejectOffer: (id: string) =>
+    mutationOptions({
+      mutationFn: (body: unknown) => rejectVendorOffer(id, body),
+      meta: { invalidates: [queryKeys.vendor.offers()] },
+    }),
+
+  /** Send a driver and vehicle, change them, or give the booking back; then load the offers again. */
+  assignOffer: (id: string) =>
+    mutationOptions({
+      mutationFn: (body: unknown) => assignVendorOffer(id, body),
+      meta: { invalidates: [queryKeys.vendor.offers()] },
+    }),
+
+  reassignOffer: (id: string) =>
+    mutationOptions({
+      mutationFn: (body: unknown) => reassignVendorOffer(id, body),
+      meta: { invalidates: [queryKeys.vendor.offers()] },
+    }),
+
+  releaseOffer: (id: string) =>
+    mutationOptions({
+      mutationFn: (body: unknown) => releaseVendorOffer(id, body),
+      meta: { invalidates: [queryKeys.vendor.offers()] },
     }),
 };

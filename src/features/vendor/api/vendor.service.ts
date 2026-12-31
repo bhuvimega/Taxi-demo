@@ -1,5 +1,6 @@
 // BROWSER service: the only place that knows how to call the vendor portal. Calls the GoCabxi API directly with the
 // token from the mobile OTP login (the default scope). The API decides whether that person is a vendor.
+import { withQuery } from "@/shared/api/client";
 import { gocabxi } from "@/shared/api/gocabxi-client";
 import { GOCABXI_API } from "@/shared/endpoints";
 
@@ -39,6 +40,21 @@ export const linkVendorDriverVehicle = (id: string, body: unknown) => gocabxi.po
 
 export const unlinkVendorDriverVehicle = (id: string, vehicleId: string) => gocabxi.delete<unknown>(GOCABXI_API.vendor.driverVehicle(id, vehicleId));
 
+export const listVendorOffers = (status: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(withQuery(GOCABXI_API.vendor.offers, { status }), { signal });
+
+export const getVendorOffer = (id: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.vendor.offer(id), { signal });
+
+export const acceptVendorOffer = (id: string) => gocabxi.post<unknown>(GOCABXI_API.vendor.acceptOffer(id));
+
+export const rejectVendorOffer = (id: string, body: unknown) => gocabxi.post<unknown>(GOCABXI_API.vendor.rejectOffer(id), body);
+
+export const assignVendorOffer = (id: string, body: unknown) => gocabxi.post<unknown>(GOCABXI_API.vendor.assignOffer(id), body);
+
+export const reassignVendorOffer = (id: string, body: unknown) => gocabxi.post<unknown>(GOCABXI_API.vendor.reassignOffer(id), body);
+
+export const releaseVendorOffer = (id: string, body: unknown) => gocabxi.post<unknown>(GOCABXI_API.vendor.releaseOffer(id), body);
 
 /** Public lists, used to show names instead of the ids on the profile. */
 export const listVendorCities = (signal?: AbortSignal) =>

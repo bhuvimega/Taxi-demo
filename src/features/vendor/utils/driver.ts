@@ -24,9 +24,14 @@ export function licenceWarning(expiry: unknown) {
 
 export type LinkedVehicle = { id: string; label: string };
 
+const LINKS = ["vehicles", "linkedVehicles", "vehicleLinks", "vehicleIds"];
+
+/** Whether the API's driver record says which vehicles are linked (an empty list counts). */
+export const sendsLinks = (driver: unknown) => Array.isArray(pick(driver, LINKS));
+
 /** The vehicles linked to a driver: the API may send vehicles, links that hold a vehicle, or just ids. */
 export function linkedVehicles(driver: unknown, vehicles: Row[]): LinkedVehicle[] {
-  const list = pick(driver, ["vehicles", "linkedVehicles", "vehicleLinks", "vehicleIds"]);
+  const list = pick(driver, LINKS);
   if (!Array.isArray(list)) return [];
   return list.map((item) => {
     const id = String(isObj(item) ? (get(item, "vehicle.id") ?? item.vehicleId ?? item.id) : item);
