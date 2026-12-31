@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { reasonFields, requiredReasonFields } from "@/features/admin/schemas/specs";
@@ -29,7 +30,7 @@ const STATUSES: Record<OfferTab, string[]> = {
 const REFRESH_MS = 45_000;
 
 /** The time now, updated every second while `ticking`, for the "time left" countdown. */
-function useNow(ticking: boolean) {
+export function useNow(ticking: boolean) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!ticking) return;
@@ -73,7 +74,10 @@ function useFleet(needed: boolean) {
 /** The offers inbox: the chosen tab and its offers. */
 export function useVendorOffers() {
   const enabled = useAuthStatus("customer") === "in";
-  const [tab, setTab] = useState<OfferTab>("new");
+  // The tab is kept in the URL (?tab=accepted), so other pages can link to it.
+  const asked = useSearchParams().get("tab") ?? "";
+  const tab = (Object.keys(STATUSES).includes(asked) ? asked : "new") as OfferTab;
+  const setTab = (next: OfferTab) => window.history.replaceState(null, "", `?tab=${next}`);
   // The query library pauses the interval while the tab is hidden.
   const lists = useQueries({ queries: STATUSES[tab].map((status) => ({ ...vendorQueries.offers(status), enabled, refetchInterval: REFRESH_MS })) });
   const fleet = useFleet(tab === "accepted");

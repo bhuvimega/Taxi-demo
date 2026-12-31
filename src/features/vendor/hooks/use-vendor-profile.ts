@@ -77,6 +77,7 @@ export function useVendorProfile() {
     shown: vendorWords(Object.fromEntries(Object.entries(view).filter(([key]) => key !== "id"))),
     notice: stopped ? (reason ? `${pretty(vendorStatus)}: ${reason}` : `${pretty(vendorStatus)}.`) : (NOTICES[vendorStatus] ?? ""),
     stopped,
+    status: vendorStatus,
     canSubmit: vendorStatus === "draft" || vendorStatus === "rejected",
     fields,
     row,

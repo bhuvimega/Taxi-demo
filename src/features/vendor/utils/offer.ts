@@ -48,6 +48,8 @@ export type Offer = {
   id: string;
   status: string;
   reference: string;
+  /** Time in ms the offer was made, or 0 when the API does not send one. */
+  offeredAt: number;
   lines: { label: string; value: string }[];
   /** Time in ms by which the vendor must answer, or null when the API does not send one. */
   deadline: number | null;
@@ -111,6 +113,7 @@ export function readOffer(data: unknown): Offer {
     id: String(pick(offer, ["offerId", "id"]) ?? ""),
     status: str(pick(offer, ["offerStatus", "status"])) ?? "",
     reference,
+    offeredAt: Date.parse(offeredAt ?? "") || 0,
     lines,
     deadline: Number.isFinite(deadline) ? deadline : null,
     rest: withoutIds(Object.fromEntries(Object.entries(record).filter(([key]) => !used.has(key)))) as Row,
