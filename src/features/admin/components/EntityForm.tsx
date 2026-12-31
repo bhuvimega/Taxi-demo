@@ -81,6 +81,8 @@ function SpecField({ f, control }: FieldProps) {
       return <RefSelect f={f} control={control} />;
     case "textarea":
       return <TextArea {...common} rows={3} />;
+    case "date":
+      return <DatePicker {...common} mode="date" />;
     case "datetime":
       return <DatePicker {...common} mode="datetime" variant="themed" />;
     case "number":

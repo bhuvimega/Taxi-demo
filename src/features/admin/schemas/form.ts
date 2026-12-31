@@ -7,7 +7,7 @@ import type { Row } from "@/features/admin/utils/rows";
 export type FieldSpec = {
   name: string;
   label: string;
-  type: "text" | "textarea" | "number" | "bool" | "select" | "multi" | "time" | "datetime" | "ref";
+  type: "text" | "textarea" | "number" | "bool" | "select" | "multi" | "time" | "date" | "datetime" | "ref";
   required?: boolean;
   options?: { value: string; label: string }[]; // select, multi
   refPath?: string; // ref: list to load the choices from, e.g. "admin/cities"
