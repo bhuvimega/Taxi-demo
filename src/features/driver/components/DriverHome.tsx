@@ -1,17 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { House, LogOut, UserRound, type LucideIcon } from "lucide-react";
+import { CarFront, House, LogOut, UserRound, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { statusTone } from "@/features/admin/components/DataTable";
 import { useDriverHome } from "../hooks/use-driver-home";
+import type { TripGroup } from "../utils/trip";
 import DriverHeader from "./DriverHeader";
+import DriverTripDetail from "./DriverTripDetail";
+import DriverTrips from "./DriverTrips";
 
-/** Only tabs that exist are listed. Trips joins them in D2. */
-const TABS: { key: "home" | "profile"; label: string; icon: LucideIcon }[] = [
+/** Only tabs that exist are listed. */
+const TABS: { key: "home" | "trips" | "profile"; label: string; icon: LucideIcon }[] = [
   { key: "home", label: "Home", icon: House },
+  { key: "trips", label: "Trips", icon: CarFront },
   { key: "profile", label: "Profile", icon: UserRound },
 ];
 
@@ -49,13 +53,17 @@ function ProfileCard({ v }: { v: ReturnType<typeof useDriverHome> }) {
 export default function DriverHome() {
   const v = useDriverHome();
   const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("home");
+  const [group, setGroup] = useState<TripGroup>("upcoming");
+  const [open, setOpen] = useState(""); // the reference of the trip on screen, "" = the list
+  const detail = tab === "trips" && open !== "";
 
   return (
     <>
-      <DriverHeader title={TABS.find((t) => t.key === tab)?.label ?? ""} />
+      <DriverHeader title={detail ? "Trip details" : (TABS.find((t) => t.key === tab)?.label ?? "")} />
 
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-muted/30 p-4">
-        <ProfileCard v={v} />
+      {/* The key starts each screen at the top. */}
+      <div key={`${tab}-${open}`} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-muted/30 p-4">
+        {tab !== "trips" ? <ProfileCard v={v} /> : detail ? <DriverTripDetail reference={open} onBack={() => setOpen("")} /> : <DriverTrips group={group} onGroup={setGroup} onOpen={setOpen} />}
         {tab === "profile" && (
           <Button size="none" className="h-11 w-full rounded-xl px-5" onClick={v.logout}>
             <LogOut className="size-4" aria-hidden="true" /> Log out
@@ -69,7 +77,10 @@ export default function DriverHome() {
             key={key}
             type="button"
             aria-current={tab === key ? "page" : undefined}
-            onClick={() => setTab(key)}
+            onClick={() => {
+              setTab(key);
+              setOpen("");
+            }}
             className={`focus-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] transition-colors ${tab === key ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
           >
             <Icon className="size-5" aria-hidden="true" />

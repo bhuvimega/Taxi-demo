@@ -35,3 +35,9 @@ export const getDriverProfile = (signal?: AbortSignal) =>
 
 /** Ends the driver session (POST /auth/logout, then forgets the driver tokens). Never throws. */
 export const driverLogout = () => endSession("driver");
+
+export const listDriverTrips = (signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.driver.trips, { scope: "driver", signal });
+
+export const getDriverTrip = (reference: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.driver.trip(reference), { scope: "driver", signal });

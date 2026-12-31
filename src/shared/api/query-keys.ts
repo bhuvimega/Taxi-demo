@@ -57,6 +57,8 @@ export const queryKeys = {
   driver: {
     all: ["driver"] as const,
     profile: () => [...queryKeys.driver.all, "profile"] as const,
+    trips: () => [...queryKeys.driver.all, "trips"] as const,
+    trip: (reference: string) => [...queryKeys.driver.trips(), reference] as const,
   },
 
   admin: {

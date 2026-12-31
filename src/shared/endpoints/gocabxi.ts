@@ -32,6 +32,8 @@ export const GOCABXI_API = {
   },
   driver: {
     profile: "/driver/profile", // the signed-in driver's own details; refused for any other account
+    trips: "/driver/trips",
+    trip: (reference: string) => `/driver/trips/${enc(reference)}`,
   },
   serviceTypes: "/service-types", // trip types: one way, round trip, airport, local rental
   quotes: {

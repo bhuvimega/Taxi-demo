@@ -1,0 +1,109 @@
+# GoCabxi — Project Status Report
+
+> Audit date: 2026-12-25 (full audit) · Feature status updated: 2026-12-31 · Branch: `fix/login-redirect`
+> This is a point-in-time snapshot. Companion files: [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md), [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
+Status labels: **COMPLETED · IN PROGRESS · PENDING · BLOCKED · NEEDS FIXING · NEEDS VERIFICATION**
+
+---
+
+## 1. Project overview
+GoCabxi is a **cab-booking web application** for intercity and local rides in India (rupee fares, IST times). It is the **web front end only**: all business data comes from an external backend, the **GoCabxi API** (`https://api.gocabxi.com`, Swagger at `/api/docs`). There is no database and no server business logic in this repository, and no native mobile app.
+
+The app serves five audiences from one Next.js codebase:
+- **Marketing / public site** — home, routes, blog, legal pages, contact.
+- **Customer app** — OTP login, search → select car → book → pay → track → account/trips/invoices.
+- **Admin panel** (`/admin`) — bookings, payments, pricing, cities, vehicles, roles, settings, health.
+- **Vendor portal** (`/vendor`) — details, vehicles, drivers, booking offers, earnings and settlements.
+- **Driver web portal** (`/driver`) — mobile-style sign-in, profile and read-only trips.
+
+## 2. Technology stack
+| Layer | Choice |
+|---|---|
+| Framework | **Next.js 16** (App Router, Partial Prerendering, middleware named `proxy.ts`) |
+| UI runtime | **React 19.3** |
+| Language | **TypeScript 5** (strict; `@/*` → `src/*`) |
+| Styling | **Tailwind CSS 4** + `tw-animate-css`, shadcn primitives, `@base-ui/react` |
+| Data/state | **TanStack Query 5** (server state), **Zustand 5** (local UI state), React Context (`TripProvider`) |
+| Forms | **react-hook-form 7** + **Zod 4** (`@hookform/resolvers`) |
+| HTTP | Native `fetch` wrapped by `shared/api/*` (no axios) |
+| Icons | `lucide-react` via a wrapper `components/icons/Icon` |
+| Payments | **Razorpay** (public key id in browser; order created by the API) |
+| Misc | `swiper` (carousels) |
+
+No test framework, no map/geolocation library, no email provider are installed.
+
+## 3. Architecture summary
+Strict one-directional flow (see [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md)):
+
+```
+Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
+  → api/<x>.service.ts → shared/api/gocabxi-client.ts → https://api.gocabxi.com/api/v1/...
+```
+
+- Code is organised by **feature** under `src/features/<x>/` (api · hooks · components · utils · schemas · types).
+- The project is **mid-migration** from its own Next.js `/api/*` routes to **direct browser → GoCabxi API** calls. Auth, service-types, bookings, payments and **admin** are migrated; **cities**, **contact** and **quotes** are not.
+- Auth tokens live in `localStorage` (`gocabxi:tokens`), separate pairs for customer (also used by the vendor portal), admin and driver; `proxy.ts` gates private routes with a non-secret "signed-in" cookie marker, and `/driver` checks the saved login in the browser (the API token is the real guard).
+
+## 4. Health check results (audit of 2026-12-25)
+> Since then only `tsc` (passes, 2026-12-31) and ESLint on changed files have been run. The build and full lint have not been re-run.
+| Check | Result |
+|---|---|
+| `npx tsc --noEmit` | ✅ **PASS** (0 errors) |
+| `npx next build` | ✅ **PASS** (all routes compiled) |
+| `npx eslint` | ❌ **FAIL** — 2 errors, 2 warnings (see KNOWN_ISSUES.md) |
+| Dependencies installed | ✅ `node_modules` present |
+| Automated tests | ⚠️ **None exist** |
+| Live API / browser smoke test | **NEEDS VERIFICATION** (not run in this audit — requires a live API + credentials) |
+
+## 5. Feature status
+
+### COMPLETED (code present, type-checks, builds)
+- **Auth** — customer OTP (request/verify), `me`, logout, token refresh; admin password login with real admin-rights check (`GET /admin/settings`). *(Live round-trip = NEEDS VERIFICATION.)*
+- **Public / marketing** — home, about, routes list + city-to-city route pages, blog (+categories), legal pages (privacy, terms, cancellation), sitemap.
+- **Search → Book → Pay flow** — service-type tabs, `/search` car selection (sort + category filter), `/book` checkout with mobile OTP, Razorpay payment panel.
+- **Customer account** — live-trips list + detail, trip detail, invoice, profile, support.
+- **Admin (API-connected)** — bookings list (date-range + status + reference/mobile filters) , payments, pricing rules (+ filters, fare preview), cities, vehicle categories, roles/permissions view, settings, system health.
+- **Tracking** — `/track-ride` with status timeline + driver card (no live map).
+- **Vendor portal V1–V7** — OTP sign-in (V1–V2), details and submit for approval, vehicles (V3a), drivers (V3b), offers inbox (V4), assign / reassign / release (V5), dashboard (V6), earnings and settlements (V7). Committed. **NEEDS VERIFICATION** with a real vendor account.
+- **Driver portal D1** — OTP sign-in limited to accounts the API accepts on `/driver/profile`; home and profile in a mobile app layout. Committed.
+- **Driver portal D2** — read-only trips list and trip details. **Built, uncommitted.** Response field names are NOT CONFIRMED.
+- **Admin vendors, drivers, fleet, cancellation and dispatch** — API-connected.
+
+### IN PROGRESS
+- **Uncommitted:** driver D2 (`src/features/driver/`, `src/shared/endpoints/gocabxi.ts`, `src/shared/api/query-keys.ts`), these project documents and `artifacts/`.
+
+### PENDING (waiting on backend endpoints / content)
+- **Admin modules not yet wired** — `customers`, `users`, `cms`, `audit-logs` are empty-state pages marked `// TODO: connect the API when the endpoint is available.`
+- **Backend answers needed** — response fields for vendor offers, earnings, settlements, driver profile and trips; whether the payment 503 is fixed.
+- **Customer notifications** — page renders a component but there is no notifications API endpoint. **NEEDS VERIFICATION** of whether it is real or placeholder.
+- **Content placeholders** (intentionally `noindex` / hidden): `/media` (press articles), `/refund-policy` (approved text), `/reviews` ("coming soon"), home PressSection & Testimonials ("coming soon"), AppDownload QR image.
+
+### NEEDS FIXING
+- **Contact / support delivery** — sending by email with Resend is committed but **BLOCKED**: it waits for a Resend API key. **NEEDS VERIFICATION** once the key is set.
+- **ESLint errors** (2) — `Testimonials.tsx` (setState in effect) and `use-otp.ts` (ref passed to function). Non-blocking for build but fail `npm run lint`.
+
+### NOT IMPLEMENTED (out of current scope / absent)
+- **Live map & GPS tracking** — no map library; pickup/drop are city dropdowns only.
+- **Driver trip actions** (confirm, en route, arrived, start, complete) and a native driver app.
+- **Automated tests / CI** — none.
+
+## 6. Security & performance (summary — details in KNOWN_ISSUES.md)
+- Tokens in `localStorage` → readable by any injected script (accepted trade-off, documented).
+- Demo shortcuts (`NEXT_PUBLIC_DEMO_PAYMENTS`, `NEXT_PUBLIC_DEMO_OTP`) are force-disabled in production builds. ✅
+- Secrets handling is clean: only public (`NEXT_PUBLIC_`) + server API URL in env; no secrets in client code. ✅
+- **Dead code**: admin console relay (`/api/console/[...path]`, `API_ROUTES.admin`, admin branch of `shared/api/client.ts`) is orphaned since admin moved to the direct API.
+
+## 7. Database & API status
+- **Database:** none in this repo (owned by the GoCabxi API). Admin "system health" surfaces the API's DB/Redis readiness.
+- **API:** direct GoCabxi API for auth, service-types, bookings, payments, admin. Still proxied through local `/api` routes: **cities**, **contact**, **quotes** (`quotes` is server-only relay).
+
+## 8. Testing status
+**NEEDS FIXING / PENDING** — no test framework or test files; the only "tests" referenced in docs were one-off logic checks that are not in the repo. Verification today was type-check + production build + lint.
+
+## 9. Current development progress & recommended next task
+**Currently being developed:** driver portal D2, built and awaiting review.
+
+**Next:** review and commit D2, test the vendor and driver portals with real accounts (and correct the guessed field names), then **D3: driver trip actions**.
+
+See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) for the older backlog (not updated on 2026-12-31).
