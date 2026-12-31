@@ -19,6 +19,19 @@ const CATEGORY = ["vehicle.category.name", "vehicleCategory.name", "vehicleCateg
 /** NOT CONFIRMED: statuses that put a trip under "Completed". A cancelled trip is over too. Any other is "Upcoming". */
 const OVER = ["completed", "trip_completed", "invoice_generated", "settled", "cancelled"];
 
+/** The next step for each status: the trip's own names and the booking's. A status not listed has no step. */
+export const NEXT_STEP: Record<string, { action: "confirm" | "en-route" | "arrived" | "start" | "complete"; label: string; done: string }> = Object.fromEntries(
+  (
+    [
+      [["assigned", "driver_assigned"], "confirm", "Accept the trip", "Trip accepted."],
+      [["confirmed"], "en-route", "On the way", "Marked as on the way."],
+      [["en_route"], "arrived", "I have arrived", "Marked as arrived."],
+      [["arrived", "driver_reached"], "start", "Start trip", "Trip started."],
+      [["started", "trip_started"], "complete", "Complete trip", "Trip completed."],
+    ] as const
+  ).flatMap(([statuses, action, label, done]) => statuses.map((s) => [s, { action, label, done }])),
+);
+
 /** The start code (and anything like it) is never shown to the driver. */
 const SECRET = /otp|code|^pin$|[a-z]Pin$|secret|token|password/i;
 /** Ids, map coordinates and image addresses mean nothing to a reader. */

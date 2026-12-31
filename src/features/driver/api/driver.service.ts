@@ -41,3 +41,9 @@ export const listDriverTrips = (signal?: AbortSignal) =>
 
 export const getDriverTrip = (reference: string, signal?: AbortSignal) =>
   gocabxi.get<unknown>(GOCABXI_API.driver.trip(reference), { scope: "driver", signal });
+
+export type TripAction = "confirm" | "en-route" | "arrived" | "start" | "complete" | "exception";
+
+/** Moves a trip along, or reports a problem with it. The API decides whether the step is allowed. */
+export const postDriverTrip = (reference: string, action: TripAction, body?: unknown) =>
+  gocabxi.post<unknown>(GOCABXI_API.driver.tripAction(reference, action), body, { scope: "driver" });

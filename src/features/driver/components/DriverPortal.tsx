@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useAuthStatus } from "@/shared/auth/token-store";
 import DriverHome from "./DriverHome";
 import DriverLogin from "./DriverLogin";
@@ -14,7 +15,7 @@ export default function DriverPortal() {
   return (
     <div className="fixed inset-0 z-50 flex justify-center bg-muted" aria-busy={auth === "checking" || undefined}>
       <div className="flex h-full w-full max-w-[430px] flex-col overflow-hidden bg-background md:border-x">
-        {auth === "in" ? <DriverHome /> : auth === "out" ? <DriverLogin /> : null}
+        {auth === "in" ? <Suspense><DriverHome /></Suspense> : auth === "out" ? <DriverLogin /> : null}
       </div>
     </div>
   );

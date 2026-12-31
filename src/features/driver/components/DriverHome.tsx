@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CarFront, House, LogOut, UserRound, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
@@ -52,19 +53,28 @@ function ProfileCard({ v }: { v: ReturnType<typeof useDriverHome> }) {
 /** The signed-in app: header, the chosen tab's page and the bottom tabs. */
 export default function DriverHome() {
   const v = useDriverHome();
-  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>("home");
   const [group, setGroup] = useState<TripGroup>("upcoming");
-  const [open, setOpen] = useState(""); // the reference of the trip on screen, "" = the list
-  const detail = tab === "trips" && open !== "";
+  // The trip on screen is kept in the URL (?trip=), so the phone's Back button returns to the list. "" = the list.
+  const open = useSearchParams().get("trip") ?? "";
+  const detail = open !== "";
+  // A trip opened by its address belongs to the Trips tab, also after going back to the list.
+  const [tab, setTab] = useState<(typeof TABS)[number]["key"]>(detail ? "trips" : "home");
+  const shownTab = detail ? "trips" : tab;
+  const openTrip = (reference: string) => {
+    setTab("trips");
+    window.history.pushState({ trip: true }, "", `?trip=${encodeURIComponent(reference)}`);
+  };
+  // A trip opened from the list goes back in history; one opened by its address has no list behind it.
+  const closeTrip = () => (window.history.state?.trip ? window.history.back() : window.history.replaceState(null, "", "/driver"));
 
   return (
     <>
-      <DriverHeader title={detail ? "Trip details" : (TABS.find((t) => t.key === tab)?.label ?? "")} />
+      <DriverHeader title={detail ? "Trip details" : (TABS.find((t) => t.key === shownTab)?.label ?? "")} />
 
       {/* The key starts each screen at the top. */}
-      <div key={`${tab}-${open}`} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-muted/30 p-4">
-        {tab !== "trips" ? <ProfileCard v={v} /> : detail ? <DriverTripDetail reference={open} onBack={() => setOpen("")} /> : <DriverTrips group={group} onGroup={setGroup} onOpen={setOpen} />}
-        {tab === "profile" && (
+      <div key={`${shownTab}-${open}`} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-muted/30 p-4">
+        {shownTab !== "trips" ? <ProfileCard v={v} /> : detail ? <DriverTripDetail reference={open} onBack={closeTrip} /> : <DriverTrips group={group} onGroup={setGroup} onOpen={openTrip} />}
+        {shownTab === "profile" && (
           <Button size="none" className="h-11 w-full rounded-xl px-5" onClick={v.logout}>
             <LogOut className="size-4" aria-hidden="true" /> Log out
           </Button>
@@ -76,12 +86,12 @@ export default function DriverHome() {
           <button
             key={key}
             type="button"
-            aria-current={tab === key ? "page" : undefined}
+            aria-current={shownTab === key ? "page" : undefined}
             onClick={() => {
               setTab(key);
-              setOpen("");
+              if (detail) closeTrip();
             }}
-            className={`focus-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] transition-colors ${tab === key ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
+            className={`focus-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-[11px] transition-colors ${shownTab === key ? "font-semibold text-brand-text" : "text-muted-foreground"}`}
           >
             <Icon className="size-5" aria-hidden="true" />
             <span className="max-w-full truncate">{label}</span>

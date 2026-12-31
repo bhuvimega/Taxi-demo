@@ -8,8 +8,9 @@ import { statusTone } from "@/features/admin/components/DataTable";
 import { RecordView } from "@/features/admin/components/RecordView";
 import { pretty } from "@/features/admin/utils/rows";
 import { useDriverTrip } from "../hooks/use-driver-trips";
+import DriverTripActions from "./DriverTripActions";
 
-/** One trip, read only. The buttons that move a trip along come in D3. */
+/** One trip and the step that comes next. */
 export default function DriverTripDetail({ reference, onBack }: { reference: string; onBack: () => void }) {
   const v = useDriverTrip(reference);
   const t = v.trip;
@@ -49,6 +50,8 @@ export default function DriverTripDetail({ reference, onBack }: { reference: str
               ))}
             </dl>
           </section>
+
+          <DriverTripActions reference={reference} status={t.status} over={t.group === "completed"} />
 
           {Object.keys(t.rest).length > 0 && (
             <section className="panel min-w-0 p-4">

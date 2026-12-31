@@ -13,9 +13,9 @@ GoCabxi is a **cab-booking web application** for intercity and local rides in In
 The app serves five audiences from one Next.js codebase:
 - **Marketing / public site** — home, routes, blog, legal pages, contact.
 - **Customer app** — OTP login, search → select car → book → pay → track → account/trips/invoices.
-- **Admin panel** (`/admin`) — bookings, payments, pricing, cities, vehicles, roles, settings, health.
+- **Admin panel** (`/admin`) — bookings, dispatch, trips, payments, pricing, cities, vehicles, roles, settings, health.
 - **Vendor portal** (`/vendor`) — details, vehicles, drivers, booking offers, earnings and settlements.
-- **Driver web portal** (`/driver`) — mobile-style sign-in, profile and read-only trips.
+- **Driver web portal** (`/driver`) — mobile-style sign-in, profile, trips and trip actions.
 
 ## 2. Technology stack
 | Layer | Choice |
@@ -67,15 +67,17 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 - **Tracking** — `/track-ride` with status timeline + driver card (no live map).
 - **Vendor portal V1–V7** — OTP sign-in (V1–V2), details and submit for approval, vehicles (V3a), drivers (V3b), offers inbox (V4), assign / reassign / release (V5), dashboard (V6), earnings and settlements (V7). Committed. **NEEDS VERIFICATION** with a real vendor account.
 - **Driver portal D1** — OTP sign-in limited to accounts the API accepts on `/driver/profile`; home and profile in a mobile app layout. Committed.
-- **Driver portal D2** — read-only trips list and trip details. **Built, uncommitted.** Response field names are NOT CONFIRMED.
+- **Driver portal D2** — read-only trips list and trip details. Committed. Response field names are NOT CONFIRMED.
+- **Driver portal D3** — accept, on the way, arrived, start (customer code and odometer), complete and report a problem; the phone's Back button returns to the list. Committed. Statuses and answers are NOT CONFIRMED; tested with mocked data only.
 - **Admin vendors, drivers, fleet, cancellation and dispatch** — API-connected.
+- **Admin trips (A17)** — trips list (status and open exception filters), trip details, resolve exception, admin start and complete. Committed. Response field names are NOT CONFIRMED; tested with mocked data only.
 
 ### IN PROGRESS
-- **Uncommitted:** driver D2 (`src/features/driver/`, `src/shared/endpoints/gocabxi.ts`, `src/shared/api/query-keys.ts`), these project documents and `artifacts/`.
+- **Uncommitted:** the other project documents and `artifacts/`.
 
 ### PENDING (waiting on backend endpoints / content)
 - **Admin modules not yet wired** — `customers`, `users`, `cms`, `audit-logs` are empty-state pages marked `// TODO: connect the API when the endpoint is available.`
-- **Backend answers needed** — response fields for vendor offers, earnings, settlements, driver profile and trips; whether the payment 503 is fixed.
+- **Backend answers needed** — response fields for vendor offers, earnings, settlements, driver profile and trips, admin trips; whether the payment 503 is fixed.
 - **Customer notifications** — page renders a component but there is no notifications API endpoint. **NEEDS VERIFICATION** of whether it is real or placeholder.
 - **Content placeholders** (intentionally `noindex` / hidden): `/media` (press articles), `/refund-policy` (approved text), `/reviews` ("coming soon"), home PressSection & Testimonials ("coming soon"), AppDownload QR image.
 
@@ -85,7 +87,7 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 
 ### NOT IMPLEMENTED (out of current scope / absent)
 - **Live map & GPS tracking** — no map library; pickup/drop are city dropdowns only.
-- **Driver trip actions** (confirm, en route, arrived, start, complete) and a native driver app.
+- **Native driver app** and sending the driver's location.
 - **Automated tests / CI** — none.
 
 ## 6. Security & performance (summary — details in KNOWN_ISSUES.md)
@@ -102,8 +104,8 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 **NEEDS FIXING / PENDING** — no test framework or test files; the only "tests" referenced in docs were one-off logic checks that are not in the repo. Verification today was type-check + production build + lint.
 
 ## 9. Current development progress & recommended next task
-**Currently being developed:** driver portal D2, built and awaiting review.
+**Currently being developed:** nothing; admin trips (A17) and driver trip actions (D3) are committed, not pushed.
 
-**Next:** review and commit D2, test the vendor and driver portals with real accounts (and correct the guessed field names), then **D3: driver trip actions**.
+**Next:** test the admin trips screens and the vendor and driver portals with real accounts (and correct the guessed field names and statuses).
 
 See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) for the older backlog (not updated on 2026-12-31).
