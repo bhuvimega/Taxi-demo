@@ -1,5 +1,6 @@
-// config/env.ts: settings read from .env.local. Only NEXT_PUBLIC_* values (safe for the browser) live here;
-// the server-only GOCABXI_API_URL is read in shared/api/server/server-client.ts (used by the /api routes not yet moved).
+// config/env.ts: settings read from .env.local. NEXT_PUBLIC_* values (safe for the browser) live here, plus the
+// server-only contactEmail below (empty in the browser). The server-only GOCABXI_API_URL is read in
+// shared/api/server/server-client.ts (used by the /api routes not yet moved).
 //
 // Payment mode is a SETTING, not hard-coded (spec Part 3):
 //   NEXT_PUBLIC_PAYMENT_MODE=FULL | ADVANCE   NEXT_PUBLIC_ADVANCE_PERCENT=25   NEXT_PUBLIC_DEMO_PAYMENTS=true|false
@@ -34,6 +35,16 @@ export const allowRazorpayTestKey = !isProduction || process.env.NEXT_PUBLIC_ALL
  * Off by default: needs NEXT_PUBLIC_DEMO_OTP=true AND a non-production build. Never on in production.
  */
 export const demoOtp = !isProduction && process.env.NEXT_PUBLIC_DEMO_OTP === "true";
+
+/**
+ * SERVER ONLY: how /api/contact emails a message (Resend). Never rename these to NEXT_PUBLIC_*.
+ * Any one left empty = the message is not sent and the form shows an error.
+ */
+export const contactEmail = {
+  apiKey: process.env.RESEND_API_KEY ?? "",
+  to: process.env.CONTACT_TO_EMAIL ?? "",
+  from: process.env.CONTACT_FROM_EMAIL ?? "",
+};
 
 /** What the booking page pre-selects. */
 export const defaultPaymentOption: "part" | "full" = paymentConfig.mode === "ADVANCE" ? "part" : "full";

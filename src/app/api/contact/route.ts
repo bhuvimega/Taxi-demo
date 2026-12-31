@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { validateContactMessage } from "@/features/contact/utils/contact";
+import { contactEmail } from "@/config/env";
+import { validateContactMessage, type ContactMessage } from "@/features/contact/utils/contact";
 
 /**
  * Receives the contact form. The browser already validated the fields, but the
@@ -35,9 +36,42 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, errors }, { status: 422 });
   }
 
-  // TODO: deliver the message — send an email (Resend, SendGrid, Nodemailer…)
-  // or save it to your database / helpdesk. Until then it is only acknowledged.
-  console.info("[contact] message received", { characters: values.message.trim().length });
+  // "ok" is answered only when the email service has accepted the message.
+  if (!(await sendEmail(values))) {
+    return NextResponse.json({ ok: false, error: "Your message could not be sent. Please try again." }, { status: 502 });
+  }
 
   return NextResponse.json({ ok: true });
+}
+
+/** Emails one message with Resend. false = not sent. The log never holds the key or the message. */
+async function sendEmail(values: ContactMessage) {
+  const { apiKey, to, from } = contactEmail;
+  if (!apiKey || !to || !from) {
+    console.error("[contact] not sent: RESEND_API_KEY, CONTACT_TO_EMAIL or CONTACT_FROM_EMAIL is not set");
+    return false;
+  }
+
+  const name = values.name.trim().replace(/\s+/g, " ");
+  const email = values.email.trim();
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        reply_to: email,
+        subject: `GoCabxi website message from ${name}`,
+        // Plain text, so nothing a visitor types is read as HTML.
+        text: `Name: ${name}\nEmail: ${email}\n\n${values.message.trim()}`,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) console.error("[contact] not sent, status", res.status);
+    return res.ok;
+  } catch {
+    console.error("[contact] not sent: the email service could not be reached");
+    return false;
+  }
 }
