@@ -16,11 +16,10 @@ export function razorpayKeyProblem(key: string): KeyProblem | null {
 }
 
 export function readOrder(data: unknown): RazorpayOrder {
-  const keyEnv = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? null;
   return {
     orderId: str(pick(data, ["razorpayOrderId", "orderId", "order.id", "gatewayOrderId", "providerOrderId"])),
-    keyId: str(pick(data, ["razorpayKeyId", "keyId", "key", "publicKey", "razorpayKey"])) ?? keyEnv,
-    amount: num(pick(data, ["amountInPaise", "amountPaise", "order.amount", "amount"])),
+    keyId: str(pick(data, ["keyId"])), // only the public key id the API sends
+    amount: num(pick(data, ["amountPaise"])), // paise, for Razorpay ("amount" is rupees, for display)
     currency: str(pick(data, ["currency", "order.currency"])) ?? "INR",
   };
 }

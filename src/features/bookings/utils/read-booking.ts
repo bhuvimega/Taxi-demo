@@ -1,5 +1,6 @@
 // features/bookings/utils/read-booking.ts: reads a booking / quote / payment answer from the real API.
 import { isObj, num, pick, str, get } from "@/shared/utils/pick";
+import { isApiError } from "@/shared/api/api-error";
 import { humanize } from "@/shared/utils/format-text";
 import { BOOKING_STATUSES } from "@/config/statuses";
 export { rupees } from "@/shared/utils/format-currency";
@@ -57,17 +58,26 @@ const LABELS: Record<string, string> = {
 export const statusText = (s: string | null) => (s ? (LABELS[s] ?? humanize(s)) : "-");
 export const canPay = (s: string | null) => s === "pending_payment";
 /**
- * Paid = "payment_confirmed", the one status that is verified to mean the payment succeeded. Anything else (pending,
- * cancelled, unknown) is never paid. The later stages (confirmed ... settled) are NOT assumed to mean paid: see
- * isInProgressStatus. API owner: please confirm which later statuses are guaranteed to follow a successful payment.
+ * Paid = any known status after "pending_payment" except "cancelled". A paid booking goes pending_payment ->
+ * payment_confirmed -> confirmed in one step, so "confirmed" or any later status means the payment succeeded.
+ * "pending_payment", "cancelled" and unknown statuses are never paid.
  */
-export const isPaidStatus = (s: string | null | undefined) => s === "payment_confirmed";
+export const isPaidStatus = (s: string | null | undefined) =>
+  s != null && (BOOKING_STATUSES as readonly string[]).includes(s) && s !== "pending_payment" && s !== "cancelled";
 
-/**
- * A known status after "pending_payment" that is not "payment_confirmed" or "cancelled". The API has moved the booking
- * on, so it must not be paid for again from the pay page, but we do not claim it was paid.
- */
-export const isInProgressStatus = (s: string | null | undefined) =>
-  s != null && (BOOKING_STATUSES as readonly string[]).includes(s) && s !== "pending_payment" && s !== "payment_confirmed" && s !== "cancelled";
+/** Messages for the `code` the API puts in an error body. */
+const CODE_MESSAGES: Record<string, string> = {
+  PICKUP_TIME_PASSED: "The pickup time has already passed. Please search again and choose a later time.",
+  BOOKING_NOT_AWAITING_PAYMENT: "This booking is no longer waiting for payment. Check My Trips for its status.",
+  NOTHING_DUE: "There is nothing left to pay for this booking.",
+  PAYMENT_NOT_VERIFIED: "We could not verify your payment. If money was taken, please do not pay again. Check My Trips in a few minutes, or contact support.",
+  BILLED_TO_COMPANY: "This booking is billed to your company, so you do not need to pay for it here.",
+  QUOTE_EXPIRED: "This price has expired. Please search again to get a new price.",
+  QUOTE_NOT_FOUND: "This price is no longer available. Please search again to get a new price.",
+  PAYMENTS_UNAVAILABLE: "Online payment is unavailable right now. Your booking is saved. You can pay later from My Trips.",
+};
+export const errorCode = (e: unknown) => (isApiError(e) ? str(get(e.data, "code")) : null);
+/** The friendly message for the error's code, or null (then the caller keeps its own message). */
+export const codeMessage = (e: unknown) => CODE_MESSAGES[errorCode(e) ?? ""] ?? null;
 export const canCancel = (s: string | null) =>
   s !== null && !["trip_started", "trip_completed", "invoice_generated", "settled", "cancelled"].includes(s);

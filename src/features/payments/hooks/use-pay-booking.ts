@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BOOKING_STATUSES } from "@/config/statuses";
 import { useBooking } from "@/features/bookings";
-import { isInProgressStatus, isPaidStatus } from "@/features/bookings/utils/read-booking";
+import { codeMessage, isPaidStatus } from "@/features/bookings/utils/read-booking";
 import { errorMessage, isApiError } from "@/shared/api/api-error";
 import type { RazorpayResponse } from "../types/payment.types";
 import { razorpayKeyProblem, readOrder } from "../utils/read-order";
@@ -44,8 +44,7 @@ export function usePayBooking(reference: string) {
   const status = booking.data?.status;
   // A missing or unrecognised status is never treated as paid.
   const known = BOOKING_STATUSES.some((s) => s === status);
-  const paid = isPaidStatus(status); // only "payment_confirmed" counts, and only because the API said so
-  const inProgress = isInProgressStatus(status); // the API moved the booking on; we do not claim it is paid
+  const paid = isPaidStatus(status); // "payment_confirmed" or later, and only because the API said so
   const unreadable = booking.data !== undefined && !known;
 
   // Paid in Razorpay but not yet confirmed by the API: wait here, and never offer a second order.
@@ -83,10 +82,13 @@ export function usePayBooking(reference: string) {
       started = await start.mutateAsync(reference);
     } catch (e) {
       release();
+      // A conflict means the booking has changed: read it again so the screen follows.
+      if (isApiError(e) && e.status === 409) void booking.refetch();
       return setMessage(
-        isApiError(e) && e.status >= 500
-          ? "Online payment is unavailable right now. Your booking is saved. You can pay later from My Trips."
-          : errorMessage(e),
+        codeMessage(e) ??
+          (isApiError(e) && e.status >= 500
+            ? "Online payment is unavailable right now. Your booking is saved. You can pay later from My Trips."
+            : errorMessage(e)),
       );
     }
     const order = readOrder(started);
@@ -145,10 +147,11 @@ export function usePayBooking(reference: string) {
             // No answer or a server error: the payment may well have gone through, so never ask to "try again".
             isApiError(e) && (e.status === 0 || e.status >= 500)
               ? "We couldn't confirm your payment yet. If money was taken from your account, please do not pay again. Check My Trips in a few minutes, or contact support."
-              : errorMessage(
-                  e,
-                  "We could not confirm your payment. If money was taken, it will be matched to your booking shortly.",
-                ),
+              : (codeMessage(e) ??
+                  errorMessage(
+                    e,
+                    "We could not confirm your payment. If money was taken, it will be matched to your booking shortly.",
+                  )),
           );
           setUnconfirmed(true);
           void booking.refetch();
@@ -171,5 +174,5 @@ export function usePayBooking(reference: string) {
     checkout.open();
   }
 
-  return { booking, paid, inProgress, confirming, earlierUnconfirmed, unreadable, unconfirmed, busy, message, debug, pay };
+  return { booking, paid, confirming, earlierUnconfirmed, unreadable, unconfirmed, busy, message, debug, pay };
 }

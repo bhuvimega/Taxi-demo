@@ -2,6 +2,7 @@
 import { backend } from "@/shared/api/server/server-client";
 import { defaultMessage, messageFromBody } from "@/shared/api/api-error";
 import { GOCABXI_API } from "@/shared/endpoints";
+import { isObj } from "@/shared/utils/pick";
 import type { QuoteBody } from "../utils/build-quote-request";
 
 export type QuoteResult = { ok: true; data: unknown } | { ok: false; status: number; message: string };
@@ -19,7 +20,7 @@ export async function requestQuote(body: QuoteBody): Promise<QuoteResult> {
   }
 }
 
-/** `expired` = the API answered 404. Any other failure may pass, so it is worth trying again. */
+/** `expired` = the API answered 404, or the quote says `isExpired`. Any other failure may pass, so it is worth trying again. */
 export type QuoteLoad = { ok: true; data: unknown } | { ok: false; expired: boolean };
 
 /** GET /quotes/{id}: read a quote again on the booking page. */
@@ -28,6 +29,7 @@ export async function fetchQuote(id: string): Promise<QuoteLoad> {
     const res = await backend(GOCABXI_API.quotes.one(id), {}, { auth: false });
     if (!res.ok) return { ok: false, expired: res.status === 404 };
     const data: unknown = await res.json().catch(() => null);
+    if (isObj(data) && data.isExpired === true) return { ok: false, expired: true };
     return data ? { ok: true, data } : { ok: false, expired: false };
   } catch {
     return { ok: false, expired: false };

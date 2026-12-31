@@ -1,6 +1,6 @@
 # GoCabxi — Project Status Report
 
-> Audit date: 2026-12-25 (full audit) · Feature status updated: 2026-12-31 · Branch: `fix/login-redirect`
+> Audit date: 2026-12-25 (full audit) · Feature status updated: 2027-01-01 · Branch: `fix/login-redirect`
 > This is a point-in-time snapshot. Companion files: [PROJECT_ARCHITECTURE.md](PROJECT_ARCHITECTURE.md), [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md), [KNOWN_ISSUES.md](KNOWN_ISSUES.md).
 
 Status labels: **COMPLETED · IN PROGRESS · PENDING · BLOCKED · NEEDS FIXING · NEEDS VERIFICATION**
@@ -72,8 +72,10 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 - **Admin vendors, drivers, fleet, cancellation and dispatch** — API-connected.
 - **Admin trips (A17)** — trips list (status and open exception filters), trip details, resolve exception, admin start and complete. Committed. Response field names are NOT CONFIRMED; tested with mocked data only.
 
+- **Payment and quote handling (P1)** — "confirmed" and later statuses show as paid; expired quotes show the search-again state; friendly messages by API error code; only the API key id and `amountPaise` go to Razorpay. Not committed. Tested with mocked data only. Balance payments (purpose "balance") are NOT built.
+
 ### IN PROGRESS
-- **Uncommitted:** the other project documents and `artifacts/`.
+- **Uncommitted:** P1 payment and quote changes, the other project documents and `artifacts/`.
 
 ### PENDING (waiting on backend endpoints / content)
 - **Admin modules not yet wired** — `customers`, `users`, `cms`, `audit-logs` are empty-state pages marked `// TODO: connect the API when the endpoint is available.`
@@ -104,7 +106,7 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 **NEEDS FIXING / PENDING** — no test framework or test files; the only "tests" referenced in docs were one-off logic checks that are not in the repo. Verification today was type-check + production build + lint.
 
 ## 9. Current development progress & recommended next task
-**Currently being developed:** nothing; admin trips (A17) and driver trip actions (D3) are committed, not pushed.
+**Currently being developed:** payment and quote handling (P1), waiting for approval. Admin trips (A17) and driver trip actions (D3) are committed, not pushed.
 
 **Next:** test the admin trips screens and the vendor and driver portals with real accounts (and correct the guessed field names and statuses).
 

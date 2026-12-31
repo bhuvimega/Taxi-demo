@@ -9,7 +9,7 @@ import { isObj } from "@/shared/utils/pick";
 import { useCreateBooking } from "./use-bookings";
 import { passengerSchema, toBookingInput, type PassengerValues } from "../schemas/passenger.schema";
 import { forgetIdempotencyKey, idempotencyKeyFor, isDefiniteRefusal } from "../utils/idempotency";
-import { readBooking } from "../utils/read-booking";
+import { codeMessage, errorCode, readBooking } from "../utils/read-booking";
 
 /** Creates the booking from a quote (with a retry-safe Idempotency-Key), then opens the payment page. */
 export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
@@ -48,8 +48,10 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
           ? "This booking may already exist. Please check My Trips before trying again."
           : maybeBooked
             ? "We could not confirm your booking. Please check My Trips before trying again."
-            : errorMessage(e),
+            : (codeMessage(e) ?? errorMessage(e)),
       );
+      // The quote is gone: the page reads it again and shows its "no longer available" state.
+      if (["QUOTE_EXPIRED", "QUOTE_NOT_FOUND"].includes(errorCode(e) ?? "")) router.refresh();
     }
   }
 

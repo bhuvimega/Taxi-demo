@@ -21,7 +21,6 @@ export default function PaymentPanel({ reference }: { reference: string }) {
   const {
     booking: q,
     paid,
-    inProgress,
     confirming,
     earlierUnconfirmed,
     unreadable,
@@ -50,7 +49,7 @@ export default function PaymentPanel({ reference }: { reference: string }) {
           size="4xl"
           className="mx-auto text-brand-text"
         />
-        <h1 className="mt-4 text-2xl font-extrabold">{statusText(b.status)}</h1>
+        <h1 className="mt-4 text-2xl font-extrabold">{statusText("payment_confirmed")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Booking{" "}
           <strong className="font-mono text-foreground">
@@ -58,8 +57,9 @@ export default function PaymentPanel({ reference }: { reference: string }) {
           </strong>
         </p>
         <p className="mt-3 text-sm">
-          We will show your driver and vehicle as soon as a service provider
-          accepts.
+          {["payment_confirmed", "confirmed", "vendor_offered"].includes(b.status ?? "")
+            ? "We will show your driver and vehicle as soon as a service provider accepts."
+            : `Current status: ${statusText(b.status)}.`}
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <ButtonLink
@@ -71,23 +71,6 @@ export default function PaymentPanel({ reference }: { reference: string }) {
             My Trips
           </ButtonLink>
         </div>
-      </section>
-    );
-
-  // The API moved the booking past payment. It cannot be paid for again here, and we do not claim it was paid.
-  if (inProgress)
-    return (
-      <section className="panel p-8 text-center" aria-live="polite">
-        <h1 className="text-2xl font-extrabold">This booking is already being processed</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Current status: {statusText(b.status)}. It cannot be paid for again from this page.
-        </p>
-        <ButtonLink
-          href={`/customer/live-trips/${encodeURIComponent(reference)}`}
-          className="mt-5"
-        >
-          View booking
-        </ButtonLink>
       </section>
     );
 
