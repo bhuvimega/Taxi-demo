@@ -15,6 +15,7 @@ import { healthSchema, readySchema } from "../schemas/health";
 import { groupByModule, rolePermissionsSchema } from "../schemas/role-permissions";
 import { vendorSpec } from "../schemas/specs";
 import { cell, type Row } from "../utils/rows";
+import { hasOpenException, tripRecord, tripRow, tripStatus, withoutSecrets } from "../utils/trip";
 import { withVehicleType } from "../utils/vehicle";
 import { vendorBody, vendorRow, vendorView } from "../utils/vendor";
 import { useAdminAction, useAdminQuery, useAdminSave } from "./use-admin";
@@ -121,6 +122,46 @@ export function useAdminDispatch(path: string) {
     control: picker.control,
     vendorId,
     vendors: { options: vendors.rows.map((r) => ({ value: String(r.id), label: cell(r.displayName) })), loading: vendors.loading, error: vendors.error },
+  };
+}
+
+/** Admin trips list: the status and open exception filters, both sent to the API at once. */
+export function useAdminTrips() {
+  const filters = useForm({ defaultValues: { status: "", openException: "" } });
+  const [status, openException] = useWatch({ control: filters.control, name: ["status", "openException"] });
+  const list = useAdminQuery("admin/trips", { status, openException });
+  // An answer with no list in it, or no booking reference on its rows, is not one the table can show.
+  const rows = list.rows.map(tripRow);
+  const unread =
+    rows.length > 0
+      ? !rows.some((r) => r.reference)
+      : isObj(list.data) && !["items", "data", "results", "rows"].some((key) => Array.isArray((list.data as Row)[key]));
+
+  return { ...list, rows, records: list.rows, unread, control: filters.control, filterKey: `${status}|${openException}` };
+}
+
+/**
+ * One booking's trip and which admin actions its state allows (the API has the last word).
+ * An open exception is read from the trip, and also from the API's own list of trips with one.
+ */
+export function useAdminTrip(reference: string) {
+  const path = `admin/bookings/${encodeURIComponent(reference)}/trip`;
+  const record = useAdminQuery(path);
+  const exceptions = useAdminQuery("admin/trips", { openException: "true" });
+  const status = tripStatus(record.data);
+  const open = hasOpenException(record.data) || exceptions.rows.some((r) => tripRow(r).reference === reference);
+
+  return {
+    ...record,
+    path,
+    shown: withoutSecrets(tripRecord(record.data)),
+    exceptionsError: exceptions.error,
+    reloadExceptions: exceptions.reload,
+    allowed: [
+      ...(open ? ["resolve-exception"] : []),
+      ...(["assigned", "confirmed", "en_route", "arrived"].includes(status) ? ["start"] : []),
+      ...(status === "started" ? ["complete"] : []),
+    ],
   };
 }
 

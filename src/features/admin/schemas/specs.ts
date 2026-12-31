@@ -135,6 +135,23 @@ const vendorFields: FieldSpec[] = [
 export const reasonFields: FieldSpec[] = [{ name: "reason", label: "Reason", type: "textarea" }];
 export const requiredReasonFields: FieldSpec[] = [{ name: "reason", label: "Reason", type: "textarea", required: true }];
 
+/** POST /admin/bookings/{reference}/trip/start: an admin override. */
+export const startTripFields: FieldSpec[] = [
+  { name: "reason", label: "Reason", type: "textarea", required: true, hint: "This starts the trip in place of the driver." },
+];
+
+/** POST /admin/bookings/{reference}/trip/complete: an admin override. Only the reason is required. */
+export const completeTripFields: FieldSpec[] = [
+  { name: "odometerKm", label: "Odometer at the end (km)", type: "number" },
+  { name: "actualKm", label: "Distance travelled (km)", type: "number", hint: "Used when there are no odometer readings." },
+  { name: "waitingMinutes", label: "Waiting minutes", type: "number" },
+  { name: "toll", label: "Toll paid (Rs)", type: "number" },
+  { name: "parking", label: "Parking paid (Rs)", type: "number" },
+  { name: "otherExpenses", label: "Other expenses (Rs)", type: "number" },
+  { name: "notes", label: "Notes", type: "textarea" },
+  { name: "reason", label: "Reason", type: "textarea", required: true, hint: "This completes the trip in place of the driver." },
+];
+
 const vendorBankFields: FieldSpec[] = [
   { name: "accountHolderName", label: "Account holder name", type: "text", group: "Bank details (optional)", hint: "For bank details, fill the holder name, account number and IFSC." },
   { name: "accountNumber", label: "Account number", type: "text" },

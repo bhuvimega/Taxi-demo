@@ -24,6 +24,9 @@ export const BOOKING_STATUSES = [
 ] as const;
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
+/** A trip's life, as GET /admin/trips filters it. */
+export const TRIP_STATUSES = ["assigned", "confirmed", "en_route", "arrived", "started", "completed", "cancelled"] as const;
+
 export const PAYMENT_STATUSES = ["initiated", "paid", "failed", "refunded", "partially_refunded"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
