@@ -10,7 +10,7 @@ import { useAuthStatus } from "@/shared/auth/token-store";
 import { isObj, pick, str } from "@/shared/utils/pick";
 import { vendorMutations, vendorQueries } from "../api/vendor.queries";
 import { driverSpec } from "../schemas/driver-specs";
-import { driverBody, driverRow, driverRows, driverView, lastFour, licenceWarning, linkedVehicles } from "../utils/driver";
+import { driverBody, driverRow, driverRows, driverView, lastFour, licenceWarning, linkedVehicles, type LinkedVehicle } from "../utils/driver";
 
 /** The city choices (the vendor's own cities; `current` stays listed when editing) and the vendor's vehicles. */
 function useDriverChoices(current?: unknown) {
@@ -64,7 +64,8 @@ export function useVendorDriver(id: string) {
   const deactivate = useMutation(vendorMutations.deactivateDriver(id));
   const link = useMutation(vendorMutations.linkVehicle(id));
   const unlink = useMutation(vendorMutations.unlinkVehicle(id));
-  const [action, setAction] = useState<"edit" | "deactivate" | "link" | null>(null);
+  const [action, setAction] = useState<"edit" | "deactivate" | "link" | "unlink" | null>(null);
+  const [unlinkTarget, setUnlinkTarget] = useState<LinkedVehicle | null>(null);
   const status = str(data.status) ?? "";
   const fields = driverSpec(cities, { licenseNumber: lastFour(data.licenseNumber), govIdNumber: lastFour(data.govIdNumber) });
   const linked = linkedVehicles(data, vehicles);
@@ -85,6 +86,7 @@ export function useVendorDriver(id: string) {
     reason: str(pick(data, ["statusReason", "rejectionReason", "suspensionReason"])),
     warning: licenceWarning(data.licenseExpiry),
     deactivated: status === "deactivated",
+    active: status === "active",
     fields,
     formLoading,
     row,
@@ -107,7 +109,17 @@ export function useVendorDriver(id: string) {
     },
     deactivate: async (payload: Row) => deactivate.mutateAsync(payload),
     link: async (payload: Row) => link.mutateAsync(payload),
-    unlink: (vehicleId: string) => unlink.mutate(vehicleId),
+    unlinkTarget,
+    askUnlink: (vehicle: LinkedVehicle) => {
+      unlink.reset();
+      setUnlinkTarget(vehicle);
+      setAction("unlink");
+    },
+    /** The dialog closes first, so it cannot be confirmed twice. */
+    unlink: () => {
+      setAction(null);
+      if (unlinkTarget) unlink.mutate(unlinkTarget.id);
+    },
     unlinking: unlink.isPending,
     unlinkError: unlink.isError ? errorMessage(unlink.error) : "",
   };

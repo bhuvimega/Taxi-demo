@@ -35,12 +35,18 @@ const FIELDS: [string, string[], (v: unknown) => string][] = [
   ["Fare", ["fareTotal", "fare.total", "totalAmount", "total", "fare"], money],
 ];
 
-/** Internal ids mean nothing to a reader, and the vendor knows who they are. */
-function withoutIds(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(withoutIds);
+/** Ids, map coordinates, image addresses and the vehicle category's own settings (its name has a line of its own). */
+const TECHNICAL = /^(id|uuid|vendor|vehicleCategory|lat|lng|lon|latitude|longitude|coordinates|coords|geo|geometry)$|(Id|Ids|Lat|Lng|Latitude|Longitude)$|([Ii]mage|[Pp]hoto|[Tt]humbnail)/;
+
+/** Technical fields mean nothing to a reader. A group with nothing left in it is left out too. */
+function withoutTechnical(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutTechnical);
   if (!isObj(value)) return value;
   return Object.fromEntries(
-    Object.entries(value).filter(([key]) => !/^id$|Ids?$|^vendor$/.test(key)).map(([key, v]) => [key, withoutIds(v)]),
+    Object.entries(value)
+      .filter(([key]) => !TECHNICAL.test(key))
+      .map(([key, v]) => [key, withoutTechnical(v)] as const)
+      .filter(([, v]) => !isObj(v) || Object.keys(v).length > 0),
   );
 }
 
@@ -116,7 +122,7 @@ export function readOffer(data: unknown): Offer {
     offeredAt: Date.parse(offeredAt ?? "") || 0,
     lines,
     deadline: Number.isFinite(deadline) ? deadline : null,
-    rest: withoutIds(Object.fromEntries(Object.entries(record).filter(([key]) => !used.has(key)))) as Row,
+    rest: withoutTechnical(Object.fromEntries(Object.entries(record).filter(([key]) => !used.has(key)))) as Row,
   };
 }
 

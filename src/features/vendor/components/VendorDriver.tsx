@@ -63,13 +63,16 @@ export default function VendorDriver({ id }: { id: string }) {
             <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="font-semibold">Vehicles</h2>
               {!v.deactivated && (
-                <Button size="none" className="h-11 rounded-xl px-5" disabled={v.vehiclesLoading || v.unlinking || !v.canLink} onClick={() => v.open("link")}>
+                <Button size="none" className="h-11 rounded-xl px-5" disabled={v.vehiclesLoading || v.unlinking || !v.active || !v.canLink} onClick={() => v.open("link")}>
                   Link a vehicle
                 </Button>
               )}
             </div>
             <FormError className="mb-3">{v.vehiclesError || v.unlinkError}</FormError>
-            {!v.deactivated && !v.vehiclesLoading && !v.vehiclesError && !v.canLink && (
+            {!v.deactivated && !v.active && (
+              <p className="mb-3 text-sm text-muted-foreground">Vehicles can be linked only when the driver is Active.</p>
+            )}
+            {v.active && !v.vehiclesLoading && !v.vehiclesError && !v.canLink && (
               <p className="mb-3 text-sm text-muted-foreground">No other active vehicle to link.</p>
             )}
             {v.linked.length === 0 ? (
@@ -81,7 +84,7 @@ export default function VendorDriver({ id }: { id: string }) {
                 {v.linked.map((vehicle) => (
                   <li key={vehicle.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <span className="min-w-0 break-words text-sm font-semibold">{vehicle.label}</span>
-                    <Button size="none" className="h-11 shrink-0 rounded-xl px-5" disabled={v.unlinking} onClick={() => v.unlink(vehicle.id)}>
+                    <Button size="none" className="h-11 shrink-0 rounded-xl px-5" disabled={v.unlinking} onClick={() => v.askUnlink(vehicle)}>
                       Unlink
                     </Button>
                   </li>
@@ -110,6 +113,20 @@ export default function VendorDriver({ id }: { id: string }) {
       {v.action === "link" && (
         <AdminModal title={`Link a vehicle: ${v.name}`} onClose={v.close}>
           <EntityForm spec={v.linkFields} submitLabel="Link vehicle" onSubmit={v.link} onDone={v.close} onCancel={v.close} />
+        </AdminModal>
+      )}
+
+      {v.action === "unlink" && v.unlinkTarget && (
+        <AdminModal title="Unlink vehicle" onClose={v.close}>
+          <p className="break-words text-sm text-muted-foreground">Unlink {v.unlinkTarget.label} from {v.name}?</p>
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row-reverse">
+            <Button size="none" className="h-11 w-full rounded-xl px-6 sm:w-auto" onClick={v.unlink}>
+              Confirm
+            </Button>
+            <Button size="none" className="h-11 w-full rounded-xl bg-muted px-6 text-foreground hover:bg-muted/70 sm:w-auto" onClick={v.close}>
+              Cancel
+            </Button>
+          </div>
         </AdminModal>
       )}
 

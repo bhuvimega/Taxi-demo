@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CarFront, IdCard, Inbox, UserCheck } from "lucide-react";
+import { ButtonLink } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { statusTone } from "@/features/admin/components/DataTable";
@@ -25,9 +26,9 @@ function StatusCard({ v }: { v: ReturnType<typeof useVendorProfile> }) {
       </div>
       {v.notice && <p className={`mt-3 text-sm font-semibold break-words ${v.stopped ? "text-destructive" : ""}`}>{v.notice}</p>}
       {v.status && v.status !== "active" && <p className="mt-1 text-sm text-muted-foreground">Bookings arrive only when your account is Active.</p>}
-      <Link href="/vendor/details" className="link-muted mt-1 inline-flex min-h-11 items-center text-sm">
+      <ButtonLink href="/vendor/details" size="none" className="mt-3 h-11 w-full rounded-xl px-5 sm:w-auto">
         Vendor details
-      </Link>
+      </ButtonLink>
     </section>
   );
 }
