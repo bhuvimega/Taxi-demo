@@ -9,4 +9,7 @@ export type CreateBookingInput = {
   passengerMobile?: string;
   passengerEmail?: string;
   specialNotes?: string;
+  couponCodes?: string[];
 };
+
+export type CheckCouponsInput = { quoteId: string; vehicleCategoryId: string; codes: string[] };

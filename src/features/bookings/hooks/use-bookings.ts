@@ -17,5 +17,7 @@ export const useReschedulePreview = (reference: string, times: RescheduleTimes |
 export const useEditBooking = (reference: string) => useMutation(bookingMutations.edit(reference));
 export const useRescheduleBooking = (reference: string) => useMutation(bookingMutations.reschedule(reference));
 export const useCancellationPolicies = () => useQuery(bookingQueries.policies());
+export const useCouponOffers = () => useQuery(bookingQueries.offers());
+export const useCheckCoupon = () => useMutation(bookingMutations.checkCoupons());
 export const useCreateBooking = () => useMutation(bookingMutations.create());
 export const useCancelBooking = (reference: string) => useMutation(bookingMutations.cancel(reference));

@@ -2,16 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import { CancellationRules } from "./CancellationRules";
+import { CouponBox } from "./CouponBox";
 import { usePassengerForm } from "../hooks/use-passenger-form";
 import Link from "next/link";
 import { Button, ButtonLink } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { Checkbox, TextArea, TextInput } from "@/components/form";
 import { siteConfig } from "@/config/site";
+import { rupeesExact } from "@/shared/utils/format-currency";
 
 /** Creates the booking from a quote. The server decides the fare and the reference. `total` is only shown (phone bar). */
 export default function PassengerForm({ quoteId, vehicleCategoryId, total, serviceType }: { quoteId: string; vehicleCategoryId: string; total: string; serviceType?: string | null }) {
-  const { control, submit, busy, notice, next } = usePassengerForm(quoteId, vehicleCategoryId);
+  const { control, submit, busy, notice, next, coupon, couponBlocked } = usePassengerForm(quoteId, vehicleCategoryId);
   const noticeRef = useRef<HTMLDivElement>(null);
 
   // Phones: leaves room for the fixed bar. Removed when the page is left (also when Next keeps it hidden).
@@ -46,6 +48,7 @@ export default function PassengerForm({ quoteId, vehicleCategoryId, total, servi
           className="sm:col-span-2"
         />
       </div>
+      <CouponBox coupon={coupon} />
       <div className="rounded-xl bg-muted p-4 text-sm">
         <h3 className="font-semibold">Cancellation policy</h3>
         <CancellationRules serviceType={serviceType} />
@@ -68,6 +71,11 @@ export default function PassengerForm({ quoteId, vehicleCategoryId, total, servi
       {notice && (
         <div ref={noticeRef}>
           <FormError>{notice}</FormError>
+          {couponBlocked && (
+            <Button size="none" className="mt-3 h-11 w-full rounded-lg px-6 text-sm sm:w-auto" onClick={coupon.remove}>
+              Remove code
+            </Button>
+          )}
           {next && (
             <ButtonLink
               href={next === "trips" ? siteConfig.routes.myTrips : siteConfig.routes.booking}
@@ -83,10 +91,10 @@ export default function PassengerForm({ quoteId, vehicleCategoryId, total, servi
       {/* The one submit button. On phones its box is a fixed bar with the total. */}
       <div className="action-bar max-md:mb-0">
         <span className="shrink-0 md:hidden">
-          <span className="block text-xs text-muted-foreground">Total</span>
-          <span className="block text-lg font-extrabold text-brand-text">{total}</span>
+          <span className="block text-xs text-muted-foreground">{coupon.applied && coupon.applied.total === null ? "Before coupon" : "Total"}</span>
+          <span className="block text-lg font-extrabold text-brand-text">{coupon.applied && coupon.applied.total !== null ? rupeesExact(coupon.applied.total) : total}</span>
         </span>
-        <Button type="submit" size="cta" loading={busy} loadingText="Booking..." className="max-md:min-w-0 max-md:flex-1 max-md:whitespace-normal max-md:px-3 max-md:leading-tight">
+        <Button type="submit" size="cta" loading={busy} disabled={coupon.checking} loadingText="Booking..." className="max-md:min-w-0 max-md:flex-1 max-md:whitespace-normal max-md:px-3 max-md:leading-tight">
           Confirm booking and pay
         </Button>
       </div>

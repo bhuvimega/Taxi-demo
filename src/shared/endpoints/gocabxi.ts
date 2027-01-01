@@ -50,6 +50,10 @@ export const GOCABXI_API = {
     logoutAll: "/auth/logout-all",
     me: "/auth/me",
   },
+  coupons: {
+    offers: "/coupons/offers", // public
+    check: "/coupons/check", // POST { quoteId, vehicleCategoryId, codes }
+  },
   bookings: {
     list: "/bookings", // ?filter=upcoming|completed|cancelled
     create: "/bookings", // send an Idempotency-Key header

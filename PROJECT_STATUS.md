@@ -84,9 +84,10 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 - **Polish batch 2 (S2)** — "Auto dispatch" is disabled like "Offer to vendor"; the customer fare card reads "Quoted fare" when the header shows the final fare; My Trips cards show the final total only if the list answer already carries it (NOT CONFIRMED that it does); "Customers" is hidden from the admin menu (the page and route stay). Committed. Tested with mocked data only.
 - **Admin coupons (C1)** — Coupons page: list with status and search (applied on Search), create and edit (routes are shown, not edited; an emptied description, maximum discount, limit or end date is cleared), details with redemptions, and pause, activate and delete, each confirmed first. Committed. Response field names are NOT CONFIRMED; tested with mocked data only.
 - **No second create after an unclear result (C1b)** — after a server error or no answer on "New coupon", the form closes and "Add new" is hidden until the list is refreshed; a refusal (400, 409) keeps the form for another save. Edit is unchanged. Committed. Tested with mocked data only.
+- **Customer coupons (C2)** — booking page: offers list, one coupon code with Apply and Remove, the API's discount and total, and the code sent with the booking (a changed booking gets a new Idempotency-Key). Not committed. Response field names are NOT CONFIRMED; tested with mocked data only.
 
 ### IN PROGRESS
-- **Uncommitted:** the other project documents and `artifacts/`.
+- **Uncommitted:** C2 customer coupons, the other project documents and `artifacts/`.
 
 ### PENDING (waiting on backend endpoints / content)
 - **Admin modules not yet wired** — `customers`, `users`, `cms`, `audit-logs` are empty-state pages marked `// TODO: connect the API when the endpoint is available.`
@@ -117,7 +118,7 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 **NEEDS FIXING / PENDING** — no test framework or test files; the only "tests" referenced in docs were one-off logic checks that are not in the repo. Verification today was type-check + production build + lint.
 
 ## 9. Current development progress & recommended next task
-**Currently being developed:** nothing; customer coupons (C2) is not started. Admin coupons (C1, C1b), polish batches 1 and 2 (S1, S2), customer pay balance (A18c), reschedule and edit booking (R1), admin settlements (A20), admin refunds (A19), admin billing (A18), payment and quote handling (P1), admin trips (A17) and driver trip actions (D3) are committed.
+**Currently being developed:** customer coupons (C2), not committed and waiting for approval. Admin coupons (C1, C1b), polish batches 1 and 2 (S1, S2), customer pay balance (A18c), reschedule and edit booking (R1), admin settlements (A20), admin refunds (A19), admin billing (A18), payment and quote handling (P1), admin trips (A17) and driver trip actions (D3) are committed.
 
 **Next:** test the admin trips screens and the vendor and driver portals with real accounts (and correct the guessed field names and statuses).
 

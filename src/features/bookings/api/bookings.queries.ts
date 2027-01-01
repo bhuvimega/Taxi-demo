@@ -6,10 +6,11 @@ import { readBooking, readList } from "../utils/read-booking";
 import { readCharge } from "../utils/cancellation";
 import { readInvoice } from "../utils/read-invoice";
 import { readChanges } from "../utils/reschedule";
+import { readOffers } from "../utils/read-coupon";
 import { readFinalFare, readPayments } from "../utils/read-final-fare";
-import type { CreateBookingInput, TripFilter } from "../types/booking.types";
+import type { CheckCouponsInput, CreateBookingInput, TripFilter } from "../types/booking.types";
 import type { RescheduleBody, RescheduleTimes } from "../schemas/reschedule.schema";
-import { cancelBooking, createBooking, editBooking, getBooking, getCancellationCharge, getFinalFare, getInvoice, getReschedule, listBookings, listCancellationPolicies, listChanges, listPayments, rescheduleBooking } from "./bookings.service";
+import { cancelBooking, checkCoupons, createBooking, editBooking, getBooking, getCancellationCharge, getFinalFare, getInvoice, getReschedule, listBookings, listCancellationPolicies, listChanges, listCouponOffers, listPayments, rescheduleBooking } from "./bookings.service";
 
 export const bookingQueries = {
   /** The customer's trips for one tab, already read into LiveBooking objects. */
@@ -81,6 +82,14 @@ export const bookingQueries = {
       staleTime: 0,
     }),
 
+  /** The coupons on offer. */
+  offers: () =>
+    queryOptions({
+      queryKey: queryKeys.coupons.offers(),
+      queryFn: ({ signal }) => listCouponOffers(signal),
+      select: readOffers,
+    }),
+
   /** The public cancellation policies, as the API sends them. */
   policies: () =>
     queryOptions({
@@ -95,6 +104,12 @@ export const bookingMutations = {
       mutationFn: ({ input, idempotencyKey }: { input: CreateBookingInput; idempotencyKey: string }) =>
         createBooking(input, idempotencyKey),
       meta: { invalidates: [queryKeys.bookings.lists()] },
+    }),
+
+  /** Asks whether a code can be used on a quote. Changes nothing. */
+  checkCoupons: () =>
+    mutationOptions({
+      mutationFn: (input: CheckCouponsInput) => checkCoupons(input),
     }),
 
   edit: (reference: string) =>

@@ -51,7 +51,7 @@ export function TripSummary({ option: o, trip }: { option: QuoteOption; trip: Qu
 }
 
 /** The price: every fare line, subtotal, discount, GST and the total, with the fare and inclusions sections. Stays in view beside the form on laptops. */
-export function FareSummary({ option: o }: { option: QuoteOption }) {
+export function FareSummary({ option: o, total }: { option: QuoteOption; total?: ReactNode }) {
   const price = o.total ?? o.fare;
   return (
     <aside className="panel p-5 sm:p-6 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto" aria-labelledby="fare-heading">
@@ -59,10 +59,12 @@ export function FareSummary({ option: o }: { option: QuoteOption }) {
       <div className="mt-2">
         <FareLines option={o} total={false} />
       </div>
-      <div className="mt-3 flex items-baseline justify-between gap-4 rounded-xl bg-brand-light px-4 py-3">
-        <span className="text-sm font-semibold">Total payable</span>
-        <span className="text-2xl font-extrabold text-brand-text">{rupees(price)}</span>
-      </div>
+      {total ?? (
+        <div className="mt-3 flex items-baseline justify-between gap-4 rounded-xl bg-brand-light px-4 py-3">
+          <span className="text-sm font-semibold">Total payable</span>
+          <span className="text-2xl font-extrabold text-brand-text">{rupees(price)}</span>
+        </div>
+      )}
       <div className="mt-4">
         <Inclusions option={o} />
       </div>

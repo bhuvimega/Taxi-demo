@@ -38,6 +38,11 @@ export const queryKeys = {
     reschedule: (reference: string, times: object | null, staff: boolean) => [...queryKeys.bookings.all, "reschedule", reference, times, staff] as const,
   },
 
+  coupons: {
+    all: ["coupons"] as const,
+    offers: () => [...queryKeys.coupons.all, "offers"] as const,
+  },
+
   cancellationPolicies: {
     all: ["cancellation-policies"] as const,
     list: () => [...queryKeys.cancellationPolicies.all, "list"] as const,

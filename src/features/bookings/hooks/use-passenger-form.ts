@@ -7,9 +7,13 @@ import { useForm } from "react-hook-form";
 import { errorMessage, isApiError } from "@/shared/api/api-error";
 import { isObj } from "@/shared/utils/pick";
 import { useCreateBooking } from "./use-bookings";
+import { useCoupon } from "./use-coupon";
 import { passengerSchema, toBookingInput, type PassengerValues } from "../schemas/passenger.schema";
 import { forgetIdempotencyKey, idempotencyKeyFor, isDefiniteRefusal } from "../utils/idempotency";
 import { codeMessage, errorCode, readBooking } from "../utils/read-booking";
+
+/** A refusal that is about the coupon, going by the API's code or words. */
+const ABOUT_COUPON = /coupon|promo|discount code/i;
 
 /** Creates the booking from a quote (with a retry-safe Idempotency-Key), then opens the payment page. */
 export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
@@ -18,6 +22,8 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
   const [notice, setNotice] = useState("");
   // The way out offered under a failed booking: "trips" when it may exist, "search" when it was refused.
   const [next, setNext] = useState<"trips" | "search" | null>(null);
+  const coupon = useCoupon(quoteId, vehicleCategoryId);
+  const [blocked, setBlocked] = useState(""); // the code the failure below is about
 
   const form = useForm<PassengerValues>({
     resolver: zodResolver(passengerSchema),
@@ -27,7 +33,10 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
   async function createBooking(values: PassengerValues) {
     setNotice("");
     setNext(null);
-    const input = toBookingInput(quoteId, vehicleCategoryId, values);
+    setBlocked("");
+    const code = coupon.applied?.code;
+    // Only an accepted code is sent. It is part of the request, so adding or removing it gives a new Idempotency-Key.
+    const input = { ...toBookingInput(quoteId, vehicleCategoryId, values), ...(code ? { couponCodes: [code] } : {}) };
     try {
       // The same signed-in customer + quote + car + details always get the same key (see utils/idempotency.ts).
       const idempotencyKey = await idempotencyKeyFor(quoteId, vehicleCategoryId, input);
@@ -43,6 +52,12 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
       // May be booked: conflict, server error, timeout (408) or no answer at all (status 0).
       const maybeBooked = isApiError(e) && (e.status === 0 || e.status === 408 || e.status === 409 || e.status >= 500);
       if (isApiError(e)) setNext(maybeBooked ? "trips" : "search");
+      // The coupon was the problem: say so in the API's words and offer to book without it.
+      if (code && isApiError(e) && e.status >= 400 && e.status < 500 && ABOUT_COUPON.test(`${errorCode(e) ?? ""} ${e.message}`)) {
+        setBlocked(code);
+        setNext(null);
+        return setNotice(errorMessage(e));
+      }
       setNotice(
         isApiError(e) && e.status === 409
           ? "This booking may already exist. Please check My Trips before trying again."
@@ -59,7 +74,10 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
     control: form.control,
     submit: form.handleSubmit(createBooking),
     busy: create.isPending,
-    notice,
+    // A coupon failure is no longer shown once that code has been removed or replaced.
+    notice: blocked && coupon.applied?.code !== blocked ? "" : notice,
     next,
+    coupon,
+    couponBlocked: blocked !== "" && coupon.applied?.code === blocked,
   };
 }

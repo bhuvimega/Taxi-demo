@@ -3,7 +3,7 @@
 // Returns the API's raw answers. Hooks shape them for screens (see bookings.queries.ts).
 import { gocabxi } from "@/shared/api/gocabxi-client";
 import { GOCABXI_API } from "@/shared/endpoints";
-import type { CreateBookingInput, TripFilter } from "../types/booking.types";
+import type { CheckCouponsInput, CreateBookingInput, TripFilter } from "../types/booking.types";
 import type { RescheduleBody, RescheduleTimes } from "../schemas/reschedule.schema";
 
 const E = GOCABXI_API.bookings;
@@ -13,6 +13,13 @@ export const listBookings = (filter: TripFilter, signal?: AbortSignal) =>
 
 export const getBooking = (reference: string, signal?: AbortSignal) =>
   gocabxi.get<unknown>(E.one(reference), { signal });
+
+/** The coupons on offer: public. */
+export const listCouponOffers = (signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.coupons.offers, { scope: "none", signal });
+
+export const checkCoupons = (input: CheckCouponsInput) =>
+  gocabxi.post<unknown>(GOCABXI_API.coupons.check, input);
 
 /**
  * One unique `idempotencyKey` per booking attempt: if the customer double-clicks or retries,
