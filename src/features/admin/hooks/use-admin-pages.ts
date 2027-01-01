@@ -317,6 +317,16 @@ export function useAdminEnquiries() {
   };
 }
 
+/** The trips on the road, read again every 30 seconds while the tab is visible. */
+export function useAdminLiveTrips() {
+  return useQuery({ ...adminQueries.liveTrips(), refetchInterval: 30_000 });
+}
+
+/** One trip's tracking. Read only when asked (refetch), never by itself, and not kept for a later visit. */
+export function useAdminTripRoute(reference: string) {
+  return useQuery({ ...adminQueries.tripRoute(reference), enabled: false, gcTime: 0 });
+}
+
 /** Admin ratings: the filters apply on Search and are sent to the API. Days are whole days in India. */
 export function useAdminRatings() {
   const none = { maxStars: "", hidden: "", vendorId: "", driverId: "", from: "", to: "" };

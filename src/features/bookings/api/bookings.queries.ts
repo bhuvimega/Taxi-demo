@@ -9,10 +9,11 @@ import { readChanges } from "../utils/reschedule";
 import { readOffers } from "../utils/read-coupon";
 import { readFinalFare, readPayments } from "../utils/read-final-fare";
 import { readOptions, readRating } from "../utils/rating";
+import { readTracking } from "@/features/tracking/utils/live";
 import { isApiError } from "@/shared/api/api-error";
 import type { CheckCouponsInput, CreateBookingInput, TripFilter } from "../types/booking.types";
 import type { RescheduleBody, RescheduleTimes } from "../schemas/reschedule.schema";
-import { cancelBooking, checkCoupons, createBooking, editBooking, getBooking, getCancellationCharge, getFinalFare, getInvoice, getReschedule, listBookings, listCancellationPolicies, listChanges, listCouponOffers, listPayments, rescheduleBooking, getRating, getRatingOptions, saveRating } from "./bookings.service";
+import { cancelBooking, checkCoupons, createBooking, editBooking, getBooking, getCancellationCharge, getFinalFare, getInvoice, getReschedule, listBookings, listCancellationPolicies, listChanges, listCouponOffers, listPayments, rescheduleBooking, getRating, getRatingOptions, saveRating, getTracking } from "./bookings.service";
 
 export const bookingQueries = {
   /** The customer's trips for one tab, already read into LiveBooking objects. */
@@ -64,6 +65,14 @@ export const bookingQueries = {
       queryKey: queryKeys.bookings.changes(reference),
       queryFn: ({ signal }) => listChanges(reference, signal),
       select: readChanges,
+    }),
+
+  /** Where the car is. An answer that cannot be read counts as a failure. */
+  tracking: (reference: string) =>
+    queryOptions({
+      queryKey: queryKeys.bookings.tracking(reference),
+      queryFn: async ({ signal }) => readTracking(await getTracking(reference, signal)),
+      staleTime: 0,
     }),
 
   /** The fare after the trip. Asked again on every visit, because a balance can be paid elsewhere. */

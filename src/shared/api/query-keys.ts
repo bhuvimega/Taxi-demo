@@ -40,6 +40,7 @@ export const queryKeys = {
     finalFare: (reference: string) => [...queryKeys.bookings.detail(reference), "final-fare"] as const,
     payments: (reference: string) => [...queryKeys.bookings.detail(reference), "payments"] as const,
     rating: (reference: string) => [...queryKeys.bookings.detail(reference), "rating"] as const,
+    tracking: (reference: string) => [...queryKeys.bookings.detail(reference), "tracking"] as const,
     ratingOptions: () => [...queryKeys.bookings.all, "rating-options"] as const,
     // Not under detail(): a saved reschedule must not ask for its own preview again.
     reschedule: (reference: string, times: object | null, staff: boolean) => [...queryKeys.bookings.all, "reschedule", reference, times, staff] as const,
@@ -77,6 +78,7 @@ export const queryKeys = {
     earnings: (status: string) => [...queryKeys.vendor.all, "earnings", status] as const,
     ratings: (driverId: string) => [...queryKeys.vendor.all, "ratings", driverId] as const,
     report: (name: string, range: object) => [...queryKeys.vendor.all, "report", name, range] as const,
+    live: () => [...queryKeys.vendor.all, "live-trips"] as const,
     settlements: () => [...queryKeys.vendor.all, "settlements"] as const,
     settlement: (reference: string) => [...queryKeys.vendor.settlements(), reference] as const,
   },

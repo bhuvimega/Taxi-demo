@@ -30,6 +30,7 @@ export const GOCABXI_API = {
     settlements: "/vendor/settlements",
     settlement: (reference: string) => `/vendor/settlements/${enc(reference)}`,
     ratings: "/vendor/ratings", // ?driverId=
+    liveTracking: "/vendor/tracking/live", // {total, noSignal, trips}
     dashboard: "/vendor/dashboard", // ?from=&to= (Indian dates, included)
     driverReport: "/vendor/reports/drivers", // ?from=&to=
     performanceReport: "/vendor/reports/performance", // ?from=&to=
@@ -80,6 +81,7 @@ export const GOCABXI_API = {
     changes: (reference: string) => `/bookings/${enc(reference)}/changes`,
     cancel: (reference: string) => `/bookings/${enc(reference)}/cancel`,
     payments: (reference: string) => `/bookings/${enc(reference)}/payments`, // POST creates the Razorpay order, GET lists the payments
+    tracking: (reference: string) => `/bookings/${enc(reference)}/tracking`, // where the car is while the trip is on
     finalFare: (reference: string) => `/bookings/${enc(reference)}/final-fare`, // after the trip: total, paid and balance
     cancellation: (reference: string) => `/bookings/${enc(reference)}/cancellation`, // what cancelling now would cost
     invoice: (reference: string) => `/bookings/${enc(reference)}/invoice`,
@@ -104,6 +106,8 @@ export const GOCABXI_API = {
     ticketAction: (number: string, action: string) => `/admin/support/tickets/${enc(number)}/${action}`, // POST messages|assign|resolve|close|reopen|escalate
     reschedule: (reference: string) => `/admin/bookings/${enc(reference)}/reschedule`, // GET ?pickupAt=&returnAt= previews, POST { pickupAt, returnAt?, reason, keepFare? }
     changes: (reference: string) => `/admin/bookings/${enc(reference)}/changes`,
+    liveTracking: "/admin/tracking/live", // {total, noSignal, trips}
+    bookingTracking: (reference: string) => `/admin/bookings/${enc(reference)}/tracking`, // also after the trip, with the path
     enquiries: "/admin/enquiries", // ?type=&status=&q=&page=
     enquiry: (id: string) => `/admin/enquiries/${enc(id)}`, // PATCH { status?, notes? }
     settings: "/admin/settings", // used to confirm an admin login really has admin rights

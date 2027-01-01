@@ -1,5 +1,7 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
+import { readLiveTrips, readTripRoute } from "@/features/tracking/utils/live";
+import { GOCABXI_API } from "@/shared/endpoints";
 import type { QueryParams } from "@/shared/types/api.types";
 import { adminDelete, adminGet, adminLogin, adminPatch, adminPost, adminPut, healthGet } from "./admin.service";
 
@@ -11,6 +13,21 @@ export const adminQueries = {
     queryOptions({
       queryKey: queryKeys.admin.resource(path, query),
       queryFn: ({ signal }) => adminGet(path, query, signal),
+    }),
+
+  /** The trips on the road now. An answer that cannot be read counts as a failure. */
+  liveTrips: () =>
+    queryOptions({
+      queryKey: queryKeys.admin.resource(GOCABXI_API.admin.liveTracking),
+      queryFn: async ({ signal }) => readLiveTrips(await adminGet(GOCABXI_API.admin.liveTracking, undefined, signal)),
+      staleTime: 0,
+    }),
+
+  /** One trip's location and path. */
+  tripRoute: (reference: string) =>
+    queryOptions({
+      queryKey: queryKeys.admin.resource(GOCABXI_API.admin.bookingTracking(reference)),
+      queryFn: async ({ signal }) => readTripRoute(await adminGet(GOCABXI_API.admin.bookingTracking(reference), undefined, signal)),
     }),
 
   /** One health check. Always asked afresh, and a failure is shown at once (no retry, also when offline). */

@@ -10,6 +10,7 @@ import {
   deactivateVendorDriver,
   deactivateVendorVehicle,
   getVendorDriver,
+  getVendorLiveTrips,
   getVendorOffer,
   getVendorProfile,
   getVendorReport,
@@ -33,6 +34,7 @@ import {
   updateVendorProfile,
   updateVendorVehicle,
 } from "./vendor.service";
+import { readLiveTrips } from "@/features/tracking/utils/live";
 
 const REPORT_PATHS = {
   dashboard: GOCABXI_API.vendor.dashboard,
@@ -46,6 +48,13 @@ export const vendorQueries = {
     queryOptions({
       queryKey: queryKeys.vendor.report(name, range),
       queryFn: ({ signal }) => getVendorReport(REPORT_PATHS[name], range.from, range.to, signal),
+    }),
+
+  live: () =>
+    queryOptions({
+      queryKey: queryKeys.vendor.live(),
+      queryFn: async ({ signal }) => readLiveTrips(await getVendorLiveTrips(signal)),
+      staleTime: 0,
     }),
 
   profile: () =>

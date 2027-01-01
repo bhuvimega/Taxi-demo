@@ -8,6 +8,7 @@ import { useAdminTrip } from "@/features/admin";
 import { PageHeader } from "@/features/admin/components/PageHeader";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { RecordActions, type RecordAction } from "@/features/admin/components/RecordActions";
+import { TripRoute } from "@/features/admin/components/TripRoute";
 import { isObj } from "@/shared/utils/pick";
 
 /** POST /admin/bookings/{reference}/trip/<key>. Each one needs a reason. */
@@ -46,6 +47,8 @@ export default function Page({ params }: { params: Promise<{ reference: string }
           <div className="panel min-w-0 p-4 sm:p-6">
             <RecordView data={shown} />
           </div>
+
+          <TripRoute reference={reference} />
 
           {exceptionsError && <AdminError message={exceptionsError} onRetry={reloadExceptions} />}
 

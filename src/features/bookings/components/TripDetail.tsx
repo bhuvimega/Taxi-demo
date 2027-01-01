@@ -7,6 +7,8 @@ import { errorMessage } from "@/shared/api/api-error";
 import { statusTone } from "@/features/admin/components/DataTable";
 import { useFinalFare, useTripBooking } from "../hooks/use-bookings";
 import { TripInvoice } from "./TripInvoice";
+import { TripTracking } from "./TripTracking";
+import { TRACKED } from "@/features/tracking/utils/live";
 import { TripFinalFare } from "./TripFinalFare";
 import { TripPayments } from "./TripPayments";
 import { TripRating } from "./TripRating";
@@ -52,6 +54,8 @@ export default function TripDetail({ reference }: { reference: string }) {
   const b = q.data;
   /** Shown only here, and only while the API sends it. */
   const startCode = str(get(b.raw, "trip.startOtp")) ?? num(get(b.raw, "trip.startOtp"));
+
+  const tripStatus = str(get(b.raw, "trip.status")) ?? "";
 
   return (
     <div className="space-y-4">
@@ -123,6 +127,8 @@ export default function TripDetail({ reference }: { reference: string }) {
           <p className="text-sm text-muted-foreground">Give this code to your driver only when you are in the cab.</p>
         </section>
       )}
+
+      {TRACKED.includes(tripStatus) && <TripTracking reference={reference} tripStatus={tripStatus} />}
 
       {isCompleted(b.status) && <TripFinalFare reference={reference} />}
 

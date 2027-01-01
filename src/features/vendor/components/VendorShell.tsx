@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CarFront, ChartColumn, IdCard, Inbox, IndianRupee, LayoutDashboard, ReceiptText, Star, Store } from "lucide-react";
+import { CarFront, ChartColumn, IdCard, Inbox, IndianRupee, LayoutDashboard, Navigation, ReceiptText, Star, Store } from "lucide-react";
 import { AdminShell, type ShellNav } from "@/features/admin/components/AdminShell";
 import { logout } from "@/shared/auth";
 import { useNewOffersCount } from "../hooks/use-vendor-offers";
@@ -10,6 +10,7 @@ import { useNewOffersCount } from "../hooks/use-vendor-offers";
 const NAV: ShellNav[] = [
   { href: "/vendor", label: "Dashboard", short: "Home", icon: LayoutDashboard },
   { href: "/vendor/offers", label: "Offers", icon: Inbox },
+  { href: "/vendor/live-trips", label: "Live trips", short: "Live", icon: Navigation },
   { href: "/vendor/vehicles", label: "Vehicles", icon: CarFront },
   { href: "/vendor/drivers", label: "Drivers", icon: IdCard },
   { href: "/vendor/earnings", label: "Earnings", icon: IndianRupee },

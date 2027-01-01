@@ -46,6 +46,9 @@ export const rescheduleBooking = (reference: string, body: RescheduleBody) =>
 export const listChanges = (reference: string, signal?: AbortSignal) =>
   gocabxi.get<unknown>(E.changes(reference), { signal });
 
+export const getTracking = (reference: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(E.tracking(reference), { signal });
+
 export const getFinalFare = (reference: string, signal?: AbortSignal) =>
   gocabxi.get<unknown>(E.finalFare(reference), { signal });
 
