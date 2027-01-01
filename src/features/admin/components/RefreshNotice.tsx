@@ -8,10 +8,11 @@ type Props = {
   /** Rejects when the screen could not be brought up to date. */
   refresh: () => Promise<unknown>;
   onRefreshed: () => void;
+  label?: string;
 };
 
 /** Shown after a change that may or may not have been made: nothing more is offered until a refresh succeeds. */
-export function RefreshNotice({ message, refresh, onRefreshed }: Props) {
+export function RefreshNotice({ message, refresh, onRefreshed, label = "Refresh" }: Props) {
   const [failed, setFailed] = useState(false);
 
   return (
@@ -28,7 +29,7 @@ export function RefreshNotice({ message, refresh, onRefreshed }: Props) {
           refresh().then(onRefreshed, () => setFailed(true));
         }}
       >
-        Refresh
+        {label}
       </Button>
     </div>
   );

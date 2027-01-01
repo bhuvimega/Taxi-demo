@@ -162,6 +162,44 @@ const vendorFields: FieldSpec[] = [
   { name: "serviceTypes", label: "Trip types served", type: "multi", options: SERVICE_TYPES.map((v) => ({ value: v, label: pretty(v) })) },
 ];
 
+type CouponOptions = { value: string; label: string }[];
+
+/** CreateCouponDto / UpdateCouponDto, without the routes. Only the box of the chosen discount type is shown. */
+export function couponFields(editing: boolean, lists: { serviceTypeIds: CouponOptions; vehicleCategoryIds: CouponOptions; cityIds: CouponOptions }): FieldSpec[] {
+  const percent = { name: "discountType", value: "percent" };
+  return [
+    { name: "name", label: "Name", type: "text", required: true, hint: "e.g. ₹100 off your first ride" },
+    { name: "code", label: "Code", type: "text", hint: editing ? "Letters, digits, - or _." : "Letters, digits, - or _. Empty = made for you." },
+    { name: "description", label: "Description", type: "textarea" },
+    { name: "discountType", label: "Discount type", type: "select", required: true, options: opts("percent", "fixed").map((o) => ({ ...o, label: pretty(o.value) })) },
+    { name: "percent", label: "Percent off", type: "number", showWhen: percent },
+    { name: "maxDiscount", label: "Maximum discount (Rs)", type: "number", showWhen: percent, hint: "Empty = no cap." },
+    { name: "amount", label: "Amount off (Rs)", type: "number", showWhen: { name: "discountType", value: "fixed" } },
+    { name: "minFare", label: "Minimum fare (Rs)", type: "number", hint: "Before discount and GST." },
+    {
+      name: "customerEligibility",
+      label: "Who can use it",
+      type: "select",
+      required: true,
+      defaultValue: "all",
+      options: [
+        { value: "all", label: "All customers" },
+        { value: "new", label: "New customers (first booking)" },
+        { value: "existing", label: "Existing customers (travelled before)" },
+      ],
+    },
+    { name: "usageLimit", label: "Total use limit", type: "number", hint: "Empty = no limit." },
+    { name: "perCustomerLimit", label: "Uses per customer", type: "number", hint: editing ? "Empty = no limit." : "Empty = 1." },
+    { name: "startsAt", label: "Start date", type: "date", hint: editing ? undefined : "Empty = now." },
+    { name: "endsAt", label: "End date", type: "date", hint: "Empty = no end." },
+    { name: "stackable", label: "Can be combined with other stackable coupons", type: "bool" },
+    { name: "visible", label: "Show under Offers in the apps", type: "bool" },
+    { name: "serviceTypeIds", label: "Trip types", type: "multi", options: lists.serviceTypeIds, hint: "None ticked = all." },
+    { name: "vehicleCategoryIds", label: "Vehicle types", type: "multi", options: lists.vehicleCategoryIds, hint: "None ticked = all." },
+    { name: "cityIds", label: "Pickup cities", type: "multi", options: lists.cityIds, hint: "None ticked = all." },
+  ];
+}
+
 export const reasonFields: FieldSpec[] = [{ name: "reason", label: "Reason", type: "textarea" }];
 export const requiredReasonFields: FieldSpec[] = [{ name: "reason", label: "Reason", type: "textarea", required: true }];
 

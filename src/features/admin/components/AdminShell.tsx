@@ -27,6 +27,7 @@ import {
   ShieldCheck,
   Store,
   Tags,
+  TicketPercent,
   Undo2,
   UserCog,
   Users,
@@ -36,6 +37,9 @@ import {
 import { signOutAdmin as logout } from "../hooks/use-admin-forms";
 
 export type ShellNav = { href: string; label: string; short?: string; icon: LucideIcon; badge?: number };
+
+/** Left out of the menu while there is no API for them; the pages stay. Remove a path here to show it again. */
+const HIDDEN = ["/admin/customers"];
 
 const NAV: ShellNav[] = [
   { href: "/admin", label: "Dashboard", short: "Home", icon: LayoutDashboard },
@@ -51,6 +55,7 @@ const NAV: ShellNav[] = [
   { href: "/admin/credit-notes", label: "Credit notes", short: "Credits", icon: FileMinus },
   { href: "/admin/refunds", label: "Refunds", icon: Undo2 },
   { href: "/admin/settlements", label: "Settlements", icon: Wallet },
+  { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
   { href: "/admin/pricing", label: "Pricing rules", short: "Pricing", icon: Tags },
   { href: "/admin/preview", label: "Fare preview", icon: Calculator },
   { href: "/admin/cancellation-policies", label: "Cancellation", icon: Ban },
@@ -63,7 +68,7 @@ const NAV: ShellNav[] = [
   { href: "/admin/users", label: "Users", icon: UserCog },
   { href: "/admin/audit-logs", label: "Audit logs", short: "Audit", icon: ScrollText },
   { href: "/admin/health", label: "System health", short: "Health", icon: Activity },
-];
+].filter((n) => !HIDDEN.includes(n.href));
 
 // Phones show these as bottom tabs, the rest open from "More".
 const TABS = ["/admin", "/admin/bookings", "/admin/payments", "/admin/pricing"];

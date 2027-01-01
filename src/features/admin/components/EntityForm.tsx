@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
+import { useWatch } from "react-hook-form";
 import type { FieldSpec, Values } from "@/features/admin/schemas/form";
 import { cell } from "@/features/admin/utils/rows";
 import { useAdminQuery } from "../hooks/use-admin";
@@ -108,10 +109,11 @@ export function EntityForm({
     onSubmit,
     onDone,
   });
+  const values = useWatch({ control });
 
   return (
     <form onSubmit={submit} className="grid gap-x-4 gap-y-5 sm:grid-cols-2" noValidate>
-      {spec.map((f) => (
+      {spec.filter((f) => !f.showWhen || values[f.showWhen.name] === f.showWhen.value).map((f) => (
         <Fragment key={f.name}>
           {f.group && (
             <h3 className="border-b pb-2 pt-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">

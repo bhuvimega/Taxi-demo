@@ -15,6 +15,7 @@ type Props = {
   /** null = nothing to fill in: the confirmation shows at once. */
   spec: FieldSpec[] | null;
   path: string;
+  method?: "POST" | "DELETE";
   toBody?: (values: Row) => Row;
   /** What will happen, shown on the confirmation. */
   summary: (body: Row) => ReactNode;
@@ -28,10 +29,10 @@ type Props = {
 };
 
 /** No answer or a server error: nobody can tell whether the change was made. */
-const isUnsure = (e: ApiError) => e.status === 0 || e.status === 408 || e.status >= 500;
+export const isUnsure = (e: ApiError) => e.status === 0 || e.status === 408 || e.status >= 500;
 
-/** One settlement change: its fields (if any), then a confirmation, because it is about money. */
-export function SettlementAction({ title, spec, path, toBody, summary, confirmLabel, onClose, onDone, onRefused, onUnsure }: Props) {
+/** One settlement (or coupon) change: its fields (if any), then a confirmation, because it is about money. */
+export function SettlementAction({ title, spec, path, method = "POST", toBody, summary, confirmLabel, onClose, onDone, onRefused, onUnsure }: Props) {
   const save = useAdminSave();
   const [body, setBody] = useState<Row | null>(spec ? null : {}); // filled in and waiting to be confirmed
   const unsure = isApiError(save.error) && isUnsure(save.error);
@@ -42,7 +43,7 @@ export function SettlementAction({ title, spec, path, toBody, summary, confirmLa
 
   const confirm = () =>
     save.mutate(
-      { method: "POST", path, body: spec ? body : undefined },
+      { method, path, body: spec ? body : undefined },
       { onSuccess: onDone, onError: (e) => (isUnsure(e) ? onUnsure() : onRefused()) },
     );
 

@@ -35,6 +35,11 @@ function CompletedPrice({ reference, booked }: { reference: string; booked: numb
   );
 }
 
+/** With the final fare in the header, the booking's own fare is the quote. */
+function CompletedInfo({ reference, data }: { reference: string; data: unknown }) {
+  return <BookingInfo data={data} quoted={Boolean(useFinalFare(reference).data?.total)} />;
+}
+
 export default function TripDetail({ reference }: { reference: string }) {
   const q = useBooking(reference);
   const cancel = useCancelTrip(reference);
@@ -110,7 +115,7 @@ export default function TripDetail({ reference }: { reference: string }) {
 
       {b.status !== null && !canPay(b.status) && <TripInvoice reference={reference} />}
 
-      <BookingInfo data={b.raw} />
+      {isCompleted(b.status) ? <CompletedInfo reference={reference} data={b.raw} /> : <BookingInfo data={b.raw} />}
 
       <TripPayments reference={reference} />
 

@@ -86,5 +86,9 @@ export const GOCABXI_API = {
     settlements: "/admin/settlements", // GET ?vendorId=&status=, POST { vendorId, upTo?, notes? }
     settlement: (reference: string) => `/admin/settlements/${enc(reference)}`,
     settlementAction: (reference: string, action: "approve" | "paid" | "cancel") => `/admin/settlements/${enc(reference)}/${action}`, // POST
+    coupons: "/admin/coupons", // GET ?status=&q=, POST CreateCouponDto
+    coupon: (id: string) => `/admin/coupons/${enc(id)}`, // GET, PATCH, DELETE
+    couponRedemptions: (id: string) => `/admin/coupons/${enc(id)}/redemptions`,
+    couponAction: (id: string, action: "pause" | "activate") => `/admin/coupons/${enc(id)}/${action}`, // POST
   },
 } as const;

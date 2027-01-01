@@ -15,6 +15,8 @@ export type LiveBooking = {
   to: string | null;
   vehicle: string | null;
   total: number | null;
+  /** The total after the trip, when the answer carries it. NOT CONFIRMED that the trips list does. */
+  finalTotal: number | null;
   raw: unknown;
 };
 
@@ -28,6 +30,7 @@ export function readBooking(o: unknown): LiveBooking {
     to: str(pick(o, ["drop.address", "dropAddress", "dropLocation", "to", "drop.name"])),
     vehicle: str(pick(o, ["vehicleCategory.name", "vehicleCategoryName", "vehicle.name", "vehicle"])),
     total: num(pick(o, ["totalAmount", "total", "fare.total", "amount", "pricing.total", "price.total"])),
+    finalTotal: num(pick(o, ["finalFare.total", "finalFare.totalAmount", "finalTotal", "finalAmount", "finalFare"])),
     raw: o,
   };
 }

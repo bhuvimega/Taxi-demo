@@ -16,6 +16,7 @@ export type FieldSpec = {
   hint?: string;
   defaultValue?: string | boolean | string[];
   group?: string; // heading shown above the first field of a group
+  showWhen?: { name: string; value: string }; // shown only while that field has this value
 };
 
 export type Value = string | boolean | string[];

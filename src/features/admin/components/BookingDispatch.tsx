@@ -44,7 +44,7 @@ export function BookingDispatch({ path, ready, status }: { path: string; ready: 
       )}
 
       <div className="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:flex-wrap">
-        <Button size="none" className="h-11 rounded-xl px-5" disabled={d.busy} onClick={() => d.open("auto")}>
+        <Button size="none" className="h-11 rounded-xl px-5" disabled={d.busy || blocked.offer !== ""} onClick={() => d.open("auto")}>
           {d.autoBusy ? "Sending..." : "Auto dispatch"}
         </Button>
         <Button size="none" className="h-11 rounded-xl px-5" disabled={d.busy || blocked.offer !== ""} onClick={() => d.open("offer")}>

@@ -72,7 +72,7 @@ function leftover(v: unknown, path: string, used: Set<string>): unknown {
 }
 
 /** One booking as friendly sections: trip, vehicle, passenger, fare and booking info. Dates, money and status are formatted, never raw JSON. */
-export function BookingInfo({ data }: { data: unknown }) {
+export function BookingInfo({ data, quoted }: { data: unknown; quoted?: boolean }) {
   const used = new Set<string>(OPTION_USED);
   /** The first value found under these names. */
   const find = (paths: string[]) => {
@@ -154,7 +154,7 @@ export function BookingInfo({ data }: { data: unknown }) {
         {vehicle.length > 0 && <Section title="Vehicle" lines={vehicle} />}
         {passenger.length > 0 && <Section title="Passenger" lines={passenger} />}
         {hasFare && (
-          <Section title="Fare">
+          <Section title={quoted ? "Quoted fare" : "Fare"}>
             <div className="mt-1">
               <FareLines option={option} />
             </div>

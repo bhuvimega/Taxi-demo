@@ -1,9 +1,9 @@
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
 import type { QueryParams } from "@/shared/types/api.types";
-import { adminGet, adminLogin, adminPatch, adminPost, adminPut, healthGet } from "./admin.service";
+import { adminDelete, adminGet, adminLogin, adminPatch, adminPost, adminPut, healthGet } from "./admin.service";
 
-export type AdminSaveInput = { method: "POST" | "PATCH" | "PUT"; path: string; body: unknown };
+export type AdminSaveInput = { method: "POST" | "PATCH" | "PUT" | "DELETE"; path: string; body: unknown };
 
 export const adminQueries = {
   /** Any admin list or record, by its proxy path (e.g. "admin/cities") and optional filters. */
@@ -25,11 +25,11 @@ export const adminQueries = {
 };
 
 export const adminMutations = {
-  /** Create (POST), edit (PATCH) or replace (PUT) a record, then refresh every admin list. */
+  /** Create (POST), edit (PATCH), replace (PUT) or remove (DELETE) a record, then refresh every admin list. */
   save: () =>
     mutationOptions({
       mutationFn: ({ method, path, body }: AdminSaveInput) => {
-        const send = { POST: adminPost, PATCH: adminPatch, PUT: adminPut }[method];
+        const send = { POST: adminPost, PATCH: adminPatch, PUT: adminPut, DELETE: adminDelete }[method];
         return send(path, body);
       },
       meta: { invalidates: [queryKeys.admin.all] },

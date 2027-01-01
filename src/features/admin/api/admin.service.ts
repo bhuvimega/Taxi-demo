@@ -32,6 +32,9 @@ export const adminPut = (path: string, body: unknown) =>
 export const adminPatch = (path: string, body: unknown) =>
   gocabxi.patch<unknown>(path, body, { scope: "admin" });
 
+export const adminDelete = (path: string) =>
+  gocabxi.delete<unknown>(path, { scope: "admin" });
+
 /**
  * POST /auth/login with email/mobile + password, directly on the GoCabxi API.
  * Then asks the API itself whether this account may use admin calls (GET /admin/settings);

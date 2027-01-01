@@ -6,7 +6,8 @@ import LoadingState from "@/components/common/LoadingState";
 import { errorMessage } from "@/shared/api/api-error";
 import { useTripList } from "../hooks/use-trip-list";
 import { TRIP_FILTERS, type TripFilter } from "../types/booking.types";
-import { formatWhen, rupees, statusText, type LiveBooking } from "../utils/read-booking";
+import { formatWhen, isCompleted, rupees, statusText, type LiveBooking } from "../utils/read-booking";
+import { rupeesExact } from "@/shared/utils/format-currency";
 import { humanize } from "@/shared/utils/format-text";
 import { Button, ButtonLink } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
@@ -49,6 +50,8 @@ export default function TripList() {
 
 /** One trip as a list card. Also used for "Next trip" on the account Overview. */
 export function TripRow({ trip: t }: { trip: LiveBooking }) {
+  // Only from what the list already sent: no extra request per card.
+  const final = isCompleted(t.status) ? t.finalTotal : null;
   return (
     <li className="panel p-4 max-md:shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3 max-md:flex-col max-md:items-stretch">
@@ -59,7 +62,16 @@ export function TripRow({ trip: t }: { trip: LiveBooking }) {
         </div>
         <div className="text-right max-md:flex max-md:items-center max-md:justify-between max-md:gap-3">
           <Chip tone="soft">{statusText(t.status)}</Chip>
-          <p className="mt-1 font-bold max-md:mt-0 max-md:shrink-0 max-md:text-lg max-md:font-extrabold">{rupees(t.total)}</p>
+          <p className="mt-1 font-bold max-md:mt-0 max-md:shrink-0 max-md:text-lg max-md:font-extrabold">
+            {final === null ? (
+              rupees(t.total)
+            ) : (
+              <>
+                <span className="text-xs font-medium text-muted-foreground">Final fare</span>{" "}
+                {rupeesExact(final)}
+              </>
+            )}
+          </p>
         </div>
       </div>
       {t.reference && (

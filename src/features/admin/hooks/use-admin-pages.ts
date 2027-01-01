@@ -13,8 +13,9 @@ import { adminQueries } from "../api/admin.queries";
 import { initialValues } from "../schemas/form";
 import { healthSchema, readySchema } from "../schemas/health";
 import { groupByModule, rolePermissionsSchema } from "../schemas/role-permissions";
-import { vendorSpec } from "../schemas/specs";
-import { cell, type Row } from "../utils/rows";
+import { couponFields, vendorSpec } from "../schemas/specs";
+import { cell, pretty, type Row } from "../utils/rows";
+import { couponBody, couponList, couponRecord, couponRow, couponView, redemptionList, type CouponChoices } from "../utils/coupons";
 import { hasOpenException, tripRecord, tripRow, tripStatus, withoutSecrets } from "../utils/trip";
 import { withVehicleType } from "../utils/vehicle";
 import { vendorBody, vendorRow, vendorView } from "../utils/vendor";
@@ -237,6 +238,64 @@ export function useAdminSettlement(reference: string) {
   const vendors = useVendorChoices();
 
   return { ...record, ...settlementView(record.data, vendors.names), refresh: useAdminRefresh() };
+}
+
+/** The trip types, vehicle types and pickup cities a coupon can be limited to, as ids with their names. */
+function useCouponChoices(): CouponChoices {
+  const types = useAdminQuery("admin/service-types");
+  const vehicles = useAdminQuery("admin/vehicle-categories");
+  const cities = useAdminQuery("admin/cities");
+  const options = (rows: Row[]) => rows.map((r) => ({ value: String(r.id ?? r.key), label: str(r.name) ?? pretty(String(r.key ?? "")) }));
+  return { serviceTypeIds: options(types.rows), vehicleCategoryIds: options(vehicles.rows), cityIds: options(cities.rows) };
+}
+
+/** Admin coupons list: the status and search text apply on Search and are sent to the API; also the "Add new" form. */
+export function useAdminCoupons() {
+  const filters = useForm({ defaultValues: { status: "", q: "" } });
+  const [applied, setApplied] = useState({ status: "", q: "" });
+  const list = useAdminQuery(GOCABXI_API.admin.coupons, applied);
+  const fields = couponFields(false, useCouponChoices());
+  const save = useAdminSave();
+
+  return {
+    ...list,
+    ...couponList(list.data),
+    filterKey: `${applied.status}|${applied.q}`,
+    control: filters.control,
+    search: filters.handleSubmit((v) => setApplied({ status: v.status, q: v.q.trim() })),
+    fields,
+    create: async (payload: Row) => save.mutateAsync({ method: "POST", path: GOCABXI_API.admin.coupons, body: couponBody(payload, null) }),
+    creating: save.isPending,
+    refresh: useAdminRefresh(),
+  };
+}
+
+/** One coupon: what to show of it, its status (which decides the actions), the edit form and its redemptions. */
+export function useAdminCoupon(id: string) {
+  const path = GOCABXI_API.admin.coupon(id);
+  const record = useAdminQuery(path);
+  const used = useAdminQuery(GOCABXI_API.admin.couponRedemptions(id));
+  const choices = useCouponChoices();
+  const save = useAdminSave();
+  const fields = couponFields(true, choices);
+  const row = couponRow(record.data);
+  const coupon = couponRecord(record.data);
+
+  return {
+    ...record,
+    shown: couponView(record.data, choices),
+    title: str(coupon.code) ?? str(coupon.name) ?? "Coupon",
+    status: String(coupon.status ?? coupon.couponStatus ?? coupon.state ?? "").toLowerCase(),
+    row,
+    fields,
+    update: async (payload: Row) => {
+      const body = couponBody(payload, initialValues(fields, row));
+      if (Object.keys(body).length === 0) return null;
+      return save.mutateAsync({ method: "PATCH", path, body });
+    },
+    redemptions: { ...redemptionList(used.data), loading: used.loading, error: used.error, reload: used.reload },
+    refresh: useAdminRefresh(),
+  };
 }
 
 /** Admin payments list: the status filter applies at once; the booking reference applies on Search. */
