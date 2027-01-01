@@ -19,7 +19,7 @@ import { couponBody, couponList, couponRecord, couponRow, couponView, redemption
 import { hasOpenException, tripRecord, tripRow, tripStatus, withoutSecrets } from "../utils/trip";
 import { withVehicleType } from "../utils/vehicle";
 import { vendorBody, vendorRow, vendorView } from "../utils/vendor";
-import { categoryChoices, summaryCounts, ticketList, ticketRecord } from "../utils/support";
+import { categoryChoices, summaryCounts, ticketList, ticketRecord, slaList } from "../utils/support";
 import { refundList } from "../utils/refunds";
 import { adminRatings } from "@/features/bookings/utils/rating";
 import { settlementList, settlementView } from "../utils/settlements";
@@ -322,6 +322,13 @@ export function useAdminRatings() {
   };
 }
 
+/** The support SLA times, one row per priority. */
+export function useAdminSla() {
+  const list = useAdminQuery(GOCABXI_API.admin.supportSla);
+
+  return { ...list, ...slaList(list.data), refresh: useAdminRefresh() };
+}
+
 /** One support ticket. */
 export function useAdminTicket(number: string) {
   const record = useAdminQuery(GOCABXI_API.admin.ticket(number));
@@ -434,6 +441,8 @@ export function useAdminResource(path: string, idField = "id", query?: QueryPara
     add: () => setEditing("new"),
     edit: (row: Row) => setEditing(row),
     cancel: () => setEditing(null),
+    saving: save.isPending,
+    refresh: useAdminRefresh(),
     /** After a save: close the form and reload the list. */
     done: () => {
       setEditing(null);

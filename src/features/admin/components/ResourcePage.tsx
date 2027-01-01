@@ -11,6 +11,9 @@ import { EntityForm } from "@/features/admin/components/EntityForm";
 import { PageHeader } from "@/features/admin/components/PageHeader";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { AdminModal } from "@/features/admin/components/AdminModal";
+import { RefreshNotice } from "@/features/admin/components/RefreshNotice";
+import { isUnsure } from "@/features/admin/components/SettlementAction";
+import { isApiError } from "@/shared/api/api-error";
 import { Button } from "@/components/common/Button";
 import type { QueryParams } from "@/shared/types/api.types";
 
@@ -28,6 +31,10 @@ type Props = {
   emptyText?: string; // shown when the list has no rows
   toRow?: (record: Row) => Row; // for the table and the edit form, when they differ from the API's record
   toBody?: (values: Row, editing: Row | null) => Row; // form values -> request body
+  editSpec?: FieldSpec[]; // the Edit form, when it has other fields than Add
+  listKey?: string; // the name the list may be wrapped in, e.g. "categories"
+  unsureMessage?: string; // shown after a create that may have gone through; no new one until the list is refreshed
+  back?: ReactNode;
 };
 
 /** One list page with Add and Edit, for any admin resource that has a form spec. */
@@ -45,9 +52,16 @@ export function ResourcePage({
   emptyText,
   toRow,
   toBody,
+  editSpec,
+  listKey,
+  unsureMessage,
+  back,
 }: Props) {
   const {
-    rows,
+    rows: loaded,
+    data,
+    saving,
+    refresh,
     loading,
     error,
     reload,
@@ -59,6 +73,26 @@ export function ResourcePage({
     submit,
   } = useAdminResource(path, idField, params, toRow, toBody, spec);
   const [query, setQuery] = useState("");
+  const [held, setHeld] = useState(false);
+  const wrapped = listKey ? get(data, listKey) : undefined;
+  const rows = Array.isArray(wrapped) ? (wrapped as Row[]) : loaded;
+  // Only for a page that names its list: an answer with no list in it is reported, not shown as empty.
+  const unread = Boolean(listKey) && data !== null && ![data, wrapped, ...["items", "data", "results", "rows"].map((k) => get(data, k))].some(Array.isArray);
+  const form = editing !== "new" && editSpec ? editSpec : spec;
+
+  /** After a server error or no answer on a create the form is closed, so nothing offers to send it again. */
+  const send = (payload: Row) =>
+    submit(payload).catch((e: unknown) => {
+      if (unsureMessage && editing === "new" && isApiError(e) && isUnsure(e)) {
+        setHeld(true);
+        cancel();
+      }
+      throw e;
+    });
+  /** Not while saving a create: a second form could send it again. */
+  const close = () => {
+    if (!(unsureMessage && saving)) cancel();
+  };
 
   // Search works on the rows already loaded, across the columns the table shows.
   const words = (v: unknown) => cell(v).toLowerCase().replace(/_/g, " ");
@@ -71,8 +105,10 @@ export function ResourcePage({
       <PageHeader
         title={title}
         description={note}
+        back={back}
         actions={
-          canCreate && (
+          canCreate &&
+          !held && (
             <Button size="none" className="h-11 rounded-xl px-5" onClick={add}>
               <Plus className="size-4" aria-hidden="true" />
               Add new
@@ -84,19 +120,21 @@ export function ResourcePage({
       {editing !== null && (
         <AdminModal
           title={editing === "new" ? `Add to ${title.toLowerCase()}` : "Edit"}
-          onClose={cancel}
+          onClose={close}
         >
           <EntityForm
             key={editing === "new" ? "new" : String(editing[idField])}
-            spec={spec}
+            spec={form}
             row={editing === "new" ? null : editing}
             submitLabel={editing === "new" ? "Create" : "Save changes"}
-            onSubmit={submit}
+            onSubmit={send}
             onDone={done}
-            onCancel={cancel}
+            onCancel={close}
           />
         </AdminModal>
       )}
+
+      {held && unsureMessage && <RefreshNotice message={unsureMessage} label="Refresh list" refresh={refresh} onRefreshed={() => setHeld(false)} />}
 
       {filters}
 
@@ -122,17 +160,21 @@ export function ResourcePage({
           <AdminLoading />
         ) : error ? (
           <AdminError message={error} onRetry={reload} />
+        ) : unread ? (
+          <AdminError message="The list could not be read." onRetry={reload} />
         ) : (
           <DataTable
             key={`${q}|${JSON.stringify(params)}`}
             rows={found}
             preferred={preferred}
             empty={q && rows.length > 0 ? `No results for "${query.trim()}".` : emptyText}
-            actions={(row) => (
-              <button className={rowActionClass} onClick={() => edit(row)}>
-                Edit
-              </button>
-            )}
+            actions={(row) =>
+              row[idField] === undefined ? null : (
+                <button className={rowActionClass} onClick={() => edit(row)}>
+                  Edit
+                </button>
+              )
+            }
           />
         )}
       </div>

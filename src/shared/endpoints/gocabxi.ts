@@ -91,7 +91,9 @@ export const GOCABXI_API = {
     dashboard: "/admin/dashboard", // ?from=&to= (Indian dates, included)
     report: (name: string) => `/admin/reports/${enc(name)}`, // ?from=&to=&groupBy=&format=json|csv
     supportSummary: "/admin/support/summary", // counts
-    supportCategories: "/admin/support/categories",
+    supportCategories: "/admin/support/categories", // GET, POST { key, name, sortOrder? }; PATCH /{key} { name?, sortOrder?, isActive? }
+    supportSla: "/admin/support/sla",
+    supportSlaPriority: (priority: string) => `/admin/support/sla/${enc(priority)}`, // PUT { responseMinutes, resolutionMinutes }
     tickets: "/admin/support/tickets", // GET ?status=&priority=&category=&team=&breached=&escalated=&q=, POST creates
     ticket: (number: string) => `/admin/support/tickets/${enc(number)}`, // GET, PATCH { priority?, category?, status? }
     ticketAction: (number: string, action: string) => `/admin/support/tickets/${enc(number)}/${action}`, // POST messages|assign|resolve|close|reopen|escalate

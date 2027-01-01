@@ -40,14 +40,14 @@ export const TICKET_STATUSES = ["open", "in_progress", "waiting_on_customer", "r
 export const PRIORITIES = ["low", "medium", "high", "critical"].map((value) => ({ value, label: pretty(value) }));
 export const TEAMS = ["support", "operations", "finance"].map((value) => ({ value, label: pretty(value) }));
 
-export type Choice = { value: string; label: string };
+export type Choice = { value: string; label: string; active?: boolean };
 
 export function categoryChoices(data: unknown): Choice[] {
   const own = get(data, "categories");
   const list = Array.isArray(own) ? own.filter(isObj) : extractRows(data);
   return list.flatMap((c) => {
     const key = str(pick(c, ["key"]));
-    return key ? [{ value: key, label: str(pick(c, ["name", "title", "label"])) ?? labelFromKey(key) }] : [];
+    return key ? [{ value: key, label: str(pick(c, ["name", "title", "label"])) ?? labelFromKey(key), active: get(c, "isActive") !== false }] : [];
   });
 }
 
@@ -189,3 +189,44 @@ const BY_STATUS: Record<string, TicketActionKey[]> = {
 
 /** What makes sense for the status. An unknown status offers everything and the API decides. */
 export const ticketActions = (status: string) => BY_STATUS[status] ?? [...WORKING, "reopen" as const];
+
+/** POST /admin/support/categories. */
+export const categoryFields: FieldSpec[] = [
+  { name: "key", label: "Key", type: "text", required: true, hint: "e.g. driver_behaviour. It cannot be changed later." },
+  { name: "name", label: "Name", type: "text", required: true },
+  { name: "sortOrder", label: "Sort order", type: "number" },
+];
+
+/** PATCH: name, sortOrder and isActive (a category cannot be deleted, only switched off). */
+export const categoryEditFields: FieldSpec[] = [...categoryFields.filter((f) => f.name !== "key"), { name: "isActive", label: "Active", type: "bool", defaultValue: true }];
+
+export const slaFields: FieldSpec[] = [
+  { name: "responseMinutes", label: "First reply (minutes)", type: "number", required: true },
+  { name: "resolutionMinutes", label: "Resolution (minutes)", type: "number", required: true },
+];
+
+export function slaBody(values: Row): Row {
+  const [response, resolution] = [Number(values.responseMinutes), Number(values.resolutionMinutes)];
+  if (![response, resolution].every((v) => Number.isInteger(v) && v >= 5)) throw new ApiError(400, "Enter whole numbers of 5 or more.");
+  if (response > 43200 || resolution > 129600) throw new ApiError(400, "The most allowed is 43200 minutes (30 days) for the first reply and 129600 (90 days) for the resolution.");
+  if (resolution < response) throw new ApiError(400, "The resolution time cannot be less than the first reply time.");
+  return values;
+}
+
+/** NOT CONFIRMED: likely names. */
+const SLA_LISTS = ["sla", "policies", "slas", "items", "data", "results", "rows"];
+const RESPONSE_MINUTES = ["responseMinutes", "firstResponseMinutes", "response_minutes"];
+const RESOLUTION_MINUTES = ["resolutionMinutes", "resolveMinutes", "resolution_minutes"];
+
+/** One row per priority the API returns (`id` is its own value, for the address). A list, or {low: {...}}. */
+export function slaList(data: unknown) {
+  const list = Array.isArray(data) ? data : SLA_LISTS.map((k) => get(data, k)).find(Array.isArray);
+  const keyed = !list && isObj(data) ? Object.entries(data).flatMap(([priority, v]) => (isObj(v) ? [{ priority, ...v }] : [])) : [];
+  const rows: Row[] = (list ?? keyed).flatMap((item) => {
+    const priority = str(pick(item, PRIORITY));
+    return priority
+      ? [{ id: priority, priority: words(priority), responseMinutes: num(pick(item, RESPONSE_MINUTES)) ?? "", resolutionMinutes: num(pick(item, RESOLUTION_MINUTES)) ?? "" }]
+      : [];
+  });
+  return { rows, unread: data !== null && rows.length === 0 && !(list && list.length === 0) };
+}

@@ -10,7 +10,7 @@ import { RefreshNotice } from "@/features/admin/components/RefreshNotice";
 import { SettlementAction } from "@/features/admin/components/SettlementAction";
 import { useAdminTickets } from "@/features/admin";
 import { newTicketBody, newTicketFields, PRIORITIES, TEAMS, TICKET_STATUSES, ticketNumber } from "@/features/admin/utils/support";
-import { Button } from "@/components/common/Button";
+import { Button, ButtonLink } from "@/components/common/Button";
 import { Checkbox, Select, TextInput } from "@/components/form";
 import { GOCABXI_API } from "@/shared/endpoints";
 
@@ -43,6 +43,15 @@ export default function Page() {
           )
         }
       />
+
+      <div className="grid grid-cols-2 gap-3 sm:flex">
+        <ButtonLink href="/admin/support/categories" variant="light" size="none" className="h-11 rounded-xl bg-muted px-5 text-foreground hover:bg-border">
+          Categories
+        </ButtonLink>
+        <ButtonLink href="/admin/support/sla" variant="light" size="none" className="h-11 rounded-xl bg-muted px-5 text-foreground hover:bg-border">
+          SLA times
+        </ButtonLink>
+      </div>
 
       {summaryError ? (
         <p role="alert" className="text-sm text-muted-foreground">The summary could not be loaded. {summaryError}</p>
@@ -116,7 +125,7 @@ export default function Page() {
       {adding && (
         <SettlementAction
           title="New ticket"
-          spec={newTicketFields(categories)}
+          spec={newTicketFields(categories.filter((c) => c.active))}
           path={GOCABXI_API.admin.tickets}
           toBody={newTicketBody}
           summary={(body) => (

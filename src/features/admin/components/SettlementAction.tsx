@@ -14,8 +14,10 @@ type Props = {
   title: string;
   /** null = nothing to fill in: the confirmation shows at once. */
   spec: FieldSpec[] | null;
+  /** The saved values the form starts with. */
+  row?: Row | null;
   path: string;
-  method?: "POST" | "PATCH" | "DELETE";
+  method?: "POST" | "PATCH" | "PUT" | "DELETE";
   toBody?: (values: Row) => Row;
   /** What will happen, shown on the confirmation. */
   summary: (body: Row) => ReactNode;
@@ -34,7 +36,7 @@ type Props = {
 export const isUnsure = (e: ApiError) => e.status === 0 || e.status === 408 || e.status >= 500;
 
 /** One settlement (or coupon) change: its fields (if any), then a confirmation, because it is about money. */
-export function SettlementAction({ title, spec, path, method = "POST", toBody, summary, confirmLabel, direct = false, onClose, onDone, onRefused, onUnsure }: Props) {
+export function SettlementAction({ title, spec, row, path, method = "POST", toBody, summary, confirmLabel, direct = false, onClose, onDone, onRefused, onUnsure }: Props) {
   const save = useAdminSave();
   const [body, setBody] = useState<Row | null>(spec ? null : {}); // filled in and waiting to be confirmed
   const unsure = isApiError(save.error) && isUnsure(save.error);
@@ -56,6 +58,7 @@ export function SettlementAction({ title, spec, path, method = "POST", toBody, s
         <div className={body ? "hidden" : ""}>
           <EntityForm
             spec={spec}
+            row={row}
             submitLabel={direct ? confirmLabel : "Review"}
             onSubmit={async (values) => {
               const filled = toBody ? toBody(values) : values;
