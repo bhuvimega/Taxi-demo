@@ -8,7 +8,10 @@ import { AdminError, AdminLoading } from "@/features/admin/components/AdminState
 import { statusTone } from "@/features/admin/components/DataTable";
 import { PageHeader } from "@/features/admin/components/PageHeader";
 import { pretty } from "@/features/admin/utils/rows";
+import { RangeForm } from "@/features/admin/components/RangeForm";
+import { useDateRange } from "@/features/admin/hooks/use-date-range";
 import { useVendorDashboard } from "../hooks/use-vendor-dashboard";
+import { VendorFigures } from "./VendorFigures";
 import { useVendorProfile } from "../hooks/use-vendor-profile";
 import { timeLeft } from "../utils/offer";
 
@@ -36,6 +39,7 @@ function StatusCard({ v }: { v: ReturnType<typeof useVendorProfile> }) {
 export default function VendorDashboard() {
   const profile = useVendorProfile();
   const v = useVendorDashboard();
+  const dates = useDateRange();
 
   const tiles = [
     { label: "New offers", count: v.newOffers, href: "/vendor/offers?tab=new", icon: Inbox },
@@ -113,6 +117,12 @@ export default function VendorDashboard() {
                 })}
               </ul>
             )}
+          </section>
+
+          <section className="min-w-0 space-y-3" aria-labelledby="figures">
+            <h2 id="figures" className="font-semibold">Figures for a date range</h2>
+            <RangeForm {...dates} />
+            <VendorFigures report="dashboard" range={dates.range} />
           </section>
         </>
       )}

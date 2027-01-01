@@ -71,3 +71,9 @@ export const listVendorSettlements = (signal?: AbortSignal) =>
 
 export const getVendorSettlement = (reference: string, signal?: AbortSignal) =>
   gocabxi.get<unknown>(GOCABXI_API.vendor.settlement(reference), { signal });
+
+export const listVendorRatings = (driverId: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.vendor.ratings, { query: { driverId }, signal });
+
+export const getVendorReport = (path: string, from: string, to: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(path, { query: { from, to }, signal });

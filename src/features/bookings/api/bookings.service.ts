@@ -68,3 +68,9 @@ export const listCancellationPolicies = (signal?: AbortSignal) =>
 
 export const cancelBooking = (reference: string, reason?: string) =>
   gocabxi.post<unknown>(E.cancel(reference), reason?.trim() ? { reason: reason.trim() } : {});
+
+export const getRatingOptions = (signal?: AbortSignal) => gocabxi.get<unknown>(GOCABXI_API.ratingOptions, { signal });
+
+export const getRating = (reference: string, signal?: AbortSignal) => gocabxi.get<unknown>(GOCABXI_API.bookings.rating(reference), { signal });
+
+export const saveRating = (reference: string, body: unknown) => gocabxi.put<unknown>(GOCABXI_API.bookings.rating(reference), body);

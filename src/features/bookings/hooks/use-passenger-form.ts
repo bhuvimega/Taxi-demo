@@ -49,6 +49,8 @@ export function usePassengerForm(quoteId: string, vehicleCategoryId: string) {
       // A network problem, a timeout, a server error or a conflict (409) may mean the booking exists: keep the key,
       // so a retry returns the same booking. Only a clear refusal (other 4xx) lets a new attempt start fresh.
       if (isApiError(e) && isDefiniteRefusal(e.status)) void forgetIdempotencyKey(quoteId, vehicleCategoryId);
+      // The account has no name to use: ask for one on the field itself.
+      if (errorCode(e) === "PASSENGER_NAME_REQUIRED") return form.setError("passengerName", { message: "Enter the passenger's name." }, { shouldFocus: true });
       // May be booked: conflict, server error, timeout (408) or no answer at all (status 0).
       const maybeBooked = isApiError(e) && (e.status === 0 || e.status === 408 || e.status === 409 || e.status >= 500);
       if (isApiError(e)) setNext(maybeBooked ? "trips" : "search");

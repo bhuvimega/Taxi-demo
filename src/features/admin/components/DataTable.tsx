@@ -14,6 +14,12 @@ type Props = {
   empty?: string;
   /** Rows per page. A list with more rows than this gets Previous / Next. Default 10. */
   pageSize?: number;
+  /** The most columns shown. Default 7. */
+  max?: number;
+  /** Columns whose text wraps to two lines in the table, so a list with many columns still fits. */
+  wrap?: string[];
+  /** Cards at every width, for lists too wide for a table. */
+  cards?: boolean;
 };
 
 /** The chip colour for a status value (booking, payment, vendor and driver statuses). */
@@ -57,7 +63,7 @@ const isLong = (column: string, row: Row) => {
 const isAddress = (column: string) => /address|fuelTypes|^rules$/i.test(column);
 
 /** Shorter headings, so wide lists (drivers, fleet) fit a laptop screen. */
-const SHORT_LABELS: Record<string, string> = { "vendor.displayName": "Vendor", licenseCategory: "Category", registrationNumber: "Reg. number", vehicleType: "Type", noShowChargePercent: "No-show %", appliesTo: "Trip type" };
+const SHORT_LABELS: Record<string, string> = { "vendor.displayName": "Vendor", licenseCategory: "Category", registrationNumber: "Reg. number", vehicleType: "Type", noShowChargePercent: "No-show %", appliesTo: "Trip type", gst: "GST" };
 
 const label = (column: string) => VEHICLE_LABELS[column] ?? SHORT_LABELS[column] ?? labelFromKey(column.replace(/\./g, " "));
 
@@ -70,9 +76,13 @@ export function DataTable({
   actions,
   empty = "Nothing here yet.",
   pageSize = 10,
+  max,
+  wrap = [],
+  cards = false,
 }: Props) {
   const [page, setPage] = useState(0);
-  const columns = pickColumns(rows, preferred);
+  const columns = pickColumns(rows, preferred, max);
+  const wraps = (column: string) => isAddress(column) || wrap.includes(column);
   if (rows.length === 0)
     return (
       <p className="rounded-xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground">
@@ -89,7 +99,7 @@ export function DataTable({
   return (
     <>
       {/* Phones and tablets: one card per row, like a mobile app list. */}
-      <ul className="grid gap-3 sm:grid-cols-2 xl:hidden">
+      <ul className={`grid gap-3 sm:grid-cols-2 ${cards ? "xl:grid-cols-3" : "xl:hidden"}`}>
         {shown.map((row, i) => (
           <li key={keyOf(row, i)} className="flex min-w-0 flex-col rounded-xl border bg-card p-4 shadow-xs">
             <p className="break-words text-base font-semibold">{show(columns[0], row)}</p>
@@ -97,7 +107,7 @@ export function DataTable({
               {columns.slice(1).filter((c) => !isBlank(c, row)).map((c) => (
                 <div key={c} className={isLong(c, row) ? "col-span-2 min-w-0" : "min-w-0"}>
                   <dt className="text-xs font-medium text-muted-foreground">{label(c)}</dt>
-                  <dd className="break-words [overflow-wrap:anywhere]">{show(c, row)}</dd>
+                  <dd className={`break-words [overflow-wrap:anywhere] ${c === "comment" ? "line-clamp-2" : ""}`}>{show(c, row)}</dd>
                 </div>
               ))}
             </dl>
@@ -111,7 +121,7 @@ export function DataTable({
       </ul>
 
       {/* Desktops: the table. */}
-      <div className="hidden max-h-[70dvh] overflow-auto xl:block">
+      <div className={`hidden max-h-[70dvh] overflow-auto ${cards ? "" : "xl:block"}`}>
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -130,8 +140,8 @@ export function DataTable({
                 className="border-b transition-colors last:border-0 hover:bg-muted/40"
               >
                 {columns.map((c) => (
-                  <td key={c} className={/At$/.test(c) || isAddress(c) ? (isAddress(c) ? "max-w-44 px-2 py-3" : "px-2 py-3") : `${/^(make|model)$/.test(c) ? "max-w-24" : "max-w-32"} truncate px-2 py-3`} title={typeof get(row, c) === "string" ? String(get(row, c)) : undefined}>
-                    {isAddress(c) ? <div className="line-clamp-2 [overflow-wrap:anywhere]">{show(c, row)}</div> : show(c, row)}
+                  <td key={c} className={/At$/.test(c) || wraps(c) ? (wraps(c) ? "max-w-44 px-2 py-3" : "px-2 py-3") : `${/^(make|model)$/.test(c) ? "max-w-24" : "max-w-32"} truncate px-2 py-3`} title={typeof get(row, c) === "string" ? String(get(row, c)) : undefined}>
+                    {wraps(c) ? <div className="line-clamp-2 [overflow-wrap:anywhere]">{show(c, row)}</div> : show(c, row)}
                   </td>
                 ))}
                 {actions && (

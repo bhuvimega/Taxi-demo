@@ -9,6 +9,7 @@ import { useBooking, useFinalFare } from "../hooks/use-bookings";
 import { TripInvoice } from "./TripInvoice";
 import { TripFinalFare } from "./TripFinalFare";
 import { TripPayments } from "./TripPayments";
+import { TripRating } from "./TripRating";
 import { ChangeTrip } from "./ChangeTrip";
 import { TripChanges } from "./TripChanges";
 import { useCancelTrip } from "../hooks/use-cancel-trip";
@@ -112,6 +113,8 @@ export default function TripDetail({ reference }: { reference: string }) {
       </div>
 
       {isCompleted(b.status) && <TripFinalFare reference={reference} />}
+
+      {isCompleted(b.status) && <TripRating reference={reference} />}
 
       {b.status !== null && !canPay(b.status) && <TripInvoice reference={reference} />}
 

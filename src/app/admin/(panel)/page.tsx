@@ -4,6 +4,7 @@ import { CalendarCheck, CalendarClock, Car, ChevronRight, MapPin, Tags, Triangle
 import { countBy, pretty } from "@/features/admin/utils/rows";
 import { useAdminQuery, useAdminTodayPickups } from "@/features/admin";
 import { PageHeader } from "@/features/admin/components/PageHeader";
+import { DashboardFigures } from "@/features/admin/components/DashboardFigures";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { statusTone } from "@/features/admin/components/DataTable";
 import { ButtonLink } from "@/components/common/Button";
@@ -184,6 +185,8 @@ export default function Page() {
           </section>
         )}
       </div>
+
+      <DashboardFigures />
     </div>
   );
 }

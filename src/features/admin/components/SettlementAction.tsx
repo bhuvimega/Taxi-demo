@@ -15,11 +15,13 @@ type Props = {
   /** null = nothing to fill in: the confirmation shows at once. */
   spec: FieldSpec[] | null;
   path: string;
-  method?: "POST" | "DELETE";
+  method?: "POST" | "PATCH" | "DELETE";
   toBody?: (values: Row) => Row;
   /** What will happen, shown on the confirmation. */
   summary: (body: Row) => ReactNode;
   confirmLabel: string;
+  /** No confirmation: the filled form is sent at once. */
+  direct?: boolean;
   onClose: () => void;
   onDone: (data: unknown) => void;
   /** The API refused: the record may have changed. */
@@ -32,7 +34,7 @@ type Props = {
 export const isUnsure = (e: ApiError) => e.status === 0 || e.status === 408 || e.status >= 500;
 
 /** One settlement (or coupon) change: its fields (if any), then a confirmation, because it is about money. */
-export function SettlementAction({ title, spec, path, method = "POST", toBody, summary, confirmLabel, onClose, onDone, onRefused, onUnsure }: Props) {
+export function SettlementAction({ title, spec, path, method = "POST", toBody, summary, confirmLabel, direct = false, onClose, onDone, onRefused, onUnsure }: Props) {
   const save = useAdminSave();
   const [body, setBody] = useState<Row | null>(spec ? null : {}); // filled in and waiting to be confirmed
   const unsure = isApiError(save.error) && isUnsure(save.error);
@@ -41,9 +43,9 @@ export function SettlementAction({ title, spec, path, method = "POST", toBody, s
     if (!save.isPending) onClose();
   };
 
-  const confirm = () =>
+  const send = (filled: Row | null) =>
     save.mutate(
-      { method, path, body: spec ? body : undefined },
+      { method, path, body: spec ? filled : undefined },
       { onSuccess: onDone, onError: (e) => (isUnsure(e) ? onUnsure() : onRefused()) },
     );
 
@@ -52,7 +54,16 @@ export function SettlementAction({ title, spec, path, method = "POST", toBody, s
       {/* The form stays filled in behind the confirmation, so "Back" returns to it. */}
       {spec && (
         <div className={body ? "hidden" : ""}>
-          <EntityForm spec={spec} submitLabel="Review" onSubmit={async (values) => setBody(toBody ? toBody(values) : values)} onCancel={close} />
+          <EntityForm
+            spec={spec}
+            submitLabel={direct ? confirmLabel : "Review"}
+            onSubmit={async (values) => {
+              const filled = toBody ? toBody(values) : values;
+              setBody(filled);
+              if (direct) send(filled);
+            }}
+            onCancel={close}
+          />
         </div>
       )}
       {body && (
@@ -62,7 +73,7 @@ export function SettlementAction({ title, spec, path, method = "POST", toBody, s
           {unsure && <FormError>The change may have been made. Refresh and check the status before doing anything else.</FormError>}
           <div className="flex flex-col gap-2 pt-2 sm:flex-row-reverse">
             {!unsure && !refused && (
-              <Button size="none" className="h-11 w-full rounded-xl px-6 sm:w-auto" disabled={save.isPending} onClick={confirm}>
+              <Button size="none" className="h-11 w-full rounded-xl px-6 sm:w-auto" disabled={save.isPending} onClick={() => send(body)}>
                 {save.isPending ? "Saving..." : confirmLabel}
               </Button>
             )}

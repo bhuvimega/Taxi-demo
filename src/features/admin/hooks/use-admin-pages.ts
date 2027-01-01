@@ -19,7 +19,9 @@ import { couponBody, couponList, couponRecord, couponRow, couponView, redemption
 import { hasOpenException, tripRecord, tripRow, tripStatus, withoutSecrets } from "../utils/trip";
 import { withVehicleType } from "../utils/vehicle";
 import { vendorBody, vendorRow, vendorView } from "../utils/vendor";
+import { categoryChoices, summaryCounts, ticketList, ticketRecord } from "../utils/support";
 import { refundList } from "../utils/refunds";
+import { adminRatings } from "@/features/bookings/utils/rating";
 import { settlementList, settlementView } from "../utils/settlements";
 import { useAdminAction, useAdminQuery, useAdminSave } from "./use-admin";
 
@@ -266,6 +268,68 @@ export function useAdminCoupons() {
     fields,
     create: async (payload: Row) => save.mutateAsync({ method: "POST", path: GOCABXI_API.admin.coupons, body: couponBody(payload, null) }),
     creating: save.isPending,
+    refresh: useAdminRefresh(),
+  };
+}
+
+/** Admin support: the counts, and the tickets for the chosen filters (applied on Search). */
+export function useAdminTickets() {
+  const none = { status: "", priority: "", category: "", team: "", breached: false, escalated: false, q: "" };
+  const filters = useForm({ defaultValues: none });
+  const [applied, setApplied] = useState(none);
+  const { breached, escalated, ...query } = applied;
+  const list = useAdminQuery(GOCABXI_API.admin.tickets, { ...query, ...(breached ? { breached: true } : {}), ...(escalated ? { escalated: true } : {}) });
+  const summary = useAdminQuery(GOCABXI_API.admin.supportSummary);
+  const categories = categoryChoices(useAdminQuery(GOCABXI_API.admin.supportCategories).data);
+
+  return {
+    ...list,
+    ...ticketList(list.data, categories),
+    categories,
+    counts: summaryCounts(summary.data),
+    summaryError: summary.error,
+    filterKey: JSON.stringify(applied),
+    control: filters.control,
+    search: filters.handleSubmit((v) => setApplied({ ...v, q: v.q.trim() })),
+    refresh: useAdminRefresh(),
+  };
+}
+
+/** Admin ratings: the filters apply on Search and are sent to the API. Days are whole days in India. */
+export function useAdminRatings() {
+  const none = { maxStars: "", hidden: "", vendorId: "", driverId: "", from: "", to: "" };
+  const filters = useForm({ defaultValues: none });
+  const [from, to] = useWatch({ control: filters.control, name: ["from", "to"] });
+  const [applied, setApplied] = useState(none);
+  const rangeError = from && to && from > to ? "To date cannot be before From date." : "";
+  // "to" is sent as the next day's start, so the picked day is included (as on Bookings).
+  const list = useAdminQuery(GOCABXI_API.admin.ratings, { ...applied, from: applied.from && istDayStart(applied.from), to: applied.to && istDayStart(applied.to, 1) });
+  const vendors = useVendorChoices();
+  const drivers = useAdminQuery("admin/drivers");
+
+  return {
+    ...list,
+    ...adminRatings(list.data),
+    vendors: vendors.options,
+    drivers: drivers.rows.map((r) => ({ value: String(r.id), label: cell(r.fullName) })),
+    rangeError,
+    filterKey: JSON.stringify(applied),
+    control: filters.control,
+    search: filters.handleSubmit((v) => {
+      if (!(v.from && v.to && v.from > v.to)) setApplied(v);
+    }),
+    refresh: useAdminRefresh(),
+  };
+}
+
+/** One support ticket. */
+export function useAdminTicket(number: string) {
+  const record = useAdminQuery(GOCABXI_API.admin.ticket(number));
+  const categories = categoryChoices(useAdminQuery(GOCABXI_API.admin.supportCategories).data);
+
+  return {
+    ...record,
+    ticket: ticketRecord(record.data, categories),
     refresh: useAdminRefresh(),
   };
 }

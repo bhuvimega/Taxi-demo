@@ -1,6 +1,7 @@
 // Every vendor portal query and change, defined once.
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
+import { GOCABXI_API } from "@/shared/endpoints";
 import {
   acceptVendorOffer,
   assignVendorOffer,
@@ -11,6 +12,7 @@ import {
   getVendorDriver,
   getVendorOffer,
   getVendorProfile,
+  getVendorReport,
   getVendorSettlement,
   getVendorVehicle,
   linkVendorDriverVehicle,
@@ -18,6 +20,7 @@ import {
   listVendorDrivers,
   listVendorEarnings,
   listVendorOffers,
+  listVendorRatings,
   listVendorSettlements,
   listVendorVehicleCategories,
   listVendorVehicles,
@@ -31,7 +34,20 @@ import {
   updateVendorVehicle,
 } from "./vendor.service";
 
+const REPORT_PATHS = {
+  dashboard: GOCABXI_API.vendor.dashboard,
+  drivers: GOCABXI_API.vendor.driverReport,
+  performance: GOCABXI_API.vendor.performanceReport,
+};
+export type VendorReport = keyof typeof REPORT_PATHS;
+
 export const vendorQueries = {
+  report: (name: VendorReport, range: { from: string; to: string }) =>
+    queryOptions({
+      queryKey: queryKeys.vendor.report(name, range),
+      queryFn: ({ signal }) => getVendorReport(REPORT_PATHS[name], range.from, range.to, signal),
+    }),
+
   profile: () =>
     queryOptions({
       queryKey: queryKeys.vendor.profile(),
@@ -54,6 +70,12 @@ export const vendorQueries = {
     queryOptions({
       queryKey: queryKeys.vendor.earnings(status),
       queryFn: ({ signal }) => listVendorEarnings(status, signal),
+    }),
+
+  ratings: (driverId: string) =>
+    queryOptions({
+      queryKey: queryKeys.vendor.ratings(driverId),
+      queryFn: ({ signal }) => listVendorRatings(driverId, signal),
     }),
 
   settlements: () =>

@@ -8,9 +8,11 @@ import { readInvoice } from "../utils/read-invoice";
 import { readChanges } from "../utils/reschedule";
 import { readOffers } from "../utils/read-coupon";
 import { readFinalFare, readPayments } from "../utils/read-final-fare";
+import { readOptions, readRating } from "../utils/rating";
+import { isApiError } from "@/shared/api/api-error";
 import type { CheckCouponsInput, CreateBookingInput, TripFilter } from "../types/booking.types";
 import type { RescheduleBody, RescheduleTimes } from "../schemas/reschedule.schema";
-import { cancelBooking, checkCoupons, createBooking, editBooking, getBooking, getCancellationCharge, getFinalFare, getInvoice, getReschedule, listBookings, listCancellationPolicies, listChanges, listCouponOffers, listPayments, rescheduleBooking } from "./bookings.service";
+import { cancelBooking, checkCoupons, createBooking, editBooking, getBooking, getCancellationCharge, getFinalFare, getInvoice, getReschedule, listBookings, listCancellationPolicies, listChanges, listCouponOffers, listPayments, rescheduleBooking, getRating, getRatingOptions, saveRating } from "./bookings.service";
 
 export const bookingQueries = {
   /** The customer's trips for one tab, already read into LiveBooking objects. */
@@ -82,6 +84,30 @@ export const bookingQueries = {
       staleTime: 0,
     }),
 
+  /** The aspects and tags a rating can use. */
+  ratingOptions: () =>
+    queryOptions({
+      queryKey: queryKeys.bookings.ratingOptions(),
+      queryFn: ({ signal }) => getRatingOptions(signal),
+      select: readOptions,
+    }),
+
+  /** The customer's rating of this trip; "not found" means there is none yet. */
+  rating: (reference: string) =>
+    queryOptions({
+      queryKey: queryKeys.bookings.rating(reference),
+      queryFn: async ({ signal }) => {
+        try {
+          return (await getRating(reference, signal)) ?? null;
+        } catch (e) {
+          if (isApiError(e) && e.status === 404) return null;
+          throw e;
+        }
+      },
+      select: readRating,
+      staleTime: 0,
+    }),
+
   /** The coupons on offer. */
   offers: () =>
     queryOptions({
@@ -99,6 +125,12 @@ export const bookingQueries = {
 };
 
 export const bookingMutations = {
+  saveRating: (reference: string) =>
+    mutationOptions({
+      mutationFn: (body: unknown) => saveRating(reference, body),
+      meta: { invalidates: [queryKeys.bookings.rating(reference)] },
+    }),
+
   create: () =>
     mutationOptions({
       mutationFn: ({ input, idempotencyKey }: { input: CreateBookingInput; idempotencyKey: string }) =>

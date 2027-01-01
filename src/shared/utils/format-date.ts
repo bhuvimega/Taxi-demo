@@ -14,6 +14,9 @@ export const formatWhen = (iso: string | null | undefined) =>
     ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" })
     : "-";
 
+/** Today's date in India, or one that many days from it: "2026-10-20". Browser-only. */
+export const indiaDay = (addDays = 0) => new Date(Date.now() + 5.5 * 3_600_000 + addDays * 86_400_000).toISOString().slice(0, 10);
+
 /** "2026-10-20" -> "20-10-2026" */
 export const formatDate = (iso: string) => iso.split("-").reverse().join("-");
 

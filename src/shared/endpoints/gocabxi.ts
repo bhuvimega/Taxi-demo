@@ -29,6 +29,10 @@ export const GOCABXI_API = {
     earnings: "/vendor/earnings", // ?status=pending|on_hold|in_settlement|settled
     settlements: "/vendor/settlements",
     settlement: (reference: string) => `/vendor/settlements/${enc(reference)}`,
+    ratings: "/vendor/ratings", // ?driverId=
+    dashboard: "/vendor/dashboard", // ?from=&to= (Indian dates, included)
+    driverReport: "/vendor/reports/drivers", // ?from=&to=
+    performanceReport: "/vendor/reports/performance", // ?from=&to=
   },
   driver: {
     profile: "/driver/profile", // the signed-in driver's own details; refused for any other account
@@ -54,8 +58,17 @@ export const GOCABXI_API = {
     offers: "/coupons/offers", // public
     check: "/coupons/check", // POST { quoteId, vehicleCategoryId, codes }
   },
+  support: {
+    categories: "/support/categories",
+    tickets: "/support/tickets", // GET ?status=, POST { category, subject, description, bookingReference? }
+    ticket: (number: string) => `/support/tickets/${enc(number)}`,
+    messages: (number: string) => `/support/tickets/${enc(number)}/messages`, // POST { body }
+    close: (number: string) => `/support/tickets/${enc(number)}/close`, // no body
+  },
+  ratingOptions: "/ratings/options", // the aspects and tags a rating can use
   bookings: {
     list: "/bookings", // ?filter=upcoming|completed|cancelled
+    rating: (reference: string) => `/bookings/${enc(reference)}/rating`, // GET reads, PUT { stars, aspects?, tags?, comment? }
     create: "/bookings", // send an Idempotency-Key header
     one: (reference: string) => `/bookings/${enc(reference)}`, // GET reads, PATCH { passengerName?, passengerMobile?, passengerEmail?, specialNotes? }
     reschedule: (reference: string) => `/bookings/${enc(reference)}/reschedule`, // GET ?pickupAt=&returnAt= previews, POST { pickupAt, returnAt?, reason? }
@@ -73,6 +86,15 @@ export const GOCABXI_API = {
     verify: "/payments/verify", // only the API's answer marks the booking paid
   },
   admin: {
+    ratings: "/admin/ratings", // ?maxStars=&driverId=&vendorId=&hidden=&from=&to=
+    ratingAction: (id: string, action: string) => `/admin/ratings/${enc(id)}/${action}`, // POST hide { reason } | restore
+    dashboard: "/admin/dashboard", // ?from=&to= (Indian dates, included)
+    report: (name: string) => `/admin/reports/${enc(name)}`, // ?from=&to=&groupBy=&format=json|csv
+    supportSummary: "/admin/support/summary", // counts
+    supportCategories: "/admin/support/categories",
+    tickets: "/admin/support/tickets", // GET ?status=&priority=&category=&team=&breached=&escalated=&q=, POST creates
+    ticket: (number: string) => `/admin/support/tickets/${enc(number)}`, // GET, PATCH { priority?, category?, status? }
+    ticketAction: (number: string, action: string) => `/admin/support/tickets/${enc(number)}/${action}`, // POST messages|assign|resolve|close|reopen|escalate
     reschedule: (reference: string) => `/admin/bookings/${enc(reference)}/reschedule`, // GET ?pickupAt=&returnAt= previews, POST { pickupAt, returnAt?, reason, keepFare? }
     changes: (reference: string) => `/admin/bookings/${enc(reference)}/changes`,
     settings: "/admin/settings", // used to confirm an admin login really has admin rights
