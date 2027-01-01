@@ -5,15 +5,35 @@ import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
 import { errorMessage } from "@/shared/api/api-error";
 import { statusTone } from "@/features/admin/components/DataTable";
-import { useBooking } from "../hooks/use-bookings";
+import { useBooking, useFinalFare } from "../hooks/use-bookings";
+import { TripInvoice } from "./TripInvoice";
+import { TripFinalFare } from "./TripFinalFare";
+import { TripPayments } from "./TripPayments";
+import { ChangeTrip } from "./ChangeTrip";
+import { TripChanges } from "./TripChanges";
 import { useCancelTrip } from "../hooks/use-cancel-trip";
-import { canCancel, canPay, formatWhen, rupees, statusText } from "../utils/read-booking";
+import { canCancel, canPay, formatWhen, isCompleted, rupees, statusText } from "../utils/read-booking";
 import { Button, ButtonLink } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { Chip } from "@/components/common/Chip";
 import { BookingInfo } from "./BookingInfo";
 import { CancellationRules } from "./CancellationRules";
 import BackButton from "@/components/layout/BackButton";
+import { rupeesExact } from "@/shared/utils/format-currency";
+
+/** A completed trip's price: the final total with the booked price under it, or the booked price alone until it is known. */
+function CompletedPrice({ reference, booked }: { reference: string; booked: number | null }) {
+  const total = useFinalFare(reference).data?.total;
+  if (!total) return <p className="mt-1 text-lg font-bold">{rupees(booked)}</p>;
+
+  return (
+    <div className="mt-1">
+      <p className="text-xs text-muted-foreground">Final fare</p>
+      <p className="text-lg font-bold">{total}</p>
+      {booked !== null && <p className="text-sm text-muted-foreground">Quoted: {rupeesExact(booked)}</p>}
+    </div>
+  );
+}
 
 export default function TripDetail({ reference }: { reference: string }) {
   const q = useBooking(reference);
@@ -40,7 +60,7 @@ export default function TripDetail({ reference }: { reference: string }) {
           </div>
           <div className="sm:text-right">
             <Chip tone={statusTone(b.status ?? "")}>{statusText(b.status)}</Chip>
-            <p className="mt-1 text-lg font-bold">{rupees(b.total)}</p>
+            {isCompleted(b.status) ? <CompletedPrice reference={reference} booked={b.total} /> : <p className="mt-1 text-lg font-bold">{rupees(b.total)}</p>}
           </div>
         </div>
 
@@ -50,6 +70,7 @@ export default function TripDetail({ reference }: { reference: string }) {
           {canCancel(b.status) && !cancel.confirming && (
             <Button variant="light" className="h-11 bg-muted text-destructive hover:bg-border" onClick={cancel.ask}>Cancel booking</Button>
           )}
+          <ChangeTrip reference={reference} booking={b} />
         </div>
 
         {cancel.confirming && (
@@ -85,7 +106,15 @@ export default function TripDetail({ reference }: { reference: string }) {
         )}
       </div>
 
+      {isCompleted(b.status) && <TripFinalFare reference={reference} />}
+
+      {b.status !== null && !canPay(b.status) && <TripInvoice reference={reference} />}
+
       <BookingInfo data={b.raw} />
+
+      <TripPayments reference={reference} />
+
+      <TripChanges reference={reference} />
     </div>
   );
 }

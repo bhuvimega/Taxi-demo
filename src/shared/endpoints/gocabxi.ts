@@ -53,16 +53,38 @@ export const GOCABXI_API = {
   bookings: {
     list: "/bookings", // ?filter=upcoming|completed|cancelled
     create: "/bookings", // send an Idempotency-Key header
-    one: (reference: string) => `/bookings/${enc(reference)}`,
+    one: (reference: string) => `/bookings/${enc(reference)}`, // GET reads, PATCH { passengerName?, passengerMobile?, passengerEmail?, specialNotes? }
+    reschedule: (reference: string) => `/bookings/${enc(reference)}/reschedule`, // GET ?pickupAt=&returnAt= previews, POST { pickupAt, returnAt?, reason? }
+    changes: (reference: string) => `/bookings/${enc(reference)}/changes`,
     cancel: (reference: string) => `/bookings/${enc(reference)}/cancel`,
-    payments: (reference: string) => `/bookings/${enc(reference)}/payments`, // POST creates the Razorpay order
+    payments: (reference: string) => `/bookings/${enc(reference)}/payments`, // POST creates the Razorpay order, GET lists the payments
+    finalFare: (reference: string) => `/bookings/${enc(reference)}/final-fare`, // after the trip: total, paid and balance
     cancellation: (reference: string) => `/bookings/${enc(reference)}/cancellation`, // what cancelling now would cost
+    invoice: (reference: string) => `/bookings/${enc(reference)}/invoice`,
+    invoiceHtml: (reference: string) => `/bookings/${enc(reference)}/invoice.html`, // printable page
+    creditNoteHtml: (reference: string, number: string) => `/bookings/${enc(reference)}/credit-notes/${enc(number)}/html`,
   },
   cancellationPolicies: "/cancellation-policies", // public: the charges by time before pickup
   payments: {
     verify: "/payments/verify", // only the API's answer marks the booking paid
   },
   admin: {
+    reschedule: (reference: string) => `/admin/bookings/${enc(reference)}/reschedule`, // GET ?pickupAt=&returnAt= previews, POST { pickupAt, returnAt?, reason, keepFare? }
+    changes: (reference: string) => `/admin/bookings/${enc(reference)}/changes`,
     settings: "/admin/settings", // used to confirm an admin login really has admin rights
+    finalFare: (reference: string) => `/admin/bookings/${enc(reference)}/final-fare`, // GET reads, POST { waive?, adjustment?, reason }
+    bookingInvoice: (reference: string) => `/admin/bookings/${enc(reference)}/invoice`, // POST generates it (no body)
+    invoices: "/admin/invoices",
+    invoice: (number: string) => `/admin/invoices/${enc(number)}`,
+    invoiceCreditNotes: (number: string) => `/admin/invoices/${enc(number)}/credit-notes`, // POST raises one
+    creditNotes: "/admin/credit-notes",
+    creditNote: (number: string) => `/admin/credit-notes/${enc(number)}`,
+    creditNoteHtml: (number: string) => `/admin/credit-notes/${enc(number)}/html`, // printable page
+    creditNotesCsv: "/admin/credit-notes.csv",
+    refunds: "/admin/refunds", // ?status=
+    retryRefund: (id: string) => `/admin/refunds/${enc(id)}/retry`, // POST, no body; only a failed refund
+    settlements: "/admin/settlements", // GET ?vendorId=&status=, POST { vendorId, upTo?, notes? }
+    settlement: (reference: string) => `/admin/settlements/${enc(reference)}`,
+    settlementAction: (reference: string, action: "approve" | "paid" | "cancel") => `/admin/settlements/${enc(reference)}/${action}`, // POST
   },
 } as const;

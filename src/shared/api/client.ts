@@ -95,7 +95,7 @@ export async function send<T>(
   // Anything else is sent as JSON.
   const isForm = typeof FormData !== "undefined" && req.body instanceof FormData;
 
-  const headers: Record<string, string> = { Accept: "application/json", ...extraHeaders, ...(req.headers ?? {}) };
+  const headers: Record<string, string> = { Accept: req.responseType === "blob" ? "*/*" : "application/json", ...extraHeaders, ...(req.headers ?? {}) };
   if (req.body !== undefined && !isForm) headers["Content-Type"] = "application/json";
 
   // The call is stopped after this many ms. Uploads default to a longer limit.
@@ -111,6 +111,7 @@ export async function send<T>(
       signal: limit.signal,
       cache: "no-store", // TanStack Query is the cache; the browser's HTTP cache must not answer instead
     });
+    if (req.responseType === "blob" && res.ok) return (await res.blob()) as T; // errors are still read below
     raw = await res.text();
   } catch (e) {
     // Cancelled on purpose by the screen: not an error to show.

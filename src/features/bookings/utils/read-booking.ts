@@ -57,6 +57,9 @@ const LABELS: Record<string, string> = {
 };
 export const statusText = (s: string | null) => (s ? (LABELS[s] ?? humanize(s)) : "-");
 export const canPay = (s: string | null) => s === "pending_payment";
+/** The trip is over, so there is a final fare. */
+export const isCompleted = (s: string | null) =>
+  s !== null && ["trip_completed", "invoice_generated", "settled"].includes(s);
 /**
  * Paid = any known status after "pending_payment" except "cancelled". A paid booking goes pending_payment ->
  * payment_confirmed -> confirmed in one step, so "confirmed" or any later status means the payment succeeded.

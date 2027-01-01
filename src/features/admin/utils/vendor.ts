@@ -34,10 +34,10 @@ export function vendorRow(data: unknown): Row {
   return row;
 }
 
-/** The details page's label for each list of ids. */
-const NAMED: Record<string, string> = { cityIds: "cities", vehicleCategoryIds: "vehicleTypes" };
+/** The details page's label for each list of ids or codes. */
+const NAMED: Record<string, string> = { cityIds: "cities", vehicleCategoryIds: "vehicleTypes", serviceTypes: "serviceTypes" };
 
-/** A vendor record as the details page shows it: city and vehicle type names instead of their ids. */
+/** A vendor record as the details page shows it: city and vehicle type names instead of their ids, service types as words. */
 export function vendorView(data: unknown, fields: FieldSpec[]): Row {
   return Object.fromEntries(
     Object.entries(asRow(data)).map(([key, value]) => {

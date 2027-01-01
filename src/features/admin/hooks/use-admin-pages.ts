@@ -18,6 +18,8 @@ import { cell, type Row } from "../utils/rows";
 import { hasOpenException, tripRecord, tripRow, tripStatus, withoutSecrets } from "../utils/trip";
 import { withVehicleType } from "../utils/vehicle";
 import { vendorBody, vendorRow, vendorView } from "../utils/vendor";
+import { refundList } from "../utils/refunds";
+import { settlementList, settlementView } from "../utils/settlements";
 import { useAdminAction, useAdminQuery, useAdminSave } from "./use-admin";
 
 /** The start of a picked day ("2026-12-22") in India time, as ISO; addDays = 1 gives the next day. */
@@ -163,6 +165,78 @@ export function useAdminTrip(reference: string) {
       ...(status === "started" ? ["complete"] : []),
     ],
   };
+}
+
+/**
+ * One booking's final fare. A 400, 404 or 409 means there is none to show (yet), so its message is not an error.
+ */
+export function useAdminFinalFare(reference: string) {
+  const q = useQuery(adminQueries.resource(GOCABXI_API.admin.finalFare(reference)));
+  const none = q.error instanceof ApiError && [400, 404, 409].includes(q.error.status);
+  return {
+    loading: q.isPending,
+    data: q.data ?? null,
+    none: none ? errorMessage(q.error) : "",
+    error: q.isError && !none ? errorMessage(q.error) : "",
+    reload: () => void q.refetch(),
+  };
+}
+
+/** Admin refunds list: the status picked in the filter applies on Search and is sent to the API. */
+export function useAdminRefunds() {
+  const filters = useForm({ defaultValues: { status: "" } });
+  const [status, setStatus] = useState("");
+  const list = useAdminQuery(GOCABXI_API.admin.refunds, { status });
+  const client = useQueryClient();
+
+  return {
+    ...list,
+    ...refundList(list.data),
+    status,
+    control: filters.control,
+    search: filters.handleSubmit((v) => setStatus(v.status)),
+    /** Asks the API again. Rejects when it could not, so the caller knows the screen is not up to date. */
+    refresh: () => client.invalidateQueries({ queryKey: queryKeys.admin.all }, { throwOnError: true }),
+  };
+}
+
+/** The vendors list as dropdown choices, and each vendor's name by id. */
+function useVendorChoices() {
+  const vendors = useAdminQuery("admin/vendors");
+  const options = vendors.rows.map((r) => ({ value: String(r.id), label: cell(r.displayName) }));
+  return { options, names: new Map(options.map((o) => [o.value, o.label])), loading: vendors.loading, error: vendors.error };
+}
+
+/** Asks every admin list again. Rejects when it could not, so the caller knows the screen is not up to date. */
+function useAdminRefresh() {
+  const client = useQueryClient();
+  return () => client.invalidateQueries({ queryKey: queryKeys.admin.all }, { throwOnError: true });
+}
+
+/** Admin settlements list: the vendor and status picked in the filters apply on Search and are sent to the API. */
+export function useAdminSettlements() {
+  const filters = useForm({ defaultValues: { vendorId: "", status: "" } });
+  const [applied, setApplied] = useState({ vendorId: "", status: "" });
+  const list = useAdminQuery(GOCABXI_API.admin.settlements, applied);
+  const vendors = useVendorChoices();
+
+  return {
+    ...list,
+    ...settlementList(list.data, vendors.names),
+    vendors,
+    filterKey: `${applied.vendorId}|${applied.status}`,
+    control: filters.control,
+    search: filters.handleSubmit((v) => setApplied(v)),
+    refresh: useAdminRefresh(),
+  };
+}
+
+/** One settlement: what to show of it and its status, which decides the actions. */
+export function useAdminSettlement(reference: string) {
+  const record = useAdminQuery(GOCABXI_API.admin.settlement(reference));
+  const vendors = useVendorChoices();
+
+  return { ...record, ...settlementView(record.data, vendors.names), refresh: useAdminRefresh() };
 }
 
 /** Admin payments list: the status filter applies at once; the booking reference applies on Search. */

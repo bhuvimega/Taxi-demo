@@ -3,6 +3,7 @@
 // field, change it here once and every create/edit form follows.
 import { BOOKING_STATUSES, BUSINESS_TYPES, FUEL_TYPES, SERVICE_TYPES } from "@/config/statuses";
 import type { FieldSpec } from "@/features/admin/schemas/form";
+import { pretty } from "@/features/admin/utils/rows";
 import { humanize } from "@/shared/utils/format-text";
 
 const opts = (...values: readonly string[]) => values.map((v) => ({ value: v, label: v === "cng" ? "CNG" : humanize(v) }));
@@ -97,6 +98,35 @@ export const previewFields: FieldSpec[] = [
   { name: "discount", label: "Discount (Rs)", type: "number" },
 ];
 
+/** POST /admin/bookings/{reference}/final-fare (AdjustFinalFareDto). */
+export const adjustFareFields: FieldSpec[] = [
+  { name: "waive", label: "Do not charge", type: "multi", options: opts("extra_km", "waiting", "toll", "parking") },
+  { name: "adjustment", label: "Adjustment before GST (Rs)", type: "number", hint: "e.g. 150 adds, -100 takes off." },
+  { name: "reason", label: "Reason", type: "textarea", required: true },
+];
+
+/** POST /admin/invoices/{number}/credit-notes (CreateCreditNoteDto). */
+export const creditNoteFields: FieldSpec[] = [
+  { name: "fareAmount", label: "Fare to credit, before GST (Rs)", type: "number", hint: "GST on it is reversed too." },
+  { name: "tollsAmount", label: "Tolls and parking to credit (Rs)", type: "number", hint: "No GST." },
+  { name: "reason", label: "Reason", type: "textarea", required: true },
+  { name: "refund", label: "Refund the customer", type: "bool", defaultValue: true, hint: "Sends the money back to the customer's payment. Untick if it is settled another way. Companies that pay later always get it on their next statement." },
+  { name: "recoverFromVendor", label: "Lower the vendor payout", type: "bool", defaultValue: false, hint: "Also takes it off what the vendor is paid for this trip. Only works before that payout is settled." },
+];
+
+/** POST /admin/settlements (CreateSettlementDto). */
+export const newSettlementFields: FieldSpec[] = [
+  { name: "vendorId", label: "Vendor", type: "ref", required: true, refPath: "admin/vendors", refLabel: "displayName" },
+  { name: "upTo", label: "Up to", type: "date", hint: "Includes invoices issued up to the end of this day. Empty = now." },
+  { name: "notes", label: "Notes", type: "textarea" },
+];
+
+/** POST /admin/settlements/{reference}/paid (MarkSettlementPaidDto). */
+export const settlementPaidFields: FieldSpec[] = [
+  { name: "paymentReference", label: "Bank transfer reference (UTR)", type: "text", required: true },
+  { name: "paidAt", label: "Paid on", type: "date", hint: "Empty = now." },
+];
+
 export const statusFields: FieldSpec[] = [
   { name: "status", label: "New status", type: "select", required: true, options: opts(...BOOKING_STATUSES) },
   { name: "cancellationCharge", label: "Cancellation charge", type: "select", options: [{ value: "none", label: "No charge (full refund)" }, { value: "policy", label: "As per cancellation policy" }, { value: "no_show", label: "No-show charge" }], hint: "Only when cancelling a paid booking." },
@@ -129,7 +159,7 @@ const vendorFields: FieldSpec[] = [
   { name: "registrationNumber", label: "Business registration number", type: "text" },
   { name: "driverCapacity", label: "Drivers (approx.)", type: "number" },
   { name: "vehicleCapacity", label: "Vehicles (approx.)", type: "number" },
-  { name: "serviceTypes", label: "Trip types served", type: "multi", options: opts(...SERVICE_TYPES) },
+  { name: "serviceTypes", label: "Trip types served", type: "multi", options: SERVICE_TYPES.map((v) => ({ value: v, label: pretty(v) })) },
 ];
 
 export const reasonFields: FieldSpec[] = [{ name: "reason", label: "Reason", type: "textarea" }];

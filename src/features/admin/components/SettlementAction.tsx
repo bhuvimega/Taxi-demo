@@ -1,0 +1,81 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { AdminModal } from "@/features/admin/components/AdminModal";
+import { EntityForm } from "@/features/admin/components/EntityForm";
+import type { FieldSpec } from "@/features/admin/schemas/form";
+import type { Row } from "@/features/admin/utils/rows";
+import { useAdminSave } from "../hooks/use-admin";
+import { Button } from "@/components/common/Button";
+import { FormError } from "@/components/common/FormError";
+import { errorMessage, isApiError, type ApiError } from "@/shared/api/api-error";
+
+type Props = {
+  title: string;
+  /** null = nothing to fill in: the confirmation shows at once. */
+  spec: FieldSpec[] | null;
+  path: string;
+  toBody?: (values: Row) => Row;
+  /** What will happen, shown on the confirmation. */
+  summary: (body: Row) => ReactNode;
+  confirmLabel: string;
+  onClose: () => void;
+  onDone: (data: unknown) => void;
+  /** The API refused: the record may have changed. */
+  onRefused: () => void;
+  /** No answer or a server error: the change may have been made. */
+  onUnsure: () => void;
+};
+
+/** No answer or a server error: nobody can tell whether the change was made. */
+const isUnsure = (e: ApiError) => e.status === 0 || e.status === 408 || e.status >= 500;
+
+/** One settlement change: its fields (if any), then a confirmation, because it is about money. */
+export function SettlementAction({ title, spec, path, toBody, summary, confirmLabel, onClose, onDone, onRefused, onUnsure }: Props) {
+  const save = useAdminSave();
+  const [body, setBody] = useState<Row | null>(spec ? null : {}); // filled in and waiting to be confirmed
+  const unsure = isApiError(save.error) && isUnsure(save.error);
+  const refused = save.isError && !unsure;
+  const close = () => {
+    if (!save.isPending) onClose();
+  };
+
+  const confirm = () =>
+    save.mutate(
+      { method: "POST", path, body: spec ? body : undefined },
+      { onSuccess: onDone, onError: (e) => (isUnsure(e) ? onUnsure() : onRefused()) },
+    );
+
+  return (
+    <AdminModal title={title} onClose={close}>
+      {/* The form stays filled in behind the confirmation, so "Back" returns to it. */}
+      {spec && (
+        <div className={body ? "hidden" : ""}>
+          <EntityForm spec={spec} submitLabel="Review" onSubmit={async (values) => setBody(toBody ? toBody(values) : values)} onCancel={close} />
+        </div>
+      )}
+      {body && (
+        <div className="space-y-3 text-sm">
+          <div className="space-y-2 break-words [overflow-wrap:anywhere]">{summary(body)}</div>
+          <FormError>{save.isError ? errorMessage(save.error) : ""}</FormError>
+          {unsure && <FormError>The change may have been made. Refresh and check the status before doing anything else.</FormError>}
+          <div className="flex flex-col gap-2 pt-2 sm:flex-row-reverse">
+            {!unsure && !refused && (
+              <Button size="none" className="h-11 w-full rounded-xl px-6 sm:w-auto" disabled={save.isPending} onClick={confirm}>
+                {save.isPending ? "Saving..." : confirmLabel}
+              </Button>
+            )}
+            <Button
+              size="none"
+              className="h-11 w-full rounded-xl bg-muted px-6 text-foreground hover:bg-muted/70 sm:w-auto"
+              disabled={save.isPending}
+              onClick={spec && !save.isError ? () => setBody(null) : close}
+            >
+              {save.isError ? "Close" : spec ? "Back" : "Cancel"}
+            </Button>
+          </div>
+        </div>
+      )}
+    </AdminModal>
+  );
+}

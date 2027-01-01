@@ -30,6 +30,12 @@ export const queryKeys = {
     details: () => [...queryKeys.bookings.all, "detail"] as const,
     detail: (reference: string) => [...queryKeys.bookings.details(), reference] as const,
     cancellation: (reference: string) => [...queryKeys.bookings.detail(reference), "cancellation"] as const,
+    invoice: (reference: string) => [...queryKeys.bookings.detail(reference), "invoice"] as const,
+    changes: (reference: string) => [...queryKeys.bookings.detail(reference), "changes"] as const,
+    finalFare: (reference: string) => [...queryKeys.bookings.detail(reference), "final-fare"] as const,
+    payments: (reference: string) => [...queryKeys.bookings.detail(reference), "payments"] as const,
+    // Not under detail(): a saved reschedule must not ask for its own preview again.
+    reschedule: (reference: string, times: object | null, staff: boolean) => [...queryKeys.bookings.all, "reschedule", reference, times, staff] as const,
   },
 
   cancellationPolicies: {

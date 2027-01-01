@@ -15,6 +15,10 @@ export const adminGet = (
   signal?: AbortSignal,
 ) => gocabxi.get<unknown>(path, { scope: "admin", query, signal });
 
+/** A printable page or a CSV, fetched with the admin's token (the token is never put in an address). */
+export const adminFile = (path: string) =>
+  gocabxi.get<Blob>(path, { scope: "admin", responseType: "blob" });
+
 /** Public health checks (GET /health, GET /health/ready): no token is sent. */
 export const healthGet = (path: string, signal?: AbortSignal) =>
   gocabxi.get<unknown>(path, { scope: "none", signal });

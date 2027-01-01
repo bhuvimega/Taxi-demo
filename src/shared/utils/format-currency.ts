@@ -6,5 +6,11 @@ export const rupees = (n: number | null | undefined) =>
     ? "-"
     : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
+/** Bills: like rupees(), but paise are kept when the amount has them: 162.5 -> "₹162.50". */
+export const rupeesExact = (n: number | null | undefined) =>
+  n === null || n === undefined
+    ? "-"
+    : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }).format(n);
+
 /** Demo fares (always a number): 1234 -> "₹1,234", 12.5 -> "₹12.5". */
 export const formatINR = (n: number) => `₹${new Intl.NumberFormat("en-IN").format(n)}`;

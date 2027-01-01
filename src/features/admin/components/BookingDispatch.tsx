@@ -6,6 +6,7 @@ import { AdminError, AdminLoading } from "@/features/admin/components/AdminState
 import { EntityForm } from "@/features/admin/components/EntityForm";
 import { RecordView } from "@/features/admin/components/RecordView";
 import { assignFields, offerFields } from "@/features/admin/schemas/specs";
+import { dispatchBlocks, dispatchView } from "@/features/admin/utils/dispatch";
 import { useAdminDispatch } from "../hooks/use-admin-pages";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
@@ -16,8 +17,9 @@ import { isObj } from "@/shared/utils/pick";
  * One booking's dispatch state and its actions (auto, offer to a vendor, assign a driver and vehicle).
  * `path` is the booking, e.g. "admin/bookings/GCX1". `ready` = the content above has loaded, so #dispatch can be scrolled to.
  */
-export function BookingDispatch({ path, ready }: { path: string; ready: boolean }) {
+export function BookingDispatch({ path, ready, status }: { path: string; ready: boolean; status: string | null }) {
   const d = useAdminDispatch(path);
+  const blocked = dispatchBlocks(status, d.data);
   const section = useRef<HTMLElement>(null);
   const scroll = ready && !d.loading;
 
@@ -38,20 +40,25 @@ export function BookingDispatch({ path, ready }: { path: string; ready: boolean 
           No dispatch details
         </p>
       ) : (
-        <RecordView data={d.data} />
+        <RecordView data={dispatchView(d.data) ?? {}} />
       )}
 
       <div className="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:flex-wrap">
         <Button size="none" className="h-11 rounded-xl px-5" disabled={d.busy} onClick={() => d.open("auto")}>
           {d.autoBusy ? "Sending..." : "Auto dispatch"}
         </Button>
-        <Button size="none" className="h-11 rounded-xl px-5" disabled={d.busy} onClick={() => d.open("offer")}>
+        <Button size="none" className="h-11 rounded-xl px-5" disabled={d.busy || blocked.offer !== ""} onClick={() => d.open("offer")}>
           Offer to vendor
         </Button>
-        <Button size="none" className="h-11 rounded-xl px-5" disabled={d.busy} onClick={() => d.open("assign")}>
+        <Button size="none" className="h-11 rounded-xl px-5" disabled={d.busy || blocked.assign !== ""} onClick={() => d.open("assign")}>
           Assign driver and vehicle
         </Button>
       </div>
+      {[...new Set([blocked.offer, blocked.assign])].filter(Boolean).map((why) => (
+        <p key={why} className="mt-2 text-sm text-muted-foreground">
+          {why}
+        </p>
+      ))}
       <FormError className="mt-3">{d.autoError}</FormError>
       {d.done && (
         <p role="status" className="mt-3 rounded-xl bg-brand-light px-3 py-2 text-sm font-semibold text-brand-text">

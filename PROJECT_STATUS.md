@@ -74,12 +74,20 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 
 - **Payment and quote handling (P1)** — "confirmed" and later statuses show as paid; expired quotes show the search-again state; friendly messages by API error code; only the API key id and `amountPaise` go to Razorpay. Not committed. Tested with mocked data only. Balance payments (purpose "balance") are NOT built.
 
+- **Admin billing (A18)** — final fare on the booking page (read, adjust, generate invoice), Invoices and Credit notes pages (list, details, raise credit note with confirmation, print, CSV), and invoice and credit note links on the customer trip page. A18b: the admin booking header shows the final fare total, with the quoted total below it; the customer page still shows the booking total only. Not committed. Response field names and error codes are NOT CONFIRMED; tested with mocked data only.
+
+- **Admin refunds (A19)** — Refunds page: list with a status dropdown (All, Pending, Processed, Failed; applied on Search), details, and retry for failed refunds with confirmation (no second try after a server error until the list is refreshed). Not committed. Response field names are NOT CONFIRMED; tested with mocked data only.
+- **Admin settlements (A20)** — Settlements page: list filtered by vendor and status (applied on Search), new settlement (vendor, optional "Up to" date, notes), details with amounts in rupees, and approve (draft), mark paid with UTR (approved) and cancel with a reason (draft or approved). Every change is confirmed first; after a server error or no answer nothing more is offered until a refresh. Not committed. Response field names are NOT CONFIRMED; tested with mocked data only.
+- **Reschedule and edit booking (R1)** — customer trip page: edit passenger details and notes, change the pickup time (preview, then confirm) and see the change history; admin booking page: reschedule with a reason and "Keep the booked fare", and a change history. Only before the trip starts. No balance payment. Not committed. Response field names are NOT CONFIRMED; tested with mocked data only.
+- **Customer final fare and pay balance (A18c)** — My Trips trip page: final fare card after the trip (charges, extras, already paid, balance due), "Pay balance" through Razorpay with the same protections as the booking payment, and a read-only payments list. Not committed. Response field names are NOT CONFIRMED; tested with mocked data and a fake Razorpay only.
+- **Polish batch 1 (S1)** — admin dispatch shows friendly times without raw ids, and its offer and assign buttons wait for the booking to be ready; the fare card shows equal Taxes and GST once; vendor service types read as words; a clearer balance-payment time message; completed trips show the final fare in the customer header. Vehicle linking needed no change (only the vendor portal has it, already guarded). Not committed. Tested with mocked data only.
+
 ### IN PROGRESS
-- **Uncommitted:** P1 payment and quote changes, the other project documents and `artifacts/`.
+- **Uncommitted:** P1 payment and quote changes, A18 billing, A19 refunds, A20 settlements, R1 reschedule, A18c pay balance, S1 polish, the other project documents and `artifacts/`.
 
 ### PENDING (waiting on backend endpoints / content)
 - **Admin modules not yet wired** — `customers`, `users`, `cms`, `audit-logs` are empty-state pages marked `// TODO: connect the API when the endpoint is available.`
-- **Backend answers needed** — response fields for vendor offers, earnings, settlements, driver profile and trips, admin trips; whether the payment 503 is fixed.
+- **Backend answers needed** — response fields for vendor offers, earnings, settlements, driver profile and trips, admin trips, final fare, invoices, credit notes, refunds, admin settlements, reschedule previews, booking changes, customer final fare and payments list; billing and settlement error codes; whether the payment 503 is fixed.
 - **Customer notifications** — page renders a component but there is no notifications API endpoint. **NEEDS VERIFICATION** of whether it is real or placeholder.
 - **Content placeholders** (intentionally `noindex` / hidden): `/media` (press articles), `/refund-policy` (approved text), `/reviews` ("coming soon"), home PressSection & Testimonials ("coming soon"), AppDownload QR image.
 
@@ -106,7 +114,7 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 **NEEDS FIXING / PENDING** — no test framework or test files; the only "tests" referenced in docs were one-off logic checks that are not in the repo. Verification today was type-check + production build + lint.
 
 ## 9. Current development progress & recommended next task
-**Currently being developed:** payment and quote handling (P1), waiting for approval. Admin trips (A17) and driver trip actions (D3) are committed, not pushed.
+**Currently being developed:** polish batch 1 (S1), customer pay balance (A18c), reschedule and edit booking (R1), admin settlements (A20), admin refunds (A19), admin billing (A18) and payment and quote handling (P1), all waiting for approval. Admin trips (A17) and driver trip actions (D3) are committed, not pushed.
 
 **Next:** test the admin trips screens and the vendor and driver portals with real accounts (and correct the guessed field names and statuses).
 

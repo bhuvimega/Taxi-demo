@@ -4,6 +4,7 @@
 import { gocabxi } from "@/shared/api/gocabxi-client";
 import { GOCABXI_API } from "@/shared/endpoints";
 import type { CreateBookingInput, TripFilter } from "../types/booking.types";
+import type { RescheduleBody, RescheduleTimes } from "../schemas/reschedule.schema";
 
 const E = GOCABXI_API.bookings;
 
@@ -20,8 +21,40 @@ export const getBooking = (reference: string, signal?: AbortSignal) =>
 export const createBooking = (input: CreateBookingInput, idempotencyKey: string) =>
   gocabxi.post<unknown>(E.create, input, { headers: { "Idempotency-Key": idempotencyKey } });
 
+/** Only the fields that changed; an empty passengerEmail removes it. */
+export const editBooking = (reference: string, changes: Record<string, string>) =>
+  gocabxi.patch<unknown>(E.one(reference), changes);
+
+/** What a reschedule would do. `staff` = the admin's endpoint, with the admin's token. */
+export const getReschedule = (reference: string, times: RescheduleTimes, staff: boolean, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(staff ? GOCABXI_API.admin.reschedule(reference) : E.reschedule(reference), {
+    scope: staff ? "admin" : "customer",
+    query: times,
+    signal,
+  });
+
+export const rescheduleBooking = (reference: string, body: RescheduleBody) =>
+  gocabxi.post<unknown>(E.reschedule(reference), body);
+
+export const listChanges = (reference: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(E.changes(reference), { signal });
+
+export const getFinalFare = (reference: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(E.finalFare(reference), { signal });
+
+export const listPayments = (reference: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(E.payments(reference), { signal });
+
 export const getCancellationCharge = (reference: string, signal?: AbortSignal) =>
   gocabxi.get<unknown>(E.cancellation(reference), { signal });
+
+export const getInvoice = (reference: string, signal?: AbortSignal) =>
+  gocabxi.get<unknown>(E.invoice(reference), { signal });
+
+/** The printable pages, fetched with the customer's token (the token is never put in an address). */
+export const getInvoiceHtml = (reference: string) => gocabxi.get<Blob>(E.invoiceHtml(reference), { responseType: "blob" });
+export const getCreditNoteHtml = (reference: string, number: string) =>
+  gocabxi.get<Blob>(E.creditNoteHtml(reference, number), { responseType: "blob" });
 
 export const listCancellationPolicies = (signal?: AbortSignal) =>
   gocabxi.get<unknown>(GOCABXI_API.cancellationPolicies, { signal });

@@ -5,15 +5,19 @@ import { use } from "react";
 import { EntityForm } from "@/features/admin/components/EntityForm";
 import { BookingDetail } from "@/features/admin/components/BookingDetail";
 import { BookingDispatch } from "@/features/admin/components/BookingDispatch";
+import { BookingFinalFare } from "@/features/admin/components/BookingFinalFare";
+import { BookingChanges } from "@/features/admin/components/BookingChanges";
+import { BookingReschedule } from "@/features/admin/components/BookingReschedule";
 import { statusFields } from "@/features/admin/schemas/specs";
-import { useAdminAction, useAdminQuery } from "@/features/admin";
+import { useAdminAction, useAdminFinalFare, useAdminQuery } from "@/features/admin";
+import { readBill } from "@/features/admin/utils/billing";
 import { PageHeader } from "@/features/admin/components/PageHeader";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { statusTone } from "@/features/admin/components/DataTable";
 import { cell, pretty, type Row } from "@/features/admin/utils/rows";
 import { Chip } from "@/components/common/Chip";
 import { formatWhen } from "@/shared/utils/format-date";
-import { isObj, str } from "@/shared/utils/pick";
+import { isObj, pick, str } from "@/shared/utils/pick";
 
 /** The fields the Payments page reads, formatted as its table does. A field the API did not send is left out. */
 function paymentLines(p: Row) {
@@ -34,6 +38,11 @@ export default function Page({ params }: { params: Promise<{ reference: string }
   const { data, loading, error, reload } = useAdminQuery(path);
   const change = useAdminAction();
   const payments = useAdminQuery("admin/payments", { reference });
+  // The same request as the "Final fare" section below (one query), so "Adjust fare" refreshes the header too.
+  const fare = useAdminFinalFare(reference);
+  const status = str(pick(data, ["status", "bookingStatus"]));
+  const completed = ["trip_completed", "invoice_generated", "settled"].includes(status ?? "");
+  const finalTotal = completed && !fare.error && !fare.none ? readBill(fare.data).lines.find((l) => l.label === "Total")?.value : undefined;
 
   return (
     <div className="space-y-5">
@@ -55,8 +64,10 @@ export default function Page({ params }: { params: Promise<{ reference: string }
           No booking details
         </p>
       ) : (
-        <BookingDetail data={data} />
+        <BookingDetail data={data} finalTotal={finalTotal} />
       )}
+
+      <BookingReschedule reference={reference} data={data} status={status} />
 
       <section className="panel min-w-0 p-4 sm:p-6">
         <h2 className="mb-1 font-semibold">Payments</h2>
@@ -86,7 +97,11 @@ export default function Page({ params }: { params: Promise<{ reference: string }
         )}
       </section>
 
-      <BookingDispatch path={path} ready={!loading && !payments.loading} />
+      <BookingFinalFare reference={reference} status={status} />
+
+      <BookingDispatch path={path} ready={!loading && !payments.loading} status={status} />
+
+      <BookingChanges reference={reference} />
 
       <div className="panel p-4 sm:p-6">
         <h2 className="mb-1 font-semibold">Change status</h2>

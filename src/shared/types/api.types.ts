@@ -16,6 +16,8 @@ export type ApiRequest = {
   /** Passed by TanStack Query so a cancelled screen cancels its request. */
   signal?: AbortSignal;
   timeoutMs?: number;
+  /** "blob": give back the answer as a file (a printable HTML page, a CSV) instead of parsed JSON. */
+  responseType?: "blob";
 };
 
 /** Options for the api.get / api.post / ... helpers: everything except the method and body, which they set. */
