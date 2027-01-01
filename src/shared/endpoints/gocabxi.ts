@@ -39,6 +39,7 @@ export const GOCABXI_API = {
     trips: "/driver/trips",
     trip: (reference: string) => `/driver/trips/${enc(reference)}`,
     tripAction: (reference: string, action: string) => `/driver/trips/${enc(reference)}/${action}`, // POST confirm|en-route|arrived|start|complete|exception
+    tripLocation: (reference: string) => `/driver/trips/${enc(reference)}/location`, // POST { points: [{ latitude, longitude, accuracy?, speed?, heading?, recordedAt? }] }
   },
   forms: {
     options: "/forms/options", // public: the enquiry types, and whether a security check is needed

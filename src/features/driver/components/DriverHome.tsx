@@ -8,6 +8,7 @@ import { Chip } from "@/components/common/Chip";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { statusTone } from "@/features/admin/components/DataTable";
 import { useDriverHome } from "../hooks/use-driver-home";
+import { useLocationSharing } from "../hooks/use-driver-location";
 import type { TripGroup } from "../utils/trip";
 import DriverHeader from "./DriverHeader";
 import DriverTripDetail from "./DriverTripDetail";
@@ -53,6 +54,7 @@ function ProfileCard({ v }: { v: ReturnType<typeof useDriverHome> }) {
 /** The signed-in app: header, the chosen tab's page and the bottom tabs. */
 export default function DriverHome() {
   const v = useDriverHome();
+  useLocationSharing(); // here, so it carries on across the tabs
   const [group, setGroup] = useState<TripGroup>("upcoming");
   // The trip on screen is kept in the URL (?trip=), so the phone's Back button returns to the list. "" = the list.
   const open = useSearchParams().get("trip") ?? "";

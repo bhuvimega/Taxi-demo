@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/common/Button";
+import { Button, buttonClass } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { digitsOnly, TextInput } from "@/components/form";
 import { AdminModal } from "@/features/admin/components/AdminModal";
 import { EntityForm } from "@/features/admin/components/EntityForm";
 import type { FieldSpec } from "@/features/admin/schemas/form";
+import { askForLocation } from "../hooks/use-driver-location";
 import { useDriverTripActions, useStartTripForm } from "../hooks/use-driver-trips";
+import { directionsUrl } from "../utils/location";
 import { NEXT_STEP } from "../utils/trip";
 
 /** POST /driver/trips/{reference}/complete: every box is optional. */
@@ -62,8 +64,10 @@ function StartForm({ onSubmit, onCancel }: { onSubmit: (body: { otp: string; odo
   );
 }
 
-/** The one button for the trip's next step, and reporting a problem while the trip is not over. */
-export default function DriverTripActions({ reference, status, over }: { reference: string; status: string; over: boolean }) {
+type Props = { reference: string; status: string; over: boolean; pickupTo: string; dropTo: string };
+
+/** The one button for the trip's next step, directions, and reporting a problem while the trip is not over. */
+export default function DriverTripActions({ reference, status, over, pickupTo, dropTo }: Props) {
   const v = useDriverTripActions(reference);
   const [dialog, setDialog] = useState<"start" | "complete" | "problem" | null>(null);
   const step = NEXT_STEP[status];
@@ -72,6 +76,9 @@ export default function DriverTripActions({ reference, status, over }: { referen
     setDialog(next);
   };
   const close = () => setDialog(null);
+  // Directions go to the pickup until the trip starts, then to the drop. None for a status we do not know.
+  const started = step?.action === "complete";
+  const to = !step || over ? "" : started ? dropTo : pickupTo;
   // The trip may move on while a dialog is open; that dialog is then gone.
   const showing = dialog === "problem" ? !over : dialog !== null && step?.action === dialog;
 
@@ -91,6 +98,7 @@ export default function DriverTripActions({ reference, status, over }: { referen
           className="h-12 w-full rounded-xl px-5"
           disabled={v.busy}
           onClick={() => {
+            if (step.action === "en-route") askForLocation(); // the tap on "On the way" is when permission is asked
             if (step.action === "start" || step.action === "complete") open(step.action);
             // The API requires a body for en-route and arrived (the location in it is optional); confirm has none.
             else void v.run(step.action, step.done, step.action === "confirm" ? undefined : {}).catch(() => null);
@@ -100,6 +108,12 @@ export default function DriverTripActions({ reference, status, over }: { referen
         </Button>
       ) : (
         !over && <p className="text-center text-sm text-muted-foreground">There is no next step for this trip status.</p>
+      )}
+
+      {to && (
+        <a href={directionsUrl(to)} target="_blank" rel="noopener noreferrer" className={buttonClass({ size: "none", className: MUTED })}>
+          {started ? "Navigate to drop" : "Navigate to pickup"}
+        </a>
       )}
 
       {!over && (

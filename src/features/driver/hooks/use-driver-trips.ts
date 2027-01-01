@@ -11,6 +11,7 @@ import { useAuthStatus } from "@/shared/auth/token-store";
 import { driverMutations, driverQueries } from "../api/driver.queries";
 import { NOT_A_DRIVER, type TripAction } from "../api/driver.service";
 import { readTrip, readTrips } from "../utils/trip";
+import { recentPosition } from "./use-driver-location";
 
 /** How often the open list is asked for again. */
 const REFRESH_MS = 45_000;
@@ -61,8 +62,10 @@ export function useDriverTripActions(reference: string) {
     setBusy(true);
     setSuccess("");
     setError("");
+    // Every step but "confirm" also says where it happened, when that is already known.
+    const at = action === "confirm" ? {} : recentPosition();
     sent.current = send
-      .mutateAsync({ action, body })
+      .mutateAsync({ action, body: "latitude" in at ? { ...(body as object), ...at } : body })
       .then(
         () => setSuccess(done),
         (e: unknown) => {

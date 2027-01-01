@@ -7,8 +7,31 @@ import { AdminError, AdminLoading } from "@/features/admin/components/AdminState
 import { statusTone } from "@/features/admin/components/DataTable";
 import { RecordView } from "@/features/admin/components/RecordView";
 import { pretty } from "@/features/admin/utils/rows";
+import { askForLocation, useLocationStatus } from "../hooks/use-driver-location";
 import { useDriverTrip } from "../hooks/use-driver-trips";
 import DriverTripActions from "./DriverTripActions";
+
+/** Only for the trip whose location is being shared. */
+function LocationLine({ reference }: { reference: string }) {
+  const v = useLocationStatus(reference);
+  if (!v) return null;
+
+  return (
+    <section className="panel min-w-0 space-y-2 p-4 text-sm">
+      {v.text && (
+        <p role="status" className="font-semibold">
+          {v.text}
+        </p>
+      )}
+      <p className="text-muted-foreground">Location is shared only while this page is open on your screen.</p>
+      {v.canAsk && (
+        <Button size="none" className="h-11 w-full rounded-xl bg-muted px-5 text-foreground hover:bg-border" onClick={askForLocation}>
+          Turn on location
+        </Button>
+      )}
+    </section>
+  );
+}
 
 /** One trip and the step that comes next. */
 export default function DriverTripDetail({ reference, onBack }: { reference: string; onBack: () => void }) {
@@ -61,7 +84,9 @@ export default function DriverTripDetail({ reference, onBack }: { reference: str
             </dl>
           </section>
 
-          <DriverTripActions reference={reference} status={t.status} over={t.group === "completed"} />
+          <LocationLine reference={reference} />
+
+          <DriverTripActions reference={reference} status={t.status} over={t.group === "completed"} pickupTo={l?.pickupTo || t.pickupTo} dropTo={l?.dropTo || t.dropTo} />
 
           {t.history.length > 0 && (
             <section className="panel min-w-0 p-4">

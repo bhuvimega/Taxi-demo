@@ -6,6 +6,7 @@ import { endSession } from "@/shared/auth/end-session";
 import { tokens } from "@/shared/auth/token-store";
 import { pickTokens } from "@/shared/auth/tokens";
 import { GOCABXI_API } from "@/shared/endpoints";
+import type { LocationPoint } from "../utils/location";
 
 export const NOT_A_DRIVER = "This mobile number is not registered as a driver account. Ask your vendor to add you as a driver.";
 
@@ -47,3 +48,7 @@ export type TripAction = "confirm" | "en-route" | "arrived" | "start" | "complet
 /** Moves a trip along, or reports a problem with it. The API decides whether the step is allowed. */
 export const postDriverTrip = (reference: string, action: TripAction, body?: unknown) =>
   gocabxi.post<unknown>(GOCABXI_API.driver.tripAction(reference, action), body, { scope: "driver" });
+
+/** 1 to 100 points of where the trip's car is now. */
+export const postDriverLocation = (reference: string, points: LocationPoint[]) =>
+  gocabxi.post<unknown>(GOCABXI_API.driver.tripLocation(reference), { points }, { scope: "driver" });

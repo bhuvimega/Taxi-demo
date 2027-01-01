@@ -1,7 +1,7 @@
 // features/driver/utils/trip.ts: one trip as the list and the details screen show it.
 // The API docs do not describe the trip answers, so every field name below is NOT CONFIRMED.
 import { formatWhen } from "@/shared/utils/format-date";
-import { get, isObj, pick, str, type Json } from "@/shared/utils/pick";
+import { get, isObj, num, pick, str, type Json } from "@/shared/utils/pick";
 import { pretty } from "@/features/admin/utils/rows";
 
 /** NOT CONFIRMED: likely names, read from the trip itself or from its booking. */
@@ -45,6 +45,13 @@ export const NEXT_STEP: Record<string, { action: "confirm" | "en-route" | "arriv
   ).flatMap(([statuses, action, label, done]) => statuses.map((s) => [s, { action, label, done }])),
 );
 
+/** Where directions go: "latitude,longitude" when both are valid numbers, otherwise the address. Never shown. */
+function destination(record: Json, place: "pickup" | "drop", address: string[]) {
+  const [latitude, longitude] = ["latitude", "longitude"].map((k) => num(pick(record, [`${place}.${k}`, `booking.${place}.${k}`])));
+  if (latitude !== null && longitude !== null && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180) return `${latitude},${longitude}`;
+  return str(pick(record, address)) ?? "";
+}
+
 /** The start code (and anything like it) is never shown to the driver. */
 const SECRET = /otp|code|^pin$|[a-z]Pin$|secret|token|password/i;
 /** Ids, map coordinates and image addresses mean nothing to a reader. */
@@ -61,6 +68,8 @@ export type Trip = {
   when: string;
   pickup: string;
   drop: string;
+  pickupTo: string;
+  dropTo: string;
   firstName: string;
   contactName: string;
   contactPhone: string;
@@ -121,6 +130,8 @@ export function readTrip(data: unknown): Trip {
     when: formatWhen(at),
     pickup: read(PICKUP),
     drop: read(DROP),
+    pickupTo: destination(record, "pickup", PICKUP),
+    dropTo: destination(record, "drop", DROP),
     firstName: first || name.trim().split(/\s+/)[0],
     contactName: name || first,
     contactPhone: read(PHONE),

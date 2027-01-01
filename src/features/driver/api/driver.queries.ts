@@ -1,7 +1,8 @@
 // Every driver portal query and change, defined once.
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
-import { driverVerifyOtp, getDriverProfile, getDriverTrip, listDriverTrips, postDriverTrip, type TripAction } from "./driver.service";
+import { driverVerifyOtp, getDriverProfile, getDriverTrip, listDriverTrips, postDriverLocation, postDriverTrip, type TripAction } from "./driver.service";
+import type { LocationPoint } from "../utils/location";
 
 export const driverQueries = {
   profile: () =>
@@ -32,6 +33,14 @@ export const driverMutations = {
     mutationOptions({
       mutationFn: ({ action, body }: { action: TripAction; body?: unknown }) => postDriverTrip(reference, action, body),
       meta: { invalidates: [queryKeys.driver.trips()] },
+      gcTime: 0,
+    }),
+
+  /** Sent in the background: nothing is reloaded. Without a network it fails at once, and the points are kept. */
+  location: () =>
+    mutationOptions({
+      mutationFn: ({ reference, points }: { reference: string; points: LocationPoint[] }) => postDriverLocation(reference, points),
+      networkMode: "always",
       gcTime: 0,
     }),
 };
