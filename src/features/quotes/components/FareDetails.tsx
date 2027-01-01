@@ -1,4 +1,5 @@
 import { Check, ChevronDown, X } from "lucide-react";
+import type { ReactNode } from "react";
 import type { QuoteOption } from "@/features/quotes/utils/read-options";
 import { rupees } from "@/features/quotes/utils/read-options";
 import { humanize } from "@/shared/utils/format-text";
@@ -43,7 +44,7 @@ export function inclusions(o: QuoteOption) {
 }
 
 /** Every fare line, then subtotal, discount (only above 0), GST with its percent, and the total (`total={false}` when the total is shown elsewhere). */
-export function FareLines({ option: o, total = true }: { option: QuoteOption; total?: boolean }) {
+export function FareLines({ option: o, total = true, taxNote }: { option: QuoteOption; total?: boolean; taxNote?: ReactNode }) {
   const price = o.total ?? o.fare;
   return (
     <dl className="text-sm">
@@ -52,7 +53,7 @@ export function FareLines({ option: o, total = true }: { option: QuoteOption; to
       ))}
       {o.fare !== null && <FareRow label="Subtotal" value={rupees(o.fare)} />}
       {(o.discount ?? 0) > 0 && <FareRow label="Discount" value={`-${rupees(o.discount)}`} />}
-      {o.tax !== null && <FareRow label={o.gstPercent !== null ? `GST (${o.gstPercent}%)` : "GST"} value={rupees(o.tax)} />}
+      {o.tax !== null && <FareRow label={<>{o.gstPercent !== null ? `GST (${o.gstPercent}%)` : "GST"}{taxNote}</>} value={rupees(o.tax)} />}
       {total && price !== null && <FareRow label="Total" value={rupees(price)} strong />}
     </dl>
   );
@@ -92,7 +93,7 @@ export function Inclusions({ option: o }: { option: QuoteOption }) {
   );
 }
 
-function FareRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function FareRow({ label, value, strong }: { label: ReactNode; value: string; strong?: boolean }) {
   return (
     <div className={`flex justify-between gap-4 border-b py-2.5 last:border-b-0 ${strong ? "text-base font-bold" : ""}`}>
       <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>

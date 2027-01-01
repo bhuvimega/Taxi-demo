@@ -85,10 +85,11 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 - **Admin coupons (C1)** — Coupons page: list with status and search (applied on Search), create and edit (routes are shown, not edited; an emptied description, maximum discount, limit or end date is cleared), details with redemptions, and pause, activate and delete, each confirmed first. Committed. Response field names are NOT CONFIRMED; tested with mocked data only.
 - **No second create after an unclear result (C1b)** — after a server error or no answer on "New coupon", the form closes and "Add new" is hidden until the list is refreshed; a refusal (400, 409) keeps the form for another save. Edit is unchanged. Committed. Tested with mocked data only.
 - **Customer coupons (C2)** — booking page: offers list, one coupon code with Apply and Remove, the API's discount and total, and the code sent with the booking (a changed booking gets a new Idempotency-Key). Committed. Response field names are NOT CONFIRMED; tested with mocked data only.
-- **Polish batch 3 (S3)** — admin edit forms now clear a saved value where the API takes null (city latitude and longitude; vehicle type examples and image; trip type description; pricing rule cities, GST %, package hours and night times; cancellation policy trip type). Nothing changed for the My Trips final fare (already built in S2) or past pickups in Upcoming (the API decides the list). Not committed. Tested with mocked data only.
+- **Polish batch 3 (S3)** — admin edit forms now clear a saved value where the API takes null (city latitude and longitude; vehicle type examples and image; trip type description; pricing rule cities, GST %, package hours and night times; cancellation policy trip type). Nothing changed for the My Trips final fare (already built in S2) or past pickups in Upcoming (the API decides the list). Committed. Tested with mocked data only.
+- **Coupon GST label (C2b)** — while a coupon is applied the fare card reads "GST before coupon" and, when the API sends a total, "GST is recalculated in the total." The API's new GST and subtotal are not shown: their field names are NOT CONFIRMED. Committed. Tested with mocked data only.
 
 ### IN PROGRESS
-- **Uncommitted:** S3 polish, the other project documents and `artifacts/`.
+- **Uncommitted:** the other project documents and `artifacts/`.
 
 ### PENDING (waiting on backend endpoints / content)
 - **Admin modules not yet wired** — `customers`, `users`, `cms`, `audit-logs` are empty-state pages marked `// TODO: connect the API when the endpoint is available.`
@@ -119,7 +120,7 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 **NEEDS FIXING / PENDING** — no test framework or test files; the only "tests" referenced in docs were one-off logic checks that are not in the repo. Verification today was type-check + production build + lint.
 
 ## 9. Current development progress & recommended next task
-**Currently being developed:** polish batch 3 (S3), not committed and waiting for approval. Customer coupons (C2), admin coupons (C1, C1b), polish batches 1 and 2 (S1, S2), customer pay balance (A18c), reschedule and edit booking (R1), admin settlements (A20), admin refunds (A19), admin billing (A18), payment and quote handling (P1), admin trips (A17) and driver trip actions (D3) are committed.
+**Currently being developed:** nothing uncommitted. Coupon GST label (C2b), polish batch 3 (S3), customer coupons (C2), admin coupons (C1, C1b), polish batches 1 and 2 (S1, S2), customer pay balance (A18c), reschedule and edit booking (R1), admin settlements (A20), admin refunds (A19), admin billing (A18), payment and quote handling (P1), admin trips (A17) and driver trip actions (D3) are committed.
 
 **Next:** test the admin trips screens and the vendor and driver portals with real accounts (and correct the guessed field names and statuses).
 
