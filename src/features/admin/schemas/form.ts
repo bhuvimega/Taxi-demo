@@ -17,6 +17,7 @@ export type FieldSpec = {
   defaultValue?: string | boolean | string[];
   group?: string; // heading shown above the first field of a group
   showWhen?: { name: string; value: string }; // shown only while that field has this value
+  clearable?: boolean; // the API takes null: emptying a saved value on an edit sends null
 };
 
 export type Value = string | boolean | string[];
@@ -34,6 +35,12 @@ export function initialValues(spec: FieldSpec[], row?: Row | null): Values {
     else out[f.name] = String(raw);
   }
   return out;
+}
+
+/** An edit leaves empty boxes out, which keeps the saved value: these were emptied, so they are sent as null. */
+export function clearedFields(spec: FieldSpec[], row: Row, payload: Row): Row {
+  const before = initialValues(spec, row);
+  return Object.fromEntries(spec.filter((f) => f.clearable && before[f.name] !== "" && payload[f.name] === undefined).map((f) => [f.name, null]));
 }
 
 const TIME = /^\d{2}:\d{2}$/;

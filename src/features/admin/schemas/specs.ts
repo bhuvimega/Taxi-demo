@@ -13,27 +13,27 @@ export const cityFields: FieldSpec[] = [
   { name: "name", label: "City name", type: "text", required: true },
   { name: "state", label: "State", type: "text", required: true },
   { name: "countryCode", label: "Country code", type: "text", defaultValue: "IN" },
-  { name: "latitude", label: "Latitude", type: "number", hint: "e.g. 13.0827" },
-  { name: "longitude", label: "Longitude", type: "number", hint: "e.g. 80.2707" },
+  { name: "latitude", label: "Latitude", type: "number", hint: "e.g. 13.0827", clearable: true },
+  { name: "longitude", label: "Longitude", type: "number", hint: "e.g. 80.2707", clearable: true },
   { name: "serviceTypes", label: "Trip types offered here", type: "multi", options: opts(...SERVICE_TYPES), hint: "Replaces the list on save." },
   { name: "isActive", label: "Active", type: "bool", defaultValue: true },
 ];
 
 export const vehicleFields: FieldSpec[] = [
   { name: "name", label: "Name", type: "text", required: true, hint: "e.g. Sedan" },
-  { name: "examples", label: "Example cars", type: "text", hint: "e.g. Swift Dzire, Toyota Etios" },
+  { name: "examples", label: "Example cars", type: "text", hint: "e.g. Swift Dzire, Toyota Etios", clearable: true },
   { name: "seatingCapacity", label: "Seats", type: "number", required: true },
   { name: "luggageCapacity", label: "Luggage (bags)", type: "number" },
   { name: "fuelTypes", label: "Fuel types", type: "multi", options: opts(...FUEL_TYPES) },
   { name: "hasAc", label: "Air conditioned", type: "bool", defaultValue: true },
-  { name: "imageUrl", label: "Image address", type: "text" },
+  { name: "imageUrl", label: "Image address", type: "text", clearable: true },
   { name: "sortOrder", label: "Sort order", type: "number", defaultValue: "0" },
   { name: "isActive", label: "Active", type: "bool", defaultValue: true },
 ];
 
 export const serviceTypeFields: FieldSpec[] = [
   { name: "name", label: "Name", type: "text" },
-  { name: "description", label: "Description", type: "textarea" },
+  { name: "description", label: "Description", type: "textarea", clearable: true },
   { name: "minLeadMinutes", label: "Minimum minutes between booking and pickup", type: "number" },
   { name: "sortOrder", label: "Sort order", type: "number" },
   { name: "isActive", label: "Active", type: "bool", defaultValue: true },
@@ -51,8 +51,8 @@ export const pricingFields: FieldSpec[] = [
   { name: "name", label: "Rule name", type: "text", required: true, group: "Where it applies", hint: "e.g. Chennai sedan one way" },
   { name: "serviceType", label: "Trip type", type: "select", required: true, options: opts(...SERVICE_TYPES) },
   { name: "vehicleCategoryId", label: "Vehicle", type: "ref", required: true, refPath: "admin/vehicle-categories" },
-  { name: "cityId", label: "Pickup city", type: "ref", refPath: "admin/cities", hint: "Leave empty for all cities." },
-  { name: "destinationCityId", label: "Drop city", type: "ref", refPath: "admin/cities", hint: "Only for a fixed route. Needs a pickup city." },
+  { name: "cityId", label: "Pickup city", type: "ref", refPath: "admin/cities", hint: "Leave empty for all cities.", clearable: true },
+  { name: "destinationCityId", label: "Drop city", type: "ref", refPath: "admin/cities", hint: "Only for a fixed route. Needs a pickup city.", clearable: true },
 
   { name: "method", label: "Method", type: "select", required: true, options: opts("per_km", "fixed", "package"), group: "Fare" },
   { name: "baseFare", label: "Base fare (Rs)", type: "number" },
@@ -61,16 +61,16 @@ export const pricingFields: FieldSpec[] = [
   { name: "extraKmRate", label: "Rate per km beyond included km (Rs)", type: "number" },
   { name: "minKmPerDay", label: "Round trips: minimum km billed per day", type: "number" },
   { name: "minimumFare", label: "Minimum fare (Rs)", type: "number" },
-  { name: "gstRatePercent", label: "GST % for this rule", type: "number", hint: "Empty = platform setting." },
+  { name: "gstRatePercent", label: "GST % for this rule", type: "number", hint: "Empty = platform setting.", clearable: true },
 
-  { name: "packageHours", label: "Local rental: package hours", type: "number", group: "Local rental" },
+  { name: "packageHours", label: "Local rental: package hours", type: "number", group: "Local rental", clearable: true },
   { name: "extraHourRate", label: "Rate per extra hour (Rs)", type: "number" },
 
   { name: "driverAllowanceMode", label: "Driver allowance", type: "select", options: opts("included", "charged", "excluded"), group: "Charges" },
   { name: "driverAllowance", label: "Driver allowance per day (Rs)", type: "number", hint: "When charged." },
   { name: "nightCharge", label: "Night charge (Rs)", type: "number" },
-  { name: "nightStart", label: "Night from (IST)", type: "time", hint: "Empty = platform setting." },
-  { name: "nightEnd", label: "Night until (IST)", type: "time" },
+  { name: "nightStart", label: "Night from (IST)", type: "time", hint: "Empty = platform setting.", clearable: true },
+  { name: "nightEnd", label: "Night until (IST)", type: "time", clearable: true },
   { name: "waitingFreeMinutes", label: "Free waiting minutes", type: "number" },
   { name: "waitingPerMinute", label: "Waiting charge per minute (Rs)", type: "number" },
 
@@ -271,7 +271,7 @@ export const POLICY_WINDOWS = 4;
 /** POST and PATCH /admin/cancellation-policies. The window boxes are sent together as `windows`. */
 export const cancellationFields: FieldSpec[] = [
   { name: "name", label: "Policy name", type: "text", required: true, group: "Policy" },
-  { name: "serviceType", label: "Trip type", type: "select", options: opts(...SERVICE_TYPES), hint: "Leave empty for every trip type that has no policy of its own." },
+  { name: "serviceType", label: "Trip type", type: "select", options: opts(...SERVICE_TYPES), hint: "Leave empty for every trip type that has no policy of its own.", clearable: true },
   ...Array.from({ length: POLICY_WINDOWS }, (_, i): FieldSpec[] => [
     { name: `hours${i + 1}`, label: "Cancelled at least (hours before pickup)", type: "number", group: `Time window ${i + 1}`, hint: i === 0 ? "Example: 24. Give the last window 0." : undefined },
     { name: `percent${i + 1}`, label: "Charge (% of fare)", type: "number" },

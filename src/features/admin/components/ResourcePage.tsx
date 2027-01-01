@@ -57,7 +57,7 @@ export function ResourcePage({
     cancel,
     done,
     submit,
-  } = useAdminResource(path, idField, params, toRow, toBody);
+  } = useAdminResource(path, idField, params, toRow, toBody, spec);
   const [query, setQuery] = useState("");
 
   // Search works on the rows already loaded, across the columns the table shows.

@@ -10,7 +10,7 @@ import type { QueryParams } from "@/shared/types/api.types";
 import { formatWhen } from "@/shared/utils/format-date";
 import { get, isObj, str } from "@/shared/utils/pick";
 import { adminQueries } from "../api/admin.queries";
-import { initialValues } from "../schemas/form";
+import { clearedFields, initialValues, type FieldSpec } from "../schemas/form";
 import { healthSchema, readySchema } from "../schemas/health";
 import { groupByModule, rolePermissionsSchema } from "../schemas/role-permissions";
 import { couponFields, vendorSpec } from "../schemas/specs";
@@ -348,7 +348,7 @@ export function useAdminSettings() {
 }
 
 /** One admin list with Add / Edit: which record is open in the form, and saving it (POST new, PATCH existing). */
-export function useAdminResource(path: string, idField = "id", query?: QueryParams, toRow?: (record: Row) => Row, toBody?: (values: Row, editing: Row | null) => Row) {
+export function useAdminResource(path: string, idField = "id", query?: QueryParams, toRow?: (record: Row) => Row, toBody?: (values: Row, editing: Row | null) => Row, spec: FieldSpec[] = []) {
   const list = useAdminQuery(path, query);
   const save = useAdminSave();
   const [editing, setEditing] = useState<Row | "new" | null>(null);
@@ -356,7 +356,8 @@ export function useAdminResource(path: string, idField = "id", query?: QueryPara
   // `toRow` and `toBody` are for records whose form is not shaped like the API (see utils/policy).
   const submit = async (payload: Row) => {
     const current = editing === "new" ? null : editing;
-    const body = toBody ? toBody(payload, current) : payload;
+    const values = toBody ? toBody(payload, current) : payload;
+    const body = current === null ? values : { ...values, ...clearedFields(spec, current, payload) };
     if (current === null) return save.mutateAsync({ method: "POST", path, body });
     if (Object.keys(body).length === 0) return null;
     return save.mutateAsync({ method: "PATCH", path: `${path}/${encodeURIComponent(String(current[idField]))}`, body });
