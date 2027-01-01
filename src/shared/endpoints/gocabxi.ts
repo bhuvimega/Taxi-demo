@@ -40,6 +40,10 @@ export const GOCABXI_API = {
     trip: (reference: string) => `/driver/trips/${enc(reference)}`,
     tripAction: (reference: string, action: string) => `/driver/trips/${enc(reference)}/${action}`, // POST confirm|en-route|arrived|start|complete|exception
   },
+  forms: {
+    options: "/forms/options", // public: the enquiry types, and whether a security check is needed
+    contact: "/forms/contact", // public POST { fullName, mobile, email, type, subject, message, consent, bookingReference?, faxNumber }
+  },
   serviceTypes: "/service-types", // trip types: one way, round trip, airport, local rental
   quotes: {
     create: "/quotes",
@@ -99,6 +103,8 @@ export const GOCABXI_API = {
     ticketAction: (number: string, action: string) => `/admin/support/tickets/${enc(number)}/${action}`, // POST messages|assign|resolve|close|reopen|escalate
     reschedule: (reference: string) => `/admin/bookings/${enc(reference)}/reschedule`, // GET ?pickupAt=&returnAt= previews, POST { pickupAt, returnAt?, reason, keepFare? }
     changes: (reference: string) => `/admin/bookings/${enc(reference)}/changes`,
+    enquiries: "/admin/enquiries", // ?type=&status=&q=&page=
+    enquiry: (id: string) => `/admin/enquiries/${enc(id)}`, // PATCH { status?, notes? }
     settings: "/admin/settings", // used to confirm an admin login really has admin rights
     finalFare: (reference: string) => `/admin/bookings/${enc(reference)}/final-fare`, // GET reads, POST { waive?, adjustment?, reason }
     bookingInvoice: (reference: string) => `/admin/bookings/${enc(reference)}/invoice`, // POST generates it (no body)

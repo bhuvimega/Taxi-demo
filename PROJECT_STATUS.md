@@ -42,7 +42,7 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 ```
 
 - Code is organised by **feature** under `src/features/<x>/` (api · hooks · components · utils · schemas · types).
-- The project is **mid-migration** from its own Next.js `/api/*` routes to **direct browser → GoCabxi API** calls. Auth, service-types, bookings, payments and **admin** are migrated; **cities**, **contact** and **quotes** are not.
+- The project is **mid-migration** from its own Next.js `/api/*` routes to **direct browser → GoCabxi API** calls. Auth, service-types, bookings, payments, **admin** and **contact** are migrated; **cities** and **quotes** are not.
 - Auth tokens live in `localStorage` (`gocabxi:tokens`), separate pairs for customer (also used by the vendor portal), admin and driver; `proxy.ts` gates private routes with a non-secret "signed-in" cookie marker, and `/driver` checks the saved login in the browser (the API token is the real guard).
 
 ## 4. Health check results (audit of 2026-12-25)
@@ -96,9 +96,10 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 - **Ratings (T3)** — a completed trip has a "Rate your trip" card (stars, optional aspects, tags and comment; changeable afterwards; stars and comment still work if the options cannot be loaded). Admin → Ratings: list with filters, Hide (reason, confirmed) and Restore (confirmed). Vendor → Ratings: read-only list with a driver filter. After a server error or no answer nothing is offered again until the rating or list has been read again. Committed. Response field names are NOT CONFIRMED; tested with mocked data only.
 - **Ratings fixes (T3-fix)** — the vendor list is read from `recent`; admin rows show the driver, vendor, rating date and Hidden or Visible, with one action each; the From and To filters are sent as YYYY-MM-DD India dates. The list, driver, vendor, date and hidden shapes are from the backend source (`ratings.service.ts`, as given in the task); other field names are still NOT CONFIRMED. Committed. Tested with mocked data only.
 - **Dashboards and reports (R2)** — the admin and vendor dashboards keep their cards and gain "Figures for a date range" (the last 30 days at first). Admin → Reports: bookings or revenue, date range, group by, shown as a table, and "Download CSV". Vendor → Reports: Drivers and Performance. The API's answers are shown as they come; which numbers are rupees is judged from their names (NOT CONFIRMED). Only the bookings and revenue reports are documented. Committed. Tested with mocked data only.
+- **Launch fixes (L1)** — `/contact` has a working form that calls the API's public `POST /forms/contact` (enquiry types from `GET /forms/options`; no file attachment; the "unavailable" message if the API asks for a security check). After a server error or no answer it says the message may have been sent and offers no second Send until a reload. Admin → Support → Enquiries: list with type, status and search filters, 50 a page, one enquiry with its message as plain text, and status and internal notes changed with confirmation. `/track-ride` and `/customer/trips` show the sample trip GCX123456 only in demo mode (never in production). The Resend route and the unused SupportForm were removed. **Not committed.** Tested with mocked data only, at 390, 820 and 1280 px. CONFIRMED on the live API and in the backend source (gocabxi-backend at 69a0459): `GET /forms/options`, `POST /forms/contact` and the `/admin/enquiries` endpoints exist. CONFIRMED in the source only: the answers, field limits and error codes. NOT CONFIRMED: no real message has been sent and no real admin answer has been read.
 
 ### IN PROGRESS
-- **Uncommitted:** the other project documents and `artifacts/`.
+- **Uncommitted:** L1 (above), the other project documents and `artifacts/`.
 
 ### PENDING (waiting on backend endpoints / content)
 - **Admin modules not yet wired** — `customers`, `users`, `cms`, `audit-logs` are empty-state pages marked `// TODO: connect the API when the endpoint is available.`
@@ -107,7 +108,7 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 - **Content placeholders** (intentionally `noindex` / hidden): `/media` (press articles), `/refund-policy` (approved text), `/reviews` ("coming soon"), home PressSection & Testimonials ("coming soon"), AppDownload QR image.
 
 ### NEEDS FIXING
-- **Contact / support delivery** — sending by email with Resend is committed but **BLOCKED**: it waits for a Resend API key. **NEEDS VERIFICATION** once the key is set.
+- **Contact form** — built on the GoCabxi API (L1), so no email key is needed. **NEEDS VERIFICATION**: send one real message and open it in Admin → Support → Enquiries.
 - **ESLint errors** (2) — `Testimonials.tsx` (setState in effect) and `use-otp.ts` (ref passed to function). Non-blocking for build but fail `npm run lint`.
 
 ### NOT IMPLEMENTED (out of current scope / absent)
@@ -123,13 +124,13 @@ Component (UI) → feature hook (useQuery/useMutation) → api/<x>.queries.ts
 
 ## 7. Database & API status
 - **Database:** none in this repo (owned by the GoCabxi API). Admin "system health" surfaces the API's DB/Redis readiness.
-- **API:** direct GoCabxi API for auth, service-types, bookings, payments, admin. Still proxied through local `/api` routes: **cities**, **contact**, **quotes** (`quotes` is server-only relay).
+- **API:** direct GoCabxi API for auth, service-types, bookings, payments, admin. Still proxied through local `/api` routes: **cities**, **quotes** (`quotes` is server-only relay).
 
 ## 8. Testing status
 **NEEDS FIXING / PENDING** — no test framework or test files; the only "tests" referenced in docs were one-off logic checks that are not in the repo. Verification today was type-check + production build + lint.
 
 ## 9. Current development progress & recommended next task
-**Currently being developed:** nothing. Dashboards and reports (R2), ratings (T3), admin support tickets (T2), customer support tickets (T1), passenger name error (S4), coupon fare from the API (C2c), coupon GST label (C2b), polish batch 3 (S3), customer coupons (C2), admin coupons (C1, C1b), polish batches 1 and 2 (S1, S2), customer pay balance (A18c), reschedule and edit booking (R1), admin settlements (A20), admin refunds (A19), admin billing (A18), payment and quote handling (P1), admin trips (A17) and driver trip actions (D3) are committed.
+**Currently being developed:** launch fixes (L1), waiting for approval. Driver trip details, start code and driver card (D3b), support categories and SLA (T2b), ratings fixes (T3-fix), dashboards and reports (R2), ratings (T3), admin support tickets (T2), customer support tickets (T1), passenger name error (S4), coupon fare from the API (C2c), coupon GST label (C2b), polish batch 3 (S3), customer coupons (C2), admin coupons (C1, C1b), polish batches 1 and 2 (S1, S2), customer pay balance (A18c), reschedule and edit booking (R1), admin settlements (A20), admin refunds (A19), admin billing (A18), payment and quote handling (P1), admin trips (A17) and driver trip actions (D3) are committed.
 
 **Next:** test the admin trips screens and the vendor and driver portals with real accounts (and correct the guessed field names and statuses).
 

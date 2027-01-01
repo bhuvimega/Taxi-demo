@@ -8,6 +8,8 @@ import Detail from "@/components/common/Detail";
 import { getTrackingState } from "@/features/tracking/utils/tracking";
 import { formatPickup } from "@/features/trips/utils/trips";
 import { useTrackBooking } from "@/features/tracking/hooks/use-track-booking";
+import { EXAMPLE_REFERENCE } from "@/features/tracking/schemas/track.schema";
+import { paymentConfig } from "@/config/env";
 import DriverCard from "./DriverCard";
 import StatusTimeline from "./StatusTimeline";
 import { formatINR } from "@/shared/utils/format-currency";
@@ -42,7 +44,7 @@ export default function TrackForm() {
             label="Booking reference"
             hideLabel
             className="flex-1"
-            placeholder={`e.g. ${DEMO_REFERENCE}`}
+            placeholder={`e.g. ${EXAMPLE_REFERENCE}`}
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
@@ -71,7 +73,17 @@ export default function TrackForm() {
         </div>
       </section>
 
-      {notFound && (
+      {notFound && !paymentConfig.demoPayments && (
+        <p role="status" className="panel mt-5 p-5 text-sm text-muted-foreground">
+          We couldn’t find <strong className="break-all font-mono text-foreground">{queried}</strong>. Check the reference, or open{" "}
+          <Link href={siteConfig.routes.myTrips} className="link-body underline">
+            My Trips
+          </Link>
+          .
+        </p>
+      )}
+
+      {notFound && paymentConfig.demoPayments && (
         <p
           role="status"
           className="panel mt-5 p-5 text-sm text-muted-foreground"

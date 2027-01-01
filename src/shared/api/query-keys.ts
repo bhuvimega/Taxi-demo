@@ -13,6 +13,11 @@ export const queryKeys = {
     me: () => [...queryKeys.auth.all, "me"] as const,
   },
 
+  forms: {
+    all: ["forms"] as const,
+    options: () => [...queryKeys.forms.all, "options"] as const,
+  },
+
   cities: {
     all: ["cities"] as const,
     list: () => [...queryKeys.cities.all, "list"] as const,

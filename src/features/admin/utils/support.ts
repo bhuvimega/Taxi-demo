@@ -1,7 +1,8 @@
-// features/admin/utils/support.ts: reads admin support tickets and builds the request bodies.
+// features/admin/utils/support.ts: reads admin support tickets and enquiries, and builds the request bodies.
 // The request bodies are as the API documents them. It does not describe its answers, so every field name read here is
 // NOT CONFIRMED.
 import { ApiError } from "@/shared/api/api-error";
+import { formatWhen } from "@/shared/utils/format-date";
 import { labelFromKey } from "@/shared/utils/format-text";
 import { get, isObj, num, pick, str } from "@/shared/utils/pick";
 import type { FieldSpec } from "../schemas/form";
@@ -230,3 +231,70 @@ export function slaList(data: unknown) {
   });
   return { rows, unread: data !== null && rows.length === 0 && !(list && list.length === 0) };
 }
+
+export const ENQUIRY_STATUSES = ["new", "in_progress", "resolved", "spam"].map((value) => ({ value, label: pretty(value) }));
+
+/** One message sent from the public contact form. */
+export type Enquiry = {
+  id: string;
+  reference: string;
+  type: string;
+  fullName: string;
+  mobile: string;
+  email: string;
+  bookingReference: string;
+  subject: string;
+  message: string;
+  hasAttachment: boolean;
+  status: string;
+  notes: string;
+  resolvedAt: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+/**
+ * GET /admin/enquiries: {items, page, pageSize, total}, newest first. The field names are from the API's source; no real
+ * answer has been read yet (NOT CONFIRMED). `unread` = no list, or an item with no id.
+ */
+export function enquiryList(data: unknown, types: Choice[]) {
+  const items = get(data, "items");
+  const list = Array.isArray(items) ? items : [];
+  const enquiries: Enquiry[] = list.flatMap((e) => {
+    const id = str(get(e, "id"));
+    if (!id) return [];
+    const text = (key: string) => str(get(e, key)) ?? "";
+    const type = text("type");
+    return [
+      {
+        id,
+        reference: text("reference"),
+        type: types.find((t) => t.value === type)?.label ?? (type ? labelFromKey(type) : ""),
+        fullName: text("fullName"),
+        mobile: text("mobile"),
+        email: text("email"),
+        bookingReference: text("bookingReference"),
+        subject: text("subject"),
+        message: text("message"),
+        hasAttachment: Boolean(get(e, "attachment")),
+        status: text("status"),
+        notes: text("notes"),
+        resolvedAt: str(get(e, "resolvedAt")),
+        createdAt: str(get(e, "createdAt")),
+        updatedAt: str(get(e, "updatedAt")),
+      },
+    ];
+  });
+  const rows: Row[] = enquiries.map((e) => ({ id: e.id, reference: e.reference, type: e.type, name: e.fullName, subject: e.subject, status: e.status, date: formatWhen(e.createdAt) }));
+  const total = num(get(data, "total")) ?? rows.length;
+  const pageSize = num(get(data, "pageSize")) || 50;
+  return { enquiries, rows, total, pageSize, unread: !Array.isArray(items) || enquiries.length !== list.length };
+}
+
+/** PATCH /admin/enquiries/{id}. Notes are always sent, so emptying the box clears them. */
+export const enquiryFields: FieldSpec[] = [
+  { name: "status", label: "Status", type: "select", required: true, options: ENQUIRY_STATUSES },
+  { name: "notes", label: "Internal notes", type: "textarea" },
+];
+
+export const enquiryBody = (values: Row): Row => ({ status: values.status, notes: str(values.notes) ?? "" });

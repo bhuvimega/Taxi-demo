@@ -51,6 +51,9 @@ export default function Page() {
         <ButtonLink href="/admin/support/sla" variant="light" size="none" className="h-11 rounded-xl bg-muted px-5 text-foreground hover:bg-border">
           SLA times
         </ButtonLink>
+        <ButtonLink href="/admin/support/enquiries" variant="light" size="none" className="h-11 rounded-xl bg-muted px-5 text-foreground hover:bg-border">
+          Enquiries
+        </ButtonLink>
       </div>
 
       {summaryError ? (

@@ -19,7 +19,8 @@ import { couponBody, couponList, couponRecord, couponRow, couponView, redemption
 import { hasOpenException, tripRecord, tripRow, tripStatus, withoutSecrets } from "../utils/trip";
 import { withVehicleType } from "../utils/vehicle";
 import { vendorBody, vendorRow, vendorView } from "../utils/vendor";
-import { categoryChoices, summaryCounts, ticketList, ticketRecord, slaList } from "../utils/support";
+import { categoryChoices, summaryCounts, ticketList, ticketRecord, slaList, enquiryList } from "../utils/support";
+import { useFormOptions } from "@/features/contact";
 import { refundList } from "../utils/refunds";
 import { adminRatings } from "@/features/bookings/utils/rating";
 import { settlementList, settlementView } from "../utils/settlements";
@@ -291,6 +292,27 @@ export function useAdminTickets() {
     filterKey: JSON.stringify(applied),
     control: filters.control,
     search: filters.handleSubmit((v) => setApplied({ ...v, q: v.q.trim() })),
+    refresh: useAdminRefresh(),
+  };
+}
+
+/** Admin enquiries from the contact form: the filters apply on Search. The API sends one page at a time. */
+export function useAdminEnquiries() {
+  const none = { type: "", status: "", q: "" };
+  const filters = useForm({ defaultValues: none });
+  const [applied, setApplied] = useState({ ...none, page: 1 });
+  const list = useAdminQuery(GOCABXI_API.admin.enquiries, applied);
+  // The type names are the ones the public form offers.
+  const types = useFormOptions().data?.types ?? [];
+
+  return {
+    ...list,
+    ...enquiryList(list.data, types),
+    types,
+    page: applied.page,
+    setPage: (page: number) => setApplied((a) => ({ ...a, page })),
+    control: filters.control,
+    search: filters.handleSubmit((v) => setApplied({ ...v, q: v.q.trim(), page: 1 })),
     refresh: useAdminRefresh(),
   };
 }

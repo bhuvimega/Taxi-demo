@@ -1,18 +1,13 @@
-// BROWSER service for the contact and support forms. Public call: no login needed.
-import { api } from "@/shared/api/client";
-import { isApiError } from "@/shared/api/api-error";
-import type { ContactMessage, ContactMessageErrors } from "@/features/contact/utils/contact";
-import { API_ROUTES } from "@/shared/endpoints";
+// BROWSER service for the contact form. Public calls: no login needed.
+import { gocabxi } from "@/shared/api/gocabxi-client";
+import { GOCABXI_API } from "@/shared/endpoints";
+import type { ContactFormValues } from "../schemas/contact.schema";
 
-/** `website` is the hidden honeypot field: real visitors leave it empty. */
-export type ContactInput = ContactMessage & { website?: string };
+/** The booking reference is left out unless the enquiry type needs it. */
+export type ContactInput = Omit<ContactFormValues, "bookingReference"> & { bookingReference?: string };
+
+export const getFormOptions = (signal?: AbortSignal) =>
+  gocabxi.get<unknown>(GOCABXI_API.forms.options, { scope: "none", signal });
 
 export const sendContactMessage = (input: ContactInput) =>
-  api.post<{ ok: boolean }>(API_ROUTES.contact.send, input, { scope: "none" });
-
-/** Field errors the server found (HTTP 422 answers `{ errors: { email: "..." } }`), or null. */
-export function serverFieldErrors(error: unknown): ContactMessageErrors | null {
-  if (!isApiError(error) || error.status !== 422) return null;
-  const data = error.data as { errors?: ContactMessageErrors } | null;
-  return data?.errors ?? null;
-}
+  gocabxi.post<unknown>(GOCABXI_API.forms.contact, input, { scope: "none" });

@@ -11,9 +11,6 @@ export const API_ROUTES = {
   cities: {
     list: "cities",
   },
-  contact: {
-    send: "contact",
-  },
   admin: {
     // Proxy paths, relative to /api/console/.
     bookings: "admin/bookings",

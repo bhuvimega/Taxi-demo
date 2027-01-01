@@ -1,45 +1,72 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, type BaseSyntheticEvent } from "react";
-import { useForm } from "react-hook-form";
-import { contactFormSchema, supportRequestSchema, type ContactFormValues, type SupportRequestValues } from "../schemas/contact.schema";
-import { serverFieldErrors } from "../api/contact.service";
+import { useRef, useState, type BaseSyntheticEvent } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { isUnsure } from "@/features/bookings/utils/reschedule";
+import { isApiError } from "@/shared/api/api-error";
+import { get, str } from "@/shared/utils/pick";
+import { contactFormSchema, needsBooking, type ContactFormValues } from "../schemas/contact.schema";
 import { useSendContactMessage } from "./use-contact";
 
-export type SendStatus = "idle" | "sending" | "sent" | "error";
+export type SendStatus = "idle" | "sending" | "sent" | "unsure";
 
-const EMPTY: ContactFormValues = { name: "", email: "", message: "", website: "" };
+const EMPTY: ContactFormValues = { fullName: "", mobile: "", email: "", type: "", bookingReference: "", subject: "", message: "", consent: false, faxNumber: "" };
+
+/** A message may have been sent: no second Send until the page is reloaded (this lasts until then). */
+let maybeSent = false;
+
+const MESSAGES: Record<string, string> = {
+  FORM_DAILY_LIMIT: "This email has reached today's limit of 5 messages. Please try again tomorrow, or call us.",
+  TOO_MANY_REQUESTS: "Too many messages in a short time. Please wait a minute and try again.",
+  SECURITY_CHECK_FAILED: "We could not send your message because a security check failed. Please reload the page and try again, or call us.",
+  BOOKING_REFERENCE_REQUIRED: "Enter the booking reference for this enquiry.",
+};
 
 /**
- * The public contact form (react-hook-form + zod): fields, checks (browser, then the server's),
- * the honeypot and the send status. `onInvalid` runs when a field needs fixing (to focus it).
+ * The public contact form (react-hook-form + zod): fields, checks, the honeypot and the send status.
+ * `onInvalid` runs when a field needs fixing (to focus it).
  */
 export function useContactForm() {
-  const [status, setStatus] = useState<SendStatus>("idle");
+  const [status, setStatus] = useState<SendStatus>(() => (maybeSent ? "unsure" : "idle"));
+  const [reference, setReference] = useState("");
+  const [notice, setNotice] = useState("");
+  const sending = useRef(false); // set at once, so a double press sends one request
   const send = useSendContactMessage();
   const form = useForm<ContactFormValues>({ resolver: zodResolver(contactFormSchema), defaultValues: EMPTY });
+  const type = useWatch({ control: form.control, name: "type" });
 
   const submit = (onInvalid: (event?: BaseSyntheticEvent) => void) =>
-    form.handleSubmit(async (values, event) => {
+    form.handleSubmit(async ({ bookingReference, ...values }, event) => {
+      if (sending.current || maybeSent) return;
+      sending.current = true;
       setStatus("sending");
+      setNotice("");
       try {
-        await send.mutateAsync(values);
+        const data = await send.mutateAsync(needsBooking(values.type) ? { ...values, bookingReference } : values);
+        setReference(str(get(data, "reference")) ?? "");
         setStatus("sent");
       } catch (err) {
-        setStatus("error");
-        // The server found a problem the browser missed.
-        const fieldErrors = serverFieldErrors(err);
-        if (!fieldErrors) return;
-        for (const [name, message] of Object.entries(fieldErrors)) {
-          if (message) form.setError(name as keyof ContactFormValues, { type: "server", message });
+        if (isUnsure(err)) {
+          maybeSent = true;
+          setStatus("unsure");
+          return;
         }
-        onInvalid(event);
+        setStatus("idle");
+        const code = isApiError(err) ? (str(get(err.data, "code")) ?? "") : "";
+        const message = MESSAGES[code] ?? (isApiError(err) && err.status === 429 ? MESSAGES.TOO_MANY_REQUESTS : "Please check the details you entered and try again.");
+        if (code === "BOOKING_REFERENCE_REQUIRED" && needsBooking(values.type)) {
+          form.setError("bookingReference", { type: "server", message });
+          onInvalid(event);
+        } else setNotice(message);
+      } finally {
+        sending.current = false;
       }
     }, (_errors, event) => onInvalid(event));
 
   const reset = () => {
     form.reset(EMPTY);
+    setNotice("");
     setStatus("idle");
   };
 
@@ -47,50 +74,11 @@ export function useContactForm() {
     control: form.control,
     /** Only for the hidden honeypot box. */
     register: form.register,
+    askBooking: needsBooking(type),
     status,
+    reference,
+    notice,
     submit,
     reset,
-  };
-}
-
-export const SUPPORT_TOPICS = ["Change or cancel a booking", "Payment or refund", "Driver or vehicle", "Invoice", "Something else"];
-
-/**
- * The customer support form (react-hook-form + zod). `known` fills in the customer's name and email
- * once their saved profile loads, without overwriting anything they already typed.
- */
-export function useSupportRequest(known: { name: string; email: string }) {
-  const [status, setStatus] = useState<SendStatus>("idle");
-  const send = useSendContactMessage();
-  const form = useForm<SupportRequestValues>({
-    resolver: zodResolver(supportRequestSchema),
-    defaultValues: { name: "", email: "", message: "", topic: SUPPORT_TOPICS[0], booking: "" },
-    values: { name: known.name, email: known.email, message: "", topic: SUPPORT_TOPICS[0], booking: "" },
-    resetOptions: { keepDirtyValues: true },
-  });
-
-  const submit = (onInvalid: (event?: BaseSyntheticEvent) => void) =>
-    form.handleSubmit(async (r) => {
-      setStatus("sending");
-      try {
-        await send.mutateAsync({
-          name: r.name,
-          email: r.email,
-          message: `Support request\nTopic: ${r.topic}\nBooking: ${r.booking || "none"}\n\n${r.message}`,
-        });
-        setStatus("sent");
-      } catch {
-        setStatus("error");
-      }
-    }, (_errors, event) => onInvalid(event));
-
-  return {
-    control: form.control,
-    status,
-    submit,
-    reset: () => {
-      form.resetField("message");
-      setStatus("idle");
-    },
   };
 }

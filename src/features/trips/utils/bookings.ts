@@ -1,6 +1,7 @@
 import { MAX_SAVED_BOOKINGS, STORAGE_EVENTS, STORAGE_KEYS } from "@/config/storage";
 import { createLocalStore } from "@/shared/utils/local-store";
 import { toLocalISO } from "@/shared/utils/format-date";
+import { paymentConfig } from "@/config/env";
 
 export type PaymentStatus = "pending" | "paid" | "failed";
 
@@ -37,7 +38,7 @@ export type StoredBooking = {
 const store = createLocalStore(STORAGE_KEYS.bookings, STORAGE_EVENTS.bookings);
 const MAX_SAVED = MAX_SAVED_BOOKINGS;
 
-/** A sample reference anyone can try on the Track page. */
+/** A sample reference anyone can try on the Track page, in demo mode only. */
 export const DEMO_REFERENCE = "GCX123456";
 
 export const normalizeReference = (value: string) => value.replace(/\s+/g, "").toUpperCase();
@@ -152,6 +153,6 @@ export function demoBooking(now: number): StoredBooking {
 }
 
 export function findBooking(bookings: StoredBooking[], reference: string, now: number) {
-  if (reference === DEMO_REFERENCE) return demoBooking(now);
+  if (reference === DEMO_REFERENCE && paymentConfig.demoPayments) return demoBooking(now);
   return bookings.find((b) => b.reference === reference);
 }
