@@ -302,8 +302,8 @@ export function useAdminRatings() {
   const [from, to] = useWatch({ control: filters.control, name: ["from", "to"] });
   const [applied, setApplied] = useState(none);
   const rangeError = from && to && from > to ? "To date cannot be before From date." : "";
-  // "to" is sent as the next day's start, so the picked day is included (as on Bookings).
-  const list = useAdminQuery(GOCABXI_API.admin.ratings, { ...applied, from: applied.from && istDayStart(applied.from), to: applied.to && istDayStart(applied.to, 1) });
+  // from and to are sent as the picked days (YYYY-MM-DD, India); the API includes the whole "to" day.
+  const list = useAdminQuery(GOCABXI_API.admin.ratings, applied);
   const vendors = useVendorChoices();
   const drivers = useAdminQuery("admin/drivers");
 

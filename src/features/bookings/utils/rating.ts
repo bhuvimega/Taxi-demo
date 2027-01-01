@@ -11,9 +11,9 @@ const ASPECTS = ["aspects", "aspectRatings"];
 const TAGS = ["tags"];
 const COMMENT = ["comment", "review", "feedback"];
 const REFERENCE = ["bookingReference", "booking.reference", "trip.reference", "trip.bookingReference", "reference"];
-const DRIVER = ["driver.fullName", "driver.name", "driverName"];
-const VENDOR = ["vendor.displayName", "vendor.name", "vendor.businessName", "vendorName"];
-const RATED_AT = ["createdAt", "ratedAt", "submittedAt", "created_at", "updatedAt"];
+const DRIVER = ["driver.fullName", "driver.name", "driverName", "driver"];
+const VENDOR = ["vendor.displayName", "vendor.name", "vendor.businessName", "vendorName", "vendor"];
+const RATED_AT = ["at", "createdAt", "ratedAt", "submittedAt", "created_at", "updatedAt"];
 const KEY = ["key", "value", "code", "id"];
 const NAME = ["label", "name", "title"];
 
@@ -67,7 +67,8 @@ export function readRating(data: unknown): Rating | null {
 }
 
 const listOf = (data: unknown) => {
-  const own = get(data, "ratings");
+  const ratings = get(data, "ratings");
+  const own = Array.isArray(ratings) ? ratings : get(data, "recent"); // the vendor's "ratings" is a count
   const list = Array.isArray(own) ? own.filter(isObj) : extractRows(data);
   const unread = data !== null && data !== undefined && !Array.isArray(data) && !Array.isArray(own) && !["items", "data", "results", "rows"].some((k) => Array.isArray(get(data, k)));
   return { list, unread };
@@ -80,6 +81,9 @@ const tagWords = (r: unknown) => tagsOf(r).map((t) => pretty(t)).join(", ");
 function visibility(r: unknown) {
   const hidden = pick(r, ["hidden", "isHidden"]);
   if (typeof hidden === "boolean") return hidden ? "Hidden" : "Visible";
+  // "hidden" is {at, reason} for a hidden rating and null for a visible one.
+  if (isObj(hidden)) return "Hidden";
+  if (get(r, "hidden") === null) return "Visible";
   const status = str(pick(r, ["status", "visibility"]))?.toLowerCase();
   if (pick(r, ["hiddenAt"]) || status === "hidden") return "Hidden";
   return status === "visible" || get(r, "hiddenAt") === null ? "Visible" : "";
