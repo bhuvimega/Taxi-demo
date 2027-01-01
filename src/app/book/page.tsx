@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import BookForm from "@/features/bookings/components/PassengerForm";
 import { FareSummary, TripSummary } from "@/features/bookings/components/BookingSummary";
-import { CouponTaxNote, CouponTotal } from "@/features/bookings/components/CouponTotal";
+import { CouponLines, CouponTaxNote, CouponTotal } from "@/features/bookings/components/CouponTotal";
 import { fetchQuote } from "@/features/quotes/api/quotes.server";
 import { readOptions, readQuoteId, readTrip, rupees } from "@/features/quotes/utils/read-options";
 import BackButton from "@/components/layout/BackButton";
@@ -69,7 +69,7 @@ async function Content({ searchParams }: Props) {
       {/* Phones: trip, fare, then the form. Laptops: trip and form on the left, the fare card beside them. */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <TripSummary option={option} trip={readTrip(data)} />
-        <FareSummary option={option} total={<CouponTotal quoteId={quote} vehicleCategoryId={vehicle} price={rupees(option.total ?? option.fare)} />} taxNote={<CouponTaxNote quoteId={quote} vehicleCategoryId={vehicle} />} />
+        <FareSummary option={option} total={<CouponTotal quoteId={quote} vehicleCategoryId={vehicle} price={rupees(option.total ?? option.fare)} />} taxNote={<CouponTaxNote quoteId={quote} vehicleCategoryId={vehicle} />} wrapLines={(lines) => <CouponLines quoteId={quote} vehicleCategoryId={vehicle}>{lines}</CouponLines>} />
         <BookForm quoteId={quote} vehicleCategoryId={vehicle} total={rupees(option.total ?? option.fare)} serviceType={readTrip(data).serviceType} />
       </div>
     </RequireAuth>

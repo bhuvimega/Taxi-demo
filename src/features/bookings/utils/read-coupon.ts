@@ -1,6 +1,6 @@
 // features/bookings/utils/read-coupon.ts: reads the coupon offers and the answer of a code check.
-// The API docs do not describe either answer, so every field name below is NOT CONFIRMED. Amounts are rupees, and are
-// only ever the API's own: nothing is worked out here.
+// The API docs do not describe either answer. The `fare` of an accepted code is read as a real answer sent it; every other
+// field name below is NOT CONFIRMED. Amounts are rupees, and are only ever the API's own: nothing is worked out here.
 import { get, isObj, num, pick, str } from "@/shared/utils/pick";
 import { readList } from "./read-booking";
 
@@ -28,8 +28,33 @@ export function readOffers(data: unknown): Offer[] {
   });
 }
 
+/** The fare with the code applied. `lines` are the charges only: the discount and tax have their own rows. */
+export type CouponFare = {
+  lines: { label: string; amount: number }[];
+  subtotal: number;
+  discount: number;
+  tax: number;
+  gstPercent: number | null;
+  total: number;
+};
+
+/** Null unless every figure is there, so a half-read fare is never shown. */
+function readFare(data: unknown): CouponFare | null {
+  const list = get(data, "fare.lines");
+  if (!Array.isArray(list)) return null;
+  const charges = list.filter((l) => !["discount", "tax"].includes(str(get(l, "code")) ?? ""));
+  const lines = charges.flatMap((l) => {
+    const label = str(pick(l, ["label", "name", "code"]));
+    const amount = num(get(l, "amount"));
+    return label && amount !== null ? [{ label, amount }] : [];
+  });
+  const [subtotal, discount, tax, total] = ["subtotal", "discount", "tax", "total"].map((k) => num(get(data, `fare.${k}`)));
+  if (lines.length === 0 || lines.length !== charges.length || subtotal === null || discount === null || tax === null || total === null) return null;
+  return { lines, subtotal, discount, tax, gstPercent: num(get(data, "fare.gstRatePercent")), total };
+}
+
 export type CouponAnswer =
-  | { ok: true; discount: number | null; total: number | null }
+  | { ok: true; discount: number | null; total: number | null; fare: CouponFare | null }
   | { ok: false; message: string };
 
 /** What the API said about one code. Anything that does not clearly accept it counts as not applied. */
@@ -54,5 +79,6 @@ export function readCheck(data: unknown, code: string): CouponAnswer {
   if (flag === false || listedAs === "rejected") return { ok: false, message: reason ?? REFUSED };
   if (flag !== true && !(discount !== null && discount > 0)) return { ok: false, message: reason ?? (isObj(data) ? UNREAD : REFUSED) };
 
-  return { ok: true, discount, total: num(pick(data, TOTAL)) ?? num(pick(entry, TOTAL)) };
+  const fare = readFare(data);
+  return { ok: true, discount, total: fare?.total ?? num(pick(data, TOTAL)) ?? num(pick(entry, TOTAL)), fare };
 }

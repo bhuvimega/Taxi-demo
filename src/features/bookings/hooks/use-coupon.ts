@@ -6,9 +6,9 @@ import { errorMessage } from "@/shared/api/api-error";
 import { useTokenStore } from "@/shared/auth/token-store";
 import { useCheckCoupon } from "./use-bookings";
 import { codeMessage, errorCode } from "../utils/read-booking";
-import { readCheck } from "../utils/read-coupon";
+import { readCheck, type CouponFare } from "../utils/read-coupon";
 
-type Applied = { quoteId: string; vehicleCategoryId: string; code: string; discount: number | null; total: number | null };
+type Applied = { quoteId: string; vehicleCategoryId: string; code: string; discount: number | null; total: number | null; fare: CouponFare | null };
 
 /** The one accepted code. Kept outside the form, because the fare card shows its total too. */
 const useCouponStore = create<{ applied: Applied | null }>()(() => ({ applied: null }));
@@ -52,7 +52,7 @@ export function useCoupon(quoteId: string, vehicleCategoryId: string) {
         setRefused({ key, message: answer.message });
         return false;
       }
-      useCouponStore.setState({ applied: { quoteId, vehicleCategoryId, code, discount: answer.discount, total: answer.total } });
+      useCouponStore.setState({ applied: { quoteId, vehicleCategoryId, code, discount: answer.discount, total: answer.total, fare: answer.fare } });
       return true;
     } catch (e) {
       // The quote's own errors keep their friendly words; for the code itself the API's message is shown.

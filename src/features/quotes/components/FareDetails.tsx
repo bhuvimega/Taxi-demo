@@ -93,7 +93,7 @@ export function Inclusions({ option: o }: { option: QuoteOption }) {
   );
 }
 
-function FareRow({ label, value, strong }: { label: ReactNode; value: string; strong?: boolean }) {
+export function FareRow({ label, value, strong }: { label: ReactNode; value: string; strong?: boolean }) {
   return (
     <div className={`flex justify-between gap-4 border-b py-2.5 last:border-b-0 ${strong ? "text-base font-bold" : ""}`}>
       <dt className={strong ? "" : "text-muted-foreground"}>{label}</dt>
