@@ -4,9 +4,16 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { bookingMutations, bookingQueries } from "../api/bookings.queries";
 import type { TripFilter } from "../types/booking.types";
 import type { RescheduleTimes } from "../schemas/reschedule.schema";
+import { isLiveTrip } from "../utils/read-booking";
+
+/** How often a live trip is asked for again. */
+const TRIP_REFRESH_MS = 45_000;
 
 export const useBookings = (filter: TripFilter) => useQuery(bookingQueries.list(filter));
 export const useBooking = (reference: string) => useQuery(bookingQueries.detail(reference));
+/** The trip page's booking. The query library pauses the interval while the tab is hidden. */
+export const useTripBooking = (reference: string) =>
+  useQuery({ ...bookingQueries.detail(reference), refetchInterval: (query) => (isLiveTrip(query.state.data) ? TRIP_REFRESH_MS : false) });
 export const useCancellationCharge = (reference: string, enabled: boolean) => useQuery({ ...bookingQueries.cancellation(reference), enabled });
 export const useInvoice = (reference: string, enabled: boolean) => useQuery({ ...bookingQueries.invoice(reference), enabled });
 export const useFinalFare = (reference: string) => useQuery(bookingQueries.finalFare(reference));

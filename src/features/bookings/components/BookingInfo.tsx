@@ -23,6 +23,8 @@ const OPTION_USED = [
 /** Field names that are plumbing: ids, coordinates, image links. */
 const INTERNAL_NAME = /^(id|lat|lng|lon|latitude|longitude)$/i;
 const INTERNAL_SUFFIX = /(Id|_id|Url|_url)$/;
+/** The start code has its own card on the trip page and is never listed. */
+const SECRET = /otp$/i;
 
 type Line = { label: string; value: ReactNode; strong?: boolean };
 
@@ -63,7 +65,7 @@ function leftover(v: unknown, path: string, used: Set<string>): unknown {
   }
   if (isObj(v)) {
     const entries = Object.entries(v)
-      .filter(([k]) => !INTERNAL_NAME.test(k) && !INTERNAL_SUFFIX.test(k))
+      .filter(([k]) => !INTERNAL_NAME.test(k) && !INTERNAL_SUFFIX.test(k) && !SECRET.test(k))
       .map(([k, x]) => [k, leftover(x, path ? `${path}.${k}` : k, used)] as const)
       .filter(([, x]) => x !== undefined);
     return entries.length > 0 ? Object.fromEntries(entries) : undefined;
@@ -128,6 +130,15 @@ export function BookingInfo({ data, quoted }: { data: unknown; quoted?: boolean 
     ...row("Email", str(find(["passengerEmail", "passenger.email", "customer.email", "email"]))),
   ];
 
+  const driverMobile = str(find(["assignment.driver.mobile"]));
+  const driver: Line[] = [
+    ...row("Name", str(find(["assignment.driver.name"]))),
+    ...row("Mobile", driverMobile && <a href={`tel:${driverMobile}`} className="link-body inline-flex min-h-11 items-center underline">{driverMobile}</a>),
+    ...row("Car", [str(find(["assignment.vehicle.make"])), str(find(["assignment.vehicle.model"]))].filter(Boolean).join(" ")),
+    ...row("Colour", str(find(["assignment.vehicle.color"]))),
+    ...row("Registration", str(find(["assignment.vehicle.registrationNumber"]))),
+  ];
+
   const reference = str(find(["reference", "bookingReference", "code"]));
   const paymentStatus = str(find(["paymentStatus", "payment.status"]));
   const info: Line[] = [
@@ -150,6 +161,7 @@ export function BookingInfo({ data, quoted }: { data: unknown; quoted?: boolean 
       )}
 
       <div className="grid gap-5 md:grid-cols-2 md:items-start">
+        {driver.length > 0 && <Section title="Your driver" lines={driver} />}
         {trip.length > 0 && <Section title="Trip" lines={trip} />}
         {vehicle.length > 0 && <Section title="Vehicle" lines={vehicle} />}
         {passenger.length > 0 && <Section title="Passenger" lines={passenger} />}
@@ -158,7 +170,7 @@ export function BookingInfo({ data, quoted }: { data: unknown; quoted?: boolean 
             <div className="mt-1">
               <FareLines option={option} />
             </div>
-            {option.includedKm !== null && <p className="mt-2 text-sm text-muted-foreground">Includes {option.includedKm} km.</p>}
+            {(option.includedKm ?? 0) > 0 && <p className="mt-2 text-sm text-muted-foreground">Includes {option.includedKm} km.</p>}
             <div className="mt-3">
               <Inclusions option={option} />
             </div>

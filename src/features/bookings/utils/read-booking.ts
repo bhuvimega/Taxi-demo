@@ -71,6 +71,15 @@ export const isCompleted = (s: string | null) =>
 export const isPaidStatus = (s: string | null | undefined) =>
   s != null && (BOOKING_STATUSES as readonly string[]).includes(s) && s !== "pending_payment" && s !== "cancelled";
 
+/** Paid, and waiting for a driver to be assigned. */
+const AWAITING_DRIVER = ["payment_confirmed", "confirmed", "vendor_offered", "vendor_accepted"];
+/** A driver is awaited, or assigned and the trip is not over: the trip page keeps asking for news. */
+export const isLiveTrip = (data: unknown) => {
+  const { status } = readBooking(data);
+  if (status === "pending_payment" || status === "cancelled" || isCompleted(status)) return false;
+  return AWAITING_DRIVER.includes(status ?? "") || isObj(get(data, "assignment"));
+};
+
 /** Messages for the `code` the API puts in an error body. */
 const CODE_MESSAGES: Record<string, string> = {
   PICKUP_TIME_PASSED: "The pickup time has already passed. Please search again and choose a later time.",

@@ -2,6 +2,7 @@
 // The API docs do not describe the trip answers, so every field name below is NOT CONFIRMED.
 import { formatWhen } from "@/shared/utils/format-date";
 import { get, isObj, pick, str, type Json } from "@/shared/utils/pick";
+import { pretty } from "@/features/admin/utils/rows";
 
 /** NOT CONFIRMED: likely names, read from the trip itself or from its booking. */
 const REFERENCE = ["reference", "bookingReference", "booking.reference"];
@@ -16,6 +17,18 @@ const PHONE = [...PEOPLE.flatMap((p) => [`${p}.mobile`, `${p}.phone`]), "custome
 const PASSENGERS = ["passengers", "passengerCount", "numberOfPassengers", "booking.passengers", "booking.passengerCount"];
 const REGISTRATION = ["vehicle.registrationNumber", "assignment.vehicle.registrationNumber", "booking.vehicle.registrationNumber"];
 const CATEGORY = ["vehicle.category.name", "vehicleCategory.name", "vehicleCategoryName", "booking.vehicleCategory.name"];
+const NOTES = ["specialNotes"];
+/** The API's event types (a problem is "exception:<type>"); any other is shown as its own words. */
+const EVENT_LABELS: Record<string, string> = {
+  assigned: "Driver assigned",
+  confirmed: "Trip accepted",
+  en_route: "On the way",
+  arrived: "Arrived at pickup",
+  started: "Trip started",
+  completed: "Trip completed",
+  exception_resolved: "Problem resolved",
+  cancelled: "Trip cancelled",
+};
 /** NOT CONFIRMED: statuses that put a trip under "Completed". A cancelled trip is over too. Any other is "Upcoming". */
 const OVER = ["completed", "trip_completed", "invoice_generated", "settled", "cancelled"];
 
@@ -53,6 +66,9 @@ export type Trip = {
   contactPhone: string;
   passengers: string;
   vehicle: string;
+  notes: string;
+  /** What has happened, oldest first: a label and a time only. */
+  history: { label: string; at: string }[];
   /** Whatever is not shown above. */
   rest: Json;
 };
@@ -65,7 +81,8 @@ function clean(value: unknown): unknown {
     Object.entries(value)
       .filter(([key]) => !SECRET.test(key) && !TECHNICAL.test(key))
       .map(([key, v]) => [key, clean(v)] as const)
-      .filter(([, v]) => !isObj(v) || Object.keys(v).length > 0),
+      // Nothing is listed as "-".
+      .filter(([, v]) => v !== null && v !== "" && !(Array.isArray(v) && v.length === 0) && (!isObj(v) || Object.keys(v).length > 0)),
   );
 }
 
@@ -94,6 +111,7 @@ export function readTrip(data: unknown): Trip {
   read(PICKUP_AT);
   const first = read(FIRST_NAME);
   const name = read(NAME);
+  rest = without(rest, ["events"]); // shown as the history
 
   return {
     reference: read(REFERENCE),
@@ -108,8 +126,25 @@ export function readTrip(data: unknown): Trip {
     contactPhone: read(PHONE),
     passengers: read(PASSENGERS),
     vehicle: [read(REGISTRATION), read(CATEGORY)].filter(Boolean).join(" · "),
+    notes: read(NOTES),
+    history: historyOf(record.events),
     rest: clean(rest) as Json,
   };
+}
+
+/** The events as a history. Notes, who did it, ids and places are left out. */
+function historyOf(events: unknown): Trip["history"] {
+  if (!Array.isArray(events)) return [];
+  const time = (e: unknown) => Date.parse(str(get(e, "at")) ?? "") || 0;
+  return [...events]
+    .sort((a, b) => time(a) - time(b))
+    .flatMap((e) => {
+      const type = str(get(e, "type"));
+      if (!type) return [];
+      const [kind, problem] = type.split(":");
+      const label = kind === "exception" && problem ? `Problem reported: ${pretty(problem)}` : (EVENT_LABELS[type] ?? pretty(type));
+      return [{ label, at: time(e) ? formatWhen(str(get(e, "at"))) : "" }];
+    });
 }
 
 /** The list answer as trips, newest pickup first; null when it is not a list we recognise. */

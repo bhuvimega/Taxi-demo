@@ -14,14 +14,16 @@ import DriverTripActions from "./DriverTripActions";
 export default function DriverTripDetail({ reference, onBack }: { reference: string; onBack: () => void }) {
   const v = useDriverTrip(reference);
   const t = v.trip;
+  const l = v.listed; // for what only the list sends; never for the status
   const lines = [
     ["Pickup time", t.when === "-" ? "" : t.when],
-    ["Pickup", t.pickup],
-    ["Drop", t.drop],
-    ["Passengers", t.passengers],
-    ["Vehicle", t.vehicle],
-    ["Customer", t.contactName],
-    ["Customer mobile", t.contactPhone],
+    ["Pickup", l?.pickup || t.pickup],
+    ["Drop", l?.drop || t.drop],
+    ["Passengers", l?.passengers || t.passengers],
+    ["Vehicle", l?.vehicle || t.vehicle],
+    ["Customer", l?.contactName || t.contactName],
+    ["Customer mobile", l?.contactPhone || t.contactPhone],
+    ["Special notes", l?.notes || t.notes],
   ].filter(([, value]) => value);
 
   return (
@@ -45,13 +47,35 @@ export default function DriverTripDetail({ reference, onBack }: { reference: str
               {lines.map(([label, value]) => (
                 <div key={label} className="min-w-0">
                   <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-                  <dd className="break-words font-medium [overflow-wrap:anywhere]">{value}</dd>
+                  <dd className="break-words font-medium [overflow-wrap:anywhere]">
+                    {label === "Customer mobile" ? (
+                      <a href={`tel:${value}`} className="link-body inline-flex min-h-11 items-center underline">
+                        {value}
+                      </a>
+                    ) : (
+                      value
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
           </section>
 
           <DriverTripActions reference={reference} status={t.status} over={t.group === "completed"} />
+
+          {t.history.length > 0 && (
+            <section className="panel min-w-0 p-4">
+              <h2 className="mb-3 font-semibold">Trip history</h2>
+              <ol className="space-y-3 text-sm">
+                {t.history.map((event, i) => (
+                  <li key={i} className="min-w-0">
+                    <p className="break-words font-medium">{event.label}</p>
+                    {event.at && <p className="text-xs text-muted-foreground">{event.at}</p>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           {Object.keys(t.rest).length > 0 && (
             <section className="panel min-w-0 p-4">

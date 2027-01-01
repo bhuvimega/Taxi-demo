@@ -39,8 +39,11 @@ export function useDriverTrips() {
 export function useDriverTrip(reference: string) {
   const enabled = useAuthStatus("driver") === "in";
   const record = useQuery({ ...driverQueries.trip(reference), enabled });
+  // The details answer has no pickup, drop, customer or vehicle: those come from the list (same cache, no timer here).
+  const list = useQuery({ ...driverQueries.trips(), enabled });
+  const listed = state(list).hasData ? readTrips(list.data)?.find((t) => t.reference === reference) : undefined;
 
-  return { ...state(record), trip: readTrip(record.data) };
+  return { ...state(record), trip: readTrip(record.data), listed };
 }
 
 /** Sends one step of a trip at a time, and keeps what to say about it. */

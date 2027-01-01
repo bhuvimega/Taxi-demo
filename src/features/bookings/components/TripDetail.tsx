@@ -5,7 +5,7 @@ import ErrorState from "@/components/common/ErrorState";
 import LoadingState from "@/components/common/LoadingState";
 import { errorMessage } from "@/shared/api/api-error";
 import { statusTone } from "@/features/admin/components/DataTable";
-import { useBooking, useFinalFare } from "../hooks/use-bookings";
+import { useFinalFare, useTripBooking } from "../hooks/use-bookings";
 import { TripInvoice } from "./TripInvoice";
 import { TripFinalFare } from "./TripFinalFare";
 import { TripPayments } from "./TripPayments";
@@ -13,7 +13,7 @@ import { TripRating } from "./TripRating";
 import { ChangeTrip } from "./ChangeTrip";
 import { TripChanges } from "./TripChanges";
 import { useCancelTrip } from "../hooks/use-cancel-trip";
-import { canCancel, canPay, formatWhen, isCompleted, rupees, statusText } from "../utils/read-booking";
+import { canCancel, canPay, formatWhen, isCompleted, isLiveTrip, rupees, statusText } from "../utils/read-booking";
 import { Button, ButtonLink } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { Chip } from "@/components/common/Chip";
@@ -21,6 +21,7 @@ import { BookingInfo } from "./BookingInfo";
 import { CancellationRules } from "./CancellationRules";
 import BackButton from "@/components/layout/BackButton";
 import { rupeesExact } from "@/shared/utils/format-currency";
+import { get, num, str } from "@/shared/utils/pick";
 
 /** A completed trip's price: the final total with the booked price under it, or the booked price alone until it is known. */
 function CompletedPrice({ reference, booked }: { reference: string; booked: number | null }) {
@@ -42,12 +43,15 @@ function CompletedInfo({ reference, data }: { reference: string; data: unknown }
 }
 
 export default function TripDetail({ reference }: { reference: string }) {
-  const q = useBooking(reference);
+  const q = useTripBooking(reference);
   const cancel = useCancelTrip(reference);
 
   if (q.isPending) return <LoadingState height="h-64" />;
-  if (q.isError) return <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />;
+  // A failed background refresh of a live trip keeps the page (and the start code) on screen.
+  if (!q.data || (q.isError && !isLiveTrip(q.data.raw))) return <ErrorState message={errorMessage(q.error)} onRetry={() => void q.refetch()} />;
   const b = q.data;
+  /** Shown only here, and only while the API sends it. */
+  const startCode = str(get(b.raw, "trip.startOtp")) ?? num(get(b.raw, "trip.startOtp"));
 
   return (
     <div className="space-y-4">
@@ -111,6 +115,14 @@ export default function TripDetail({ reference }: { reference: string }) {
           </div>
         )}
       </div>
+
+      {startCode !== null && (
+        <section className="panel p-5 text-center max-md:shadow-sm">
+          <h2 className="font-semibold">Start code</h2>
+          <p className="my-2 break-all font-mono text-4xl font-extrabold tracking-widest text-brand-text">{startCode}</p>
+          <p className="text-sm text-muted-foreground">Give this code to your driver only when you are in the cab.</p>
+        </section>
+      )}
 
       {isCompleted(b.status) && <TripFinalFare reference={reference} />}
 
