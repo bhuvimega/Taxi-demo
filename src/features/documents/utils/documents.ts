@@ -82,11 +82,12 @@ export function readFileLink(data: unknown): FileLink {
   return { url, expiresAt: Number.isNaN(expires) ? Date.now() + LINK_MS : expires, contentType: text(data.contentType) };
 }
 
-/** Whether "/auth/me" says this person is NOT the Vendor Admin. An answer without a readable list of roles says nothing. */
-export function notVendorAdmin(me: unknown) {
+/** What "/auth/me" says about the Vendor Admin role. "unknown": the answer has no readable list of roles. */
+export function vendorAdminRole(me: unknown): "admin" | "other" | "unknown" {
   const roles = isObj(me) ? me.roles : undefined;
-  if (!Array.isArray(roles) || !roles.every((r) => isObj(r) && str(r.key))) return false;
-  return !roles.some((r) => isObj(r) && r.key === "vendor_admin");
+  if (!Array.isArray(roles)) return "unknown";
+  if (roles.some((r) => isObj(r) && r.key === "vendor_admin")) return "admin";
+  return roles.every((r) => isObj(r) && str(r.key)) ? "other" : "unknown";
 }
 
 /** "Upload again" is not needed when a newer document of the same type is waiting or verified. "other" may be many things. */

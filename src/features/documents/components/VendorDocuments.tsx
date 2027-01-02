@@ -5,11 +5,12 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/common/Button";
 import { FormError } from "@/components/common/FormError";
 import { AdminModal } from "@/features/admin/components/AdminModal";
+import { AdminError } from "@/features/admin/components/AdminState";
 import { RefreshNotice } from "@/features/admin/components/RefreshNotice";
 import { isUnsure } from "@/features/admin/components/SettlementAction";
 import { errorMessage, isApiError } from "@/shared/api/api-error";
 import { documentMutations } from "../api/documents.queries";
-import { useFileLink, useNotVendorAdmin, useOwnerDocuments, useRefreshDocuments } from "../hooks/use-documents";
+import { useDocumentRights, useFileLink, useOwnerDocuments, useRefreshDocuments } from "../hooks/use-documents";
 import type { OwnerDocument, OwnerType } from "../types/document.types";
 import { canUploadAgain, vendorBase } from "../utils/documents";
 import { DocumentCard } from "./DocumentCard";
@@ -26,7 +27,7 @@ export default function VendorDocuments({ ownerType, ownerId }: { ownerType: Own
   const list = useOwnerDocuments(base, "customer");
   const refresh = useRefreshDocuments("customer");
   const file = useFileLink("customer");
-  const readOnly = useNotVendorAdmin(ownerType); // company documents only
+  const { canUpload, readOnly, unchecked, retry } = useDocumentRights(ownerType);
   const remove = useMutation(documentMutations.remove(base));
   const [uploading, setUploading] = useState<{ type: string } | null>(null);
   const [deleting, setDeleting] = useState<OwnerDocument | null>(null);
@@ -82,7 +83,7 @@ export default function VendorDocuments({ ownerType, ownerId }: { ownerType: Own
         list={list}
         action={
           !held &&
-          !readOnly && (
+          canUpload && (
             <Button size="none" className="h-11 rounded-xl px-5" disabled={list.loading} onClick={() => upload("")}>
               Upload document
             </Button>
@@ -97,7 +98,7 @@ export default function VendorDocuments({ ownerType, ownerId }: { ownerType: Own
               !held &&
               !readOnly && (
                 <>
-                  {canUploadAgain(d, list.documents) && (
+                  {canUpload && canUploadAgain(d, list.documents) && (
                     <Button size="none" className="h-11 rounded-xl px-4 text-sm" onClick={() => upload(d.type)}>
                       Upload again
                     </Button>
@@ -116,6 +117,7 @@ export default function VendorDocuments({ ownerType, ownerId }: { ownerType: Own
         <div className="space-y-3 pb-3 empty:hidden">
           {held && <RefreshNotice message={held} label="Refresh list" refresh={refresh} onRefreshed={() => setHeld("")} />}
           {readOnly && <p className="text-sm text-muted-foreground">Only the Vendor Admin can change these documents.</p>}
+          {unchecked && <AdminError message="We could not check your role, so upload is hidden." onRetry={retry} />}
           <FormError>{problem}</FormError>
           {done && (
             <p role="status" className="rounded-xl bg-brand-light px-3 py-2 text-sm font-semibold text-brand-text">

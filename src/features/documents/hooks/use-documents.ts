@@ -9,7 +9,7 @@ import { useAuthStatus, type AuthScope } from "@/shared/auth/token-store";
 import { documentQueries } from "../api/documents.queries";
 import { getDocumentFile } from "../api/documents.service";
 import type { FileLink, FileSide, OwnerDocument, OwnerType } from "../types/document.types";
-import { notVendorAdmin, readFileLink } from "../utils/documents";
+import { readFileLink, vendorAdminRole } from "../utils/documents";
 
 /** One owner's documents. The replaced ones are asked for only after "Show older documents". */
 export function useOwnerDocuments(base: string, scope: AuthScope) {
@@ -34,14 +34,23 @@ export function useOwnerDocuments(base: string, scope: AuthScope) {
 }
 
 /**
- * True only when the signed-in person is known not to be the Vendor Admin. While loading, or when the role
- * cannot be read, it is false: the API then refuses with its own message.
+ * What the signed-in person may do with these documents. The company's own are uploaded only once "/auth/me"
+ * confirms the Vendor Admin role; drivers' and vehicles' documents are not limited.
  */
-export function useNotVendorAdmin(ownerType: OwnerType) {
+export function useDocumentRights(ownerType: OwnerType) {
   const signedIn = useAuthStatus("customer") === "in";
   const company = ownerType === "vendor";
   const me = useQuery({ ...authQueries.me(), enabled: company && signedIn });
-  return company && notVendorAdmin(me.data);
+  const role = company ? vendorAdminRole(me.data) : "admin";
+
+  return {
+    canUpload: role === "admin",
+    /** Known to be someone else: nothing can be changed. */
+    readOnly: role === "other",
+    /** The answer has arrived (or failed) and does not say. */
+    unchecked: role === "unknown" && !me.isPending && !me.isFetching,
+    retry: () => void me.refetch(),
+  };
 }
 
 /** Reads the lists again. Rejects when that could not be done. */
