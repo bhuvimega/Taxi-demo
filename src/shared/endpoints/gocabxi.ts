@@ -34,6 +34,9 @@ export const GOCABXI_API = {
     dashboard: "/vendor/dashboard", // ?from=&to= (Indian dates, included)
     driverReport: "/vendor/reports/drivers", // ?from=&to=
     performanceReport: "/vendor/reports/performance", // ?from=&to=
+    documents: "/vendor/documents", // the company's; GET ?history=true, POST multipart (Vendor Admin only)
+    driverDocuments: (id: string) => `/vendor/drivers/${enc(id)}/documents`,
+    vehicleDocuments: (id: string) => `/vendor/vehicles/${enc(id)}/documents`,
   },
   driver: {
     profile: "/driver/profile", // the signed-in driver's own details; refused for any other account
@@ -45,6 +48,13 @@ export const GOCABXI_API = {
   forms: {
     options: "/forms/options", // public: the enquiry types, and whether a security check is needed
     contact: "/forms/contact", // public POST { fullName, mobile, email, type, subject, message, consent, bookingReference?, faxNumber }
+  },
+  documents: {
+    types: "/document-types", // {vendor, driver, vehicle}: [{key, label}]
+    // `base` is one of the vendor's or admin's document lists above and below.
+    one: (base: string, id: string) => `${base}/${enc(id)}`, // DELETE (vendor; pending or rejected only)
+    file: (base: string, id: string, side: string) => `${base}/${enc(id)}/files/${enc(side)}`, // {url, expiresAt, contentType}
+    action: (base: string, id: string, action: "verify" | "reject") => `${base}/${enc(id)}/${action}`, // POST; reject { reason }
   },
   serviceTypes: "/service-types", // trip types: one way, round trip, airport, local rental
   quotes: {
@@ -129,5 +139,7 @@ export const GOCABXI_API = {
     coupon: (id: string) => `/admin/coupons/${enc(id)}`, // GET, PATCH, DELETE
     couponRedemptions: (id: string) => `/admin/coupons/${enc(id)}/redemptions`,
     couponAction: (id: string, action: "pause" | "activate") => `/admin/coupons/${enc(id)}/${action}`, // POST
+    documents: "/admin/documents", // the queue: ?status=&ownerType=&vendorId=
+    ownerDocuments: (owner: "vendors" | "drivers" | "vehicles", id: string) => `/admin/${owner}/${enc(id)}/documents`,
   },
 } as const;

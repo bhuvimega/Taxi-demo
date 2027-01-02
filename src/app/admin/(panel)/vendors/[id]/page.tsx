@@ -12,6 +12,7 @@ import { AdminError, AdminLoading } from "@/features/admin/components/AdminState
 import { RecordActions, type RecordAction } from "@/features/admin/components/RecordActions";
 import { Button } from "@/components/common/Button";
 import { get, isObj, str } from "@/shared/utils/pick";
+import AdminDocuments from "@/features/documents/components/AdminDocuments";
 
 /** POST /admin/vendors/{id}/<key>. Reviewing sends nothing; turning a vendor away needs a reason. */
 const ACTIONS: RecordAction[] = [
@@ -90,6 +91,8 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
               </div>
             )}
           </section>
+
+          <AdminDocuments ownerType="vendor" ownerId={id} />
 
           <RecordActions actions={ACTIONS} path={path} name={name} />
         </>

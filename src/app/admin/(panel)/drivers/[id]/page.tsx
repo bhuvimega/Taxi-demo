@@ -9,6 +9,7 @@ import { PageHeader } from "@/features/admin/components/PageHeader";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { RecordActions, type RecordAction } from "@/features/admin/components/RecordActions";
 import { get, isObj, str } from "@/shared/utils/pick";
+import AdminDocuments from "@/features/documents/components/AdminDocuments";
 
 /** POST /admin/drivers/{id}/<key>. Turning a driver away needs a reason. */
 const ACTIONS: RecordAction[] = [
@@ -49,6 +50,8 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
           <div className="panel min-w-0 p-4 sm:p-6">
             <RecordView data={data} />
           </div>
+
+          <AdminDocuments ownerType="driver" ownerId={id} />
 
           <RecordActions actions={ACTIONS} path={path} name={name} />
         </>

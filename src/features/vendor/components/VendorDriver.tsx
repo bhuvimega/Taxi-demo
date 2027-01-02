@@ -13,6 +13,7 @@ import { PageHeader } from "@/features/admin/components/PageHeader";
 import { RecordView } from "@/features/admin/components/RecordView";
 import { requiredReasonFields } from "@/features/admin/schemas/specs";
 import { pretty } from "@/features/admin/utils/rows";
+import VendorDocuments from "@/features/documents/components/VendorDocuments";
 import { useVendorDriver } from "../hooks/use-vendor-drivers";
 
 export default function VendorDriver({ id }: { id: string }) {
@@ -92,6 +93,8 @@ export default function VendorDriver({ id }: { id: string }) {
               </ul>
             )}
           </section>
+
+          <VendorDocuments ownerType="driver" ownerId={id} />
 
           {!v.deactivated && (
             <div className="panel p-4 sm:p-6">

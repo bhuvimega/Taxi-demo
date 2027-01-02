@@ -81,6 +81,8 @@ export const queryKeys = {
     live: () => [...queryKeys.vendor.all, "live-trips"] as const,
     settlements: () => [...queryKeys.vendor.all, "settlements"] as const,
     settlement: (reference: string) => [...queryKeys.vendor.settlements(), reference] as const,
+    documents: () => [...queryKeys.vendor.all, "documents"] as const,
+    documentList: (base: string, history: boolean) => [...queryKeys.vendor.documents(), base, history] as const,
   },
 
   driver: {
@@ -90,8 +92,15 @@ export const queryKeys = {
     trip: (reference: string) => [...queryKeys.driver.trips(), reference] as const,
   },
 
+  documentTypes: {
+    all: ["document-types"] as const,
+  },
+
   admin: {
     all: ["admin"] as const,
+    documents: () => [...queryKeys.admin.all, "documents"] as const,
+    documentList: (base: string, history: boolean) => [...queryKeys.admin.documents(), base, history] as const,
+    documentQueue: (status: string, ownerType: string) => [...queryKeys.admin.documents(), "queue", status, ownerType] as const,
     /** Any admin list or record, by its proxy path and filters. */
     resource: (path: string, query?: QueryParams) => [...queryKeys.admin.all, path, query ?? null] as const,
   },

@@ -8,6 +8,7 @@ import { AdminError, AdminLoading } from "@/features/admin/components/AdminState
 import { EntityForm } from "@/features/admin/components/EntityForm";
 import { PageHeader } from "@/features/admin/components/PageHeader";
 import { RecordView } from "@/features/admin/components/RecordView";
+import VendorDocuments from "@/features/documents/components/VendorDocuments";
 import { useVendorProfile } from "../hooks/use-vendor-profile";
 
 export default function VendorProfile() {
@@ -66,6 +67,8 @@ export default function VendorProfile() {
           <RecordView data={shown} />
         </div>
       )}
+
+      {loaded && <VendorDocuments ownerType="vendor" />}
 
       {v.action === "edit" && (
         <AdminModal title="Edit details" onClose={v.close}>
