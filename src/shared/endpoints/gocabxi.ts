@@ -14,9 +14,11 @@ export const GOCABXI_API = {
     vehicles: "/vendor/vehicles",
     vehicle: (id: string) => `/vendor/vehicles/${enc(id)}`,
     deactivateVehicle: (id: string) => `/vendor/vehicles/${enc(id)}/deactivate`, // { reason }
+    vehiclePhoto: (id: string) => `/vendor/vehicles/${enc(id)}/photo`, // PUT multipart "file" -> { url, expiresAt }
     drivers: "/vendor/drivers",
     driver: (id: string) => `/vendor/drivers/${enc(id)}`,
     deactivateDriver: (id: string) => `/vendor/drivers/${enc(id)}/deactivate`, // { reason }
+    driverPhoto: (id: string) => `/vendor/drivers/${enc(id)}/photo`, // PUT multipart "file" -> { url, expiresAt }
     driverVehicles: (id: string) => `/vendor/drivers/${enc(id)}/vehicles`, // POST { vehicleId } links
     driverVehicle: (id: string, vehicleId: string) => `/vendor/drivers/${enc(id)}/vehicles/${enc(vehicleId)}`, // DELETE unlinks
     offers: "/vendor/offers", // ?status=offered|accepted|rejected|expired|withdrawn
@@ -45,6 +47,7 @@ export const GOCABXI_API = {
     tripAction: (reference: string, action: string) => `/driver/trips/${enc(reference)}/${action}`, // POST confirm|en-route|arrived|start|complete|exception
     tripLocation: (reference: string) => `/driver/trips/${enc(reference)}/location`, // POST { points: [{ latitude, longitude, accuracy?, speed?, heading?, recordedAt? }] }
   },
+  myPhoto: "/me/photo", // the driver's own: GET {url, expiresAt} or 404, PUT multipart "file", DELETE
   forms: {
     options: "/forms/options", // public: the enquiry types, and whether a security check is needed
     contact: "/forms/contact", // public POST { fullName, mobile, email, type, subject, message, consent, bookingReference?, faxNumber }

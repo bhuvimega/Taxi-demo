@@ -18,8 +18,10 @@ export function useDriverHome() {
 
   return {
     loading: profile.isPending,
-    error: profile.isError ? (code === 403 || code === 404 ? NOT_A_DRIVER : errorMessage(profile.error)) : "",
+    // A later reload that fails (e.g. after a photo change) keeps the name and status on screen.
+    error: profile.isError && !profile.data ? (code === 403 || code === 404 ? NOT_A_DRIVER : errorMessage(profile.error)) : "",
     reload: () => void profile.refetch(),
+    profile: profile.data,
     name: str(pick(profile.data, ["fullName"])) ?? "",
     status: status ?? "",
     statusText: status ? pretty(status) : "",

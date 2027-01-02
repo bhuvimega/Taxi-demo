@@ -33,7 +33,7 @@ export function pickColumns(
   const columns = preferred.filter((k) => keys.has(k.split(".")[0]));
   for (const k of keys) {
     if (columns.length >= max) break;
-    if (columns.includes(k) || k === "id") continue;
+    if (columns.includes(k) || k === "id" || k === "photoUrl") continue;
     if (rows.every((r) => isScalar(r[k]) || r[k] === undefined))
       columns.push(k);
   }

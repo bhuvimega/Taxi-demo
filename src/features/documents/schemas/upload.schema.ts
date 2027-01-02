@@ -6,10 +6,12 @@ export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 /** These documents always need an expiry date. */
 export const EXPIRY_REQUIRED = ["driving_licence", "insurance", "permit", "fitness", "puc"];
 
-/** "" when the file can be sent. */
-export function fileProblem(file: File) {
-  if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) return "HEIC photos are not supported. Use a JPEG, PNG, WebP or PDF file.";
-  if (!FILE_TYPES.includes(file.type)) return "Choose a PDF, JPEG, PNG or WebP file.";
+export const IMAGE_TYPES = FILE_TYPES.filter((t) => t.startsWith("image/"));
+
+/** "" when the file can be sent. `pictureOnly`: a photo, so no PDF. */
+export function fileProblem(file: File, pictureOnly = false) {
+  if (/hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) return `HEIC photos are not supported. Use a ${pictureOnly ? "JPEG, PNG or WebP" : "JPEG, PNG, WebP or PDF"} file.`;
+  if (!(pictureOnly ? IMAGE_TYPES : FILE_TYPES).includes(file.type)) return `Choose a ${pictureOnly ? "JPEG, PNG or WebP" : "PDF, JPEG, PNG or WebP"} file.`;
   return file.size > MAX_FILE_BYTES ? "The file must be 5 MB or smaller." : "";
 }
 

@@ -5,6 +5,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { initialValues, type FieldSpec } from "@/features/admin/schemas/form";
 import { extractRows, cell, type Row } from "@/features/admin/utils/rows";
 import { vendorRow } from "@/features/admin/utils/vendor";
+import { photoOf } from "@/features/photos/utils/photo";
 import { errorMessage } from "@/shared/api/api-error";
 import { useAuthStatus } from "@/shared/auth/token-store";
 import { isObj, pick, str } from "@/shared/utils/pick";
@@ -79,6 +80,7 @@ export function useVendorDriver(id: string) {
     loading: record.isPending,
     error: record.isError ? errorMessage(record.error) : "",
     reload: () => void record.refetch(),
+    photo: photoOf(record.data),
     empty: Object.keys(data).length === 0,
     name: str(data.fullName) ?? "Driver",
     shown: driverView(data, cities),

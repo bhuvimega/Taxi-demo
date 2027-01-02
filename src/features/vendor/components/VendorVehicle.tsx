@@ -14,6 +14,10 @@ import { RecordView } from "@/features/admin/components/RecordView";
 import { requiredReasonFields } from "@/features/admin/schemas/specs";
 import { pretty } from "@/features/admin/utils/rows";
 import VendorDocuments from "@/features/documents/components/VendorDocuments";
+import { Photo } from "@/features/photos/components/Photo";
+import { PhotoActions } from "@/features/photos/components/PhotoActions";
+import { queryKeys } from "@/shared/api/query-keys";
+import { GOCABXI_API } from "@/shared/endpoints";
 import { useVendorVehicle } from "../hooks/use-vendor-vehicles";
 
 export default function VendorVehicle({ id }: { id: string }) {
@@ -55,6 +59,11 @@ export default function VendorVehicle({ id }: { id: string }) {
           {v.reason && (
             <p className="break-words rounded-xl bg-muted px-4 py-3 text-sm font-semibold">{v.reason}</p>
           )}
+
+          <section className="panel flex min-w-0 flex-col items-center gap-4 p-4 sm:flex-row sm:p-6" aria-label="Photo">
+            <Photo kind="vehicle" name={v.name} url={v.photo} reload={v.reload} />
+            <PhotoActions path={GOCABXI_API.vendor.vehiclePhoto(id)} scope="customer" invalidates={[queryKeys.vendor.vehicles()]} hasPhoto={v.photo !== ""} />
+          </section>
 
           <div className="panel min-w-0 p-4 sm:p-6">
             <RecordView data={v.shown} />

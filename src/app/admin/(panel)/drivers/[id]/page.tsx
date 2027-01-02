@@ -9,6 +9,8 @@ import { PageHeader } from "@/features/admin/components/PageHeader";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { RecordActions, type RecordAction } from "@/features/admin/components/RecordActions";
 import { get, isObj, str } from "@/shared/utils/pick";
+import { Photo } from "@/features/photos/components/Photo";
+import { photoOf } from "@/features/photos/utils/photo";
 import AdminDocuments from "@/features/documents/components/AdminDocuments";
 
 /** POST /admin/drivers/{id}/<key>. Turning a driver away needs a reason. */
@@ -47,6 +49,10 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         </p>
       ) : (
         <>
+          <section className="panel flex min-w-0 justify-center p-4 sm:justify-start sm:p-6" aria-label="Photo">
+            <Photo kind="driver" name={name} url={photoOf(data)} reload={reload} />
+          </section>
+
           <div className="panel min-w-0 p-4 sm:p-6">
             <RecordView data={data} />
           </div>

@@ -8,8 +8,8 @@ import { labelFromKey } from "@/shared/utils/format-text";
 import { pretty } from "@/features/admin/utils/rows";
 import { isObj } from "@/shared/utils/pick";
 
-/** Internal ids that mean nothing to a reader. */
-const HIDDEN = new Set(["actorUserId"]);
+/** Internal ids that mean nothing to a reader, and private photo links (shown as pictures, never as text). */
+const HIDDEN = new Set(["actorUserId", "photoUrl"]);
 
 /** Short names that are written in capitals. */
 const LABELS: Record<string, string> = { pan: "PAN", gstin: "GSTIN", ifsc: "IFSC", upiId: "UPI ID" };

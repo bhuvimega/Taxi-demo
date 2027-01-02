@@ -7,6 +7,11 @@ import { Button } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
 import { AdminError, AdminLoading } from "@/features/admin/components/AdminState";
 import { statusTone } from "@/features/admin/components/DataTable";
+import { Photo } from "@/features/photos/components/Photo";
+import { PhotoActions } from "@/features/photos/components/PhotoActions";
+import { useMyPhoto } from "@/features/photos/hooks/use-my-photo";
+import { queryKeys } from "@/shared/api/query-keys";
+import { GOCABXI_API } from "@/shared/endpoints";
 import { useDriverHome } from "../hooks/use-driver-home";
 import { useLocationSharing } from "../hooks/use-driver-location";
 import type { TripGroup } from "../utils/trip";
@@ -21,15 +26,8 @@ const TABS: { key: "home" | "trips" | "profile"; label: string; icon: LucideIcon
   { key: "profile", label: "Profile", icon: UserRound },
 ];
 
-/** "Ravi Kumar" -> "RK": the first letters of the first and last words. */
-function initials(name: string) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;
-  return picked.map((w) => [...w][0].toUpperCase()).join("");
-}
-
-/** The driver's initials, name and status. */
-function ProfileCard({ v }: { v: ReturnType<typeof useDriverHome> }) {
+/** The driver's photo (or initials), name and status. */
+function ProfileCard({ v, photo }: { v: ReturnType<typeof useDriverHome>; photo: ReturnType<typeof useMyPhoto> }) {
   return (
     <section className="panel min-w-0 p-4">
       {v.loading ? (
@@ -38,9 +36,7 @@ function ProfileCard({ v }: { v: ReturnType<typeof useDriverHome> }) {
         <AdminError message={v.error} onRetry={v.reload} />
       ) : (
         <div className="flex items-center gap-4">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-brand-light text-lg font-bold text-brand-text" aria-hidden="true">
-            {initials(v.name) || <UserRound className="size-6" />}
-          </span>
+          <Photo kind="driver" name={v.name || "the driver"} url={photo.url} reload={photo.reload} className="size-14" />
           <div className="min-w-0 space-y-1.5">
             <p className="break-words text-base font-semibold [overflow-wrap:anywhere]">{v.name || "Name not sent by the API"}</p>
             {v.status ? <Chip tone={statusTone(v.status)}>{v.statusText}</Chip> : <p className="text-sm text-muted-foreground">Status not sent by the API</p>}
@@ -54,6 +50,7 @@ function ProfileCard({ v }: { v: ReturnType<typeof useDriverHome> }) {
 /** The signed-in app: header, the chosen tab's page and the bottom tabs. */
 export default function DriverHome() {
   const v = useDriverHome();
+  const photo = useMyPhoto(v.profile);
   useLocationSharing(); // here, so it carries on across the tabs
   const [group, setGroup] = useState<TripGroup>("upcoming");
   // The trip on screen is kept in the URL (?trip=), so the phone's Back button returns to the list. "" = the list.
@@ -75,7 +72,13 @@ export default function DriverHome() {
 
       {/* The key starts each screen at the top. */}
       <div key={`${shownTab}-${open}`} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-muted/30 p-4">
-        {shownTab !== "trips" ? <ProfileCard v={v} /> : detail ? <DriverTripDetail reference={open} onBack={closeTrip} /> : <DriverTrips group={group} onGroup={setGroup} onOpen={openTrip} />}
+        {shownTab !== "trips" ? <ProfileCard v={v} photo={photo} /> : detail ? <DriverTripDetail reference={open} onBack={closeTrip} /> : <DriverTrips group={group} onGroup={setGroup} onOpen={openTrip} />}
+        {shownTab === "profile" && !v.loading && !v.error && (
+          <section className="panel min-w-0 p-4" aria-label="Photo">
+            {photo.error && <p className="mb-2 text-sm text-muted-foreground">The photo could not be loaded.</p>}
+            <PhotoActions path={GOCABXI_API.myPhoto} scope="driver" invalidates={[queryKeys.driver.profile(), queryKeys.driver.photo()]} hasPhoto={photo.url !== ""} removeWarning="Remove your photo? Your vendor will stop seeing it too." />
+          </section>
+        )}
         {shownTab === "profile" && (
           <Button size="none" className="h-11 w-full rounded-xl px-5" onClick={v.logout}>
             <LogOut className="size-4" aria-hidden="true" /> Log out
